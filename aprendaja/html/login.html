@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="base-path" content="../">
+    <title>Entrar — Aprenda Já</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/estilo.css">
+    <style>
+        .pagina-auth {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #EFF6FF 0%, #FFF8ED 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 80px 20px;
+        }
+        .auth-box {
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 20px 60px rgba(44,111,191,0.15);
+            width: 100%;
+            max-width: 480px;
+            padding: 50px 44px;
+        }
+        .auth-logo { text-align: center; margin-bottom: 36px; }
+        .auth-logo img { width: 80px; }
+        .auth-logo h1 { font-size: 1.8rem; margin-top: 12px; }
+        .auth-logo p { color: var(--texto-claro); }
+        .senha-wrap { position: relative; }
+        .senha-wrap input { padding-right: 55px; }
+        .btn-ver-senha {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.3rem;
+        }
+        .dica-conta { text-align: center; margin-top: 24px; padding-top: 24px; border-top: 2px solid var(--borda); }
+
+        @media (max-width: 520px) { .auth-box { padding: 36px 24px; } }
+    </style>
+</head>
+<body>
+<div id="navbar-placeholder"></div>
+
+<section class="pagina-auth">
+    <div class="auth-box">
+        <div class="auth-logo">
+            <img src="../img/logo.jpeg" alt="Aprenda Já">
+            <h1>👋 Bem-vindo(a) de volta!</h1>
+            <p>Entre para continuar aprendendo</p>
+        </div>
+
+        <form id="form-login" onsubmit="enviarLogin(event)" novalidate>
+            <div class="form-grupo">
+                <label>📧 Seu E-mail</label>
+                <input type="email" name="email" placeholder="seu@email.com" required autocomplete="email" style="font-size:1.15rem;">
+            </div>
+            <div class="form-grupo">
+                <label>🔒 Sua Senha</label>
+                <div class="senha-wrap">
+                    <input type="password" name="senha" id="campo-senha" placeholder="••••••••" required autocomplete="current-password" style="font-size:1.15rem;">
+                    <button type="button" class="btn-ver-senha" onclick="verSenha()" title="Ver senha">👁️</button>
+                </div>
+            </div>
+
+            <div style="text-align:right; margin-bottom:24px;">
+                <a href="#" onclick="esqueceuSenha()" style="color:var(--azul); font-size:0.95rem;">Esqueceu a senha?</a>
+            </div>
+
+            <button type="submit" class="btn btn-primario btn-bloco btn-grande" id="btn-entrar">
+                ▶️ Entrar agora
+            </button>
+        </form>
+
+        <div class="dica-conta">
+            <p style="color:var(--texto-claro); font-size:1.05rem;">Ainda não tem conta?</p>
+            <a href="../html/cadastro.html" class="btn btn-secundario" style="margin-top:12px; display:inline-flex;">
+                ✨ Criar minha conta grátis
+            </a>
+        </div>
+
+        <!-- Conta de demonstração -->
+        <div style="background:var(--amarelo-claro); border-radius:12px; padding:16px; margin-top:24px; font-size:0.9rem; text-align:center; border: 2px solid #FFD999;">
+            <strong>💡 Conta de demonstração</strong><br>
+            E-mail: <code>maria@exemplo.com</code><br>
+            Senha: <code>123456</code>
+        </div>
+    </div>
+</section>
+
+<div id="footer-placeholder"></div>
+<div id="toast-container" class="toast-container"></div>
+
+<script src="../js/app.js"></script>
+<script src="../js/componentes.js"></script>
+<script>
+    injetarNavbar('');
+    injetarFooter();
+
+    function verSenha() {
+        const campo = document.getElementById('campo-senha');
+        const btn = campo.nextElementSibling;
+        if (campo.type === 'password') { campo.type = 'text'; btn.textContent = '🙈'; }
+        else { campo.type = 'password'; btn.textContent = '👁️'; }
+    }
+
+    function esqueceuSenha() {
+        mostrarToast('Para recuperar sua senha, entre em contato: contato@aprendaja.com.br 📧', 'info');
+    }
+
+    async function enviarLogin(event) {
+        event.preventDefault();
+        const form = event.target;
+        const btn = document.getElementById('btn-entrar');
+        btn.innerHTML = '⏳ Entrando...';
+        btn.disabled = true;
+
+        try {
+            const formData = new FormData();
+            formData.append('acao', 'login');
+            formData.append('email', form.querySelector('[name=email]').value);
+            formData.append('senha', form.querySelector('[name=senha]').value);
+
+            const resp = await fetch('../php/auth.php', { method: 'POST', body: formData });
+            const data = await resp.json();
+
+            if (data.sucesso) {
+                mostrarToast(`Bem-vindo(a), ${data.nome}! 😊`, 'sucesso');
+                setTimeout(() => { window.location.href = '../index.html'; }, 1200);
+            } else {
+                mostrarToast(data.mensagem, 'erro');
+                btn.innerHTML = '▶️ Entrar agora';
+                btn.disabled = false;
+            }
+        } catch(e) {
+            mostrarToast('Erro de conexão. Tente novamente.', 'erro');
+            btn.innerHTML = '▶️ Entrar agora';
+            btn.disabled = false;
+        }
+    }
+</script>
+</body>
+</html>

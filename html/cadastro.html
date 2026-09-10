@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="base-path" content="../">
+    <title>Criar Conta — Aprenda Já</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/estilo.css">
+    <style>
+        .pagina-auth {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #EFF6FF 0%, #FFF8ED 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 80px 20px;
+        }
+        .auth-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+            max-width: 1000px;
+            width: 100%;
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 20px 60px rgba(44,111,191,0.15);
+            overflow: hidden;
+        }
+        .auth-lateral {
+            background: linear-gradient(160deg, var(--azul) 0%, var(--azul-escuro) 100%);
+            padding: 60px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            color: white;
+        }
+        .auth-lateral img { width: 90px; margin-bottom: 24px; filter: brightness(0) invert(1); }
+        .auth-lateral h2 { color: white; font-size: 2rem; margin-bottom: 16px; }
+        .auth-lateral p { opacity: 0.85; font-size: 1.05rem; line-height: 1.8; margin-bottom: 32px; }
+        .recurso-item { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+        .recurso-item .ic { font-size: 1.4rem; }
+        .recurso-item span { font-size: 1rem; opacity: 0.9; }
+
+        .auth-form { padding: 50px 40px; overflow-y: auto; }
+        .auth-form h1 { font-size: 1.9rem; margin-bottom: 8px; }
+        .auth-form .subtitulo { color: var(--texto-claro); margin-bottom: 32px; font-size: 1.05rem; }
+
+        .form-dois-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+        .senha-wrap { position: relative; }
+        .senha-wrap input { padding-right: 55px; }
+        .btn-ver-senha {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.3rem;
+        }
+
+        .checkbox-grupo { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 24px; }
+        .checkbox-grupo input[type=checkbox] { width: 22px; height: 22px; margin-top: 3px; cursor: pointer; flex-shrink: 0; }
+        .checkbox-grupo label { font-size: 0.95rem; color: var(--texto-medio); cursor: pointer; }
+
+        @media (max-width: 768px) {
+            .auth-container { grid-template-columns: 1fr; }
+            .auth-lateral { display: none; }
+            .auth-form { padding: 40px 24px; }
+            .form-dois-cols { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<div id="navbar-placeholder"></div>
+
+<section class="pagina-auth">
+    <div class="auth-container">
+        <!-- Lateral informativa -->
+        <div class="auth-lateral">
+            <img src="../img/logo.jpeg" alt="Aprenda Já">
+            <h2>Bem-vindo(a) à família Aprenda Já! 🎉</h2>
+            <p>Junte-se a milhares de pessoas que já estão aprendendo tecnologia de forma simples e divertida.</p>
+            <div class="recurso-item"><span class="ic">✅</span><span>Cursos 100% gratuitos</span></div>
+            <div class="recurso-item"><span class="ic">📱</span><span>Aprenda pelo celular ou computador</span></div>
+            <div class="recurso-item"><span class="ic">🎓</span><span>Certificado de conclusão</span></div>
+            <div class="recurso-item"><span class="ic">👩‍🏫</span><span>Suporte de professores</span></div>
+            <div class="recurso-item"><span class="ic">🔒</span><span>Seus dados estão seguros</span></div>
+        </div>
+
+        <!-- Formulário -->
+        <div class="auth-form">
+            <h1>✨ Criar minha conta</h1>
+            <p class="subtitulo">É grátis! Preencha os campos abaixo.</p>
+
+            <form id="form-cadastro" onsubmit="enviarCadastro(event)" novalidate>
+                <div class="form-dois-cols">
+                    <div class="form-grupo" style="grid-column: 1/-1;">
+                        <label>👤 Nome Completo *</label>
+                        <input type="text" name="nome" placeholder="Ex: Maria da Silva" required autocomplete="name">
+                    </div>
+                    <div class="form-grupo" style="grid-column: 1/-1;">
+                        <label>📧 Endereço de E-mail *</label>
+                        <input type="email" name="email" placeholder="seu@email.com" required autocomplete="email">
+                        <span class="dica">Este será o seu login no site</span>
+                    </div>
+                    <div class="form-grupo">
+                        <label>📱 Telefone / WhatsApp</label>
+                        <input type="tel" name="telefone" placeholder="(11) 99999-9999" autocomplete="tel">
+                    </div>
+                    <div class="form-grupo">
+                        <label>🎂 Data de Nascimento</label>
+                        <input type="date" name="data_nascimento" max="2005-01-01">
+                    </div>
+                    <div class="form-grupo">
+                        <label>🔒 Criar Senha *</label>
+                        <div class="senha-wrap">
+                            <input type="password" name="senha" id="campo-senha" placeholder="Mínimo 6 caracteres" required minlength="6" autocomplete="new-password">
+                            <button type="button" class="btn-ver-senha" onclick="verSenha('campo-senha', this)" title="Ver senha">👁️</button>
+                        </div>
+                        <span class="dica">Use letras e números — Ex: maria123</span>
+                    </div>
+                    <div class="form-grupo">
+                        <label>🔒 Confirmar Senha *</label>
+                        <div class="senha-wrap">
+                            <input type="password" name="confirmar_senha" id="campo-confirmar" placeholder="Digite a senha de novo" required autocomplete="new-password">
+                            <button type="button" class="btn-ver-senha" onclick="verSenha('campo-confirmar', this)" title="Ver senha">👁️</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="checkbox-grupo">
+                    <input type="checkbox" id="aceitar-termos" required>
+                    <label for="aceitar-termos">Concordo que meus dados serão usados apenas para melhorar minha experiência no site. Não venderemos seus dados.</label>
+                </div>
+
+                <button type="submit" class="btn btn-primario btn-bloco btn-grande" id="btn-cadastrar">
+                    ✅ Criar minha conta grátis
+                </button>
+            </form>
+
+            <div style="text-align:center; margin-top:24px; padding-top:24px; border-top: 2px solid var(--borda);">
+                <p style="color:var(--texto-claro); font-size:1.05rem;">Já tem uma conta?</p>
+                <a href="../html/login.html" class="btn btn-secundario" style="margin-top:12px; display:inline-flex;">
+                    👤 Entrar agora
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div id="footer-placeholder"></div>
+<div id="toast-container" class="toast-container"></div>
+
+<script src="../js/app.js"></script>
+<script src="../js/componentes.js"></script>
+<script>
+    injetarNavbar('');
+    injetarFooter();
+
+    function verSenha(id, btn) {
+        const campo = document.getElementById(id);
+        if (campo.type === 'password') { campo.type = 'text'; btn.textContent = '🙈'; }
+        else { campo.type = 'password'; btn.textContent = '👁️'; }
+    }
+
+    async function enviarCadastro(event) {
+        event.preventDefault();
+        const form = event.target;
+        const btn = document.getElementById('btn-cadastrar');
+
+        const senha = form.querySelector('[name=senha]').value;
+        const confirmar = form.querySelector('[name=confirmar_senha]').value;
+
+        if (senha !== confirmar) {
+            mostrarToast('As senhas não são iguais! Verifique e tente de novo.', 'erro');
+            return;
+        }
+        if (!document.getElementById('aceitar-termos').checked) {
+            mostrarToast('Você precisa concordar com os termos para continuar.', 'aviso');
+            return;
+        }
+
+        btn.innerHTML = '⏳ Criando sua conta...';
+        btn.disabled = true;
+
+        const dados = {
+            nome: form.querySelector('[name=nome]').value,
+            email: form.querySelector('[name=email]').value,
+            senha: senha,
+            data_nascimento: form.querySelector('[name=data_nascimento]').value || '',
+            telefone: form.querySelector('[name=telefone]').value || ''
+        };
+
+        try {
+            const formData = new FormData();
+            formData.append('acao', 'cadastrar');
+            Object.entries(dados).forEach(([k,v]) => formData.append(k, v));
+// O caminho correto saindo da pasta html/ para ir para a pasta php/
+            const resp = await fetch('../php/auth.php', { method: 'POST', body: formData });
+            const data = await resp.json();
+
+            if (data.sucesso) {
+                mostrarToast(`Conta criada! Bem-vindo(a), ${data.nome}! 🎉`, 'sucesso');
+                setTimeout(() => { window.location.href = '../index.html'; }, 1500);
+            } else {
+                mostrarToast(data.mensagem, 'erro');
+                btn.innerHTML = '✅ Criar minha conta grátis';
+                btn.disabled = false;
+            }
+        } catch(e) {
+            mostrarToast('Erro de conexão. Tente novamente.', 'erro');
+            btn.innerHTML = '✅ Criar minha conta grátis';
+            btn.disabled = false;
+        }
+    }
+</script>
+</body>
+</html>

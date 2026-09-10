@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="base-path" content="../">
+    <title>Cursos — Aprenda Já</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/estilo.css">
+    <style>
+        .hero-cursos {
+            background: linear-gradient(135deg, var(--azul) 0%, var(--azul-escuro) 100%);
+            color: white;
+            padding: 60px 0;
+            text-align: center;
+        }
+        .hero-cursos h1 { color: white; margin-bottom: 12px; }
+        .hero-cursos p { font-size: 1.15rem; opacity: 0.9; margin-bottom: 32px; }
+        .busca-hero {
+            display: flex;
+            gap: 12px;
+            max-width: 520px;
+            margin: 0 auto;
+        }
+        .busca-hero input {
+            flex: 1;
+            padding: 16px 24px;
+            border-radius: 50px;
+            border: none;
+            font-size: 1.1rem;
+            font-family: var(--fonte-base);
+            outline: none;
+        }
+        .busca-hero button { border-radius: 50px; white-space: nowrap; }
+
+        .filtros {
+            background: white;
+            padding: 24px 0;
+            border-bottom: 2px solid var(--borda);
+            position: sticky;
+            top: 80px;
+            z-index: 50;
+        }
+        .filtros-inner {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .filtros-inner span { font-weight: 700; color: var(--texto-escuro); }
+        .btn-filtro {
+            padding: 10px 20px;
+            border-radius: 50px;
+            border: 2.5px solid var(--borda);
+            background: white;
+            font-family: var(--fonte-base);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            color: var(--texto-medio);
+            transition: all 0.2s;
+        }
+        .btn-filtro:hover, .btn-filtro.ativo {
+            background: var(--azul);
+            border-color: var(--azul);
+            color: white;
+        }
+
+        .secao-cursos { padding: 50px 0; }
+        .cursos-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+
+        .curso-card {
+            background: white;
+            border: 2.5px solid var(--borda);
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.25s;
+            cursor: pointer;
+        }
+        .curso-card:hover {
+            border-color: var(--azul);
+            transform: translateY(-5px);
+            box-shadow: var(--sombra-hover);
+        }
+        .curso-thumb {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+        .curso-thumb-placeholder {
+            height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 5rem;
+        }
+        .curso-corpo { padding: 22px; }
+        .curso-meta {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 14px;
+            font-size: 0.9rem;
+            color: var(--texto-claro);
+        }
+        .curso-meta span { display: flex; align-items: center; gap: 5px; }
+        .btn-curso {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            padding: 14px;
+            margin-top: 20px;
+            background: var(--azul);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-family: var(--fonte-base);
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-curso:hover { background: var(--azul-escuro); }
+
+        @media (max-width: 768px) { .cursos-grid { grid-template-columns: 1fr; } .busca-hero { flex-direction: column; } }
+        @media (min-width: 769px) and (max-width: 1024px) { .cursos-grid { grid-template-columns: repeat(2, 1fr); } }
+    </style>
+</head>
+<body>
+<div id="navbar-placeholder"></div>
+
+<!-- HERO -->
+<section class="hero-cursos">
+    <div class="container">
+        <h1>🎓 Todos os Cursos</h1>
+        <p>Aprenda no seu ritmo, do jeito mais fácil!</p>
+        <div class="busca-hero">
+            <input type="text" id="busca-input" placeholder="🔍 Buscar um curso..." oninput="filtrarCursos()">
+        </div>
+    </div>
+</section>
+
+<!-- FILTROS -->
+<div class="filtros">
+    <div class="container">
+        <div class="filtros-inner">
+            <span>Filtrar:</span>
+            <button class="btn-filtro ativo" onclick="filtrarCategoria(0, this)">📋 Todos</button>
+            <button class="btn-filtro" onclick="filtrarCategoria(1, this)">📱 Celular</button>
+            <button class="btn-filtro" onclick="filtrarCategoria(2, this)">💬 WhatsApp</button>
+            <button class="btn-filtro" onclick="filtrarCategoria(3, this)">🌐 Internet</button>
+            <button class="btn-filtro" onclick="filtrarCategoria(4, this)">📧 E-mail</button>
+            <button class="btn-filtro" onclick="filtrarCategoria(5, this)">🛡️ Segurança</button>
+            <button class="btn-filtro" onclick="filtrarCategoria(6, this)">💻 Office</button>
+        </div>
+    </div>
+</div>
+
+<!-- CURSOS -->
+<section class="secao-cursos">
+    <div class="container">
+        <div class="secao-titulo">
+            <h2 id="titulo-secao">📚 Todos os cursos disponíveis</h2>
+        </div>
+        <div class="cursos-grid" id="cursos-grid">
+
+            <div class="curso-card" onclick="window.location.href='curso-detalhe.html?id=1'" data-cat="6" data-titulo="pacote office básico word excel powerpoint">
+                <img src="../img/curso.jpeg" alt="Pacote Office" class="curso-thumb">
+                <div class="curso-corpo">
+                    <span class="tag">💻 Pacote Office</span>
+                    <h3>Pacote Office Básico</h3>
+                    <p style="color:var(--texto-claro); margin-top:8px;">Aprenda a usar Word, Excel e PowerPoint de forma simples e prática.</p>
+                    <div class="curso-meta">
+                        <span>🎓 Iniciante</span>
+                        <span>📚 27 aulas</span>
+                        <span>⏱️ 7 horas</span>
+                        <span>👥 50+ alunos</span>
+                    </div>
+                    <button class="btn-curso">▶️ Ver o curso</button>
+                </div>
+            </div>
+
+            <div class="curso-card" onclick="window.location.href='curso-detalhe.html?id=2'" data-cat="2" data-titulo="whatsapp básico avançado mensagens chamadas grupos fotos">
+                <div class="curso-thumb-placeholder" style="background:linear-gradient(135deg,#E8F8F0,#B8EDD0);">💬</div>
+                <div class="curso-corpo">
+                    <span class="tag" style="background:#E8F8F0; color:#27AE60;">💬 WhatsApp</span>
+                    <h3>WhatsApp do Básico ao Avançado</h3>
+                    <p style="color:var(--texto-claro); margin-top:8px;">Domine o WhatsApp: mensagens, fotos, vídeos, chamadas e grupos.</p>
+                    <div class="curso-meta">
+                        <span>🎓 Iniciante</span>
+                        <span>📚 20 aulas</span>
+                        <span>⏱️ 5 horas</span>
+                        <span>👥 80+ alunos</span>
+                    </div>
+                    <button class="btn-curso">▶️ Ver o curso</button>
+                </div>
+            </div>
+
+            <div class="curso-card" onclick="window.location.href='curso-detalhe.html?id=3'" data-cat="3" data-titulo="internet navegar google segurança site pesquisar">
+                <div class="curso-thumb-placeholder" style="background:linear-gradient(135deg,#EDE8F8,#C8C0F0);">🌐</div>
+                <div class="curso-corpo">
+                    <span class="tag" style="background:#EDE8F8; color:#7B68EE;">🌐 Internet</span>
+                    <h3>Navegando na Internet</h3>
+                    <p style="color:var(--texto-claro); margin-top:8px;">Aprenda a usar a internet com segurança e confiança.</p>
+                    <div class="curso-meta">
+                        <span>🎓 Iniciante</span>
+                        <span>📚 15 aulas</span>
+                        <span>⏱️ 4 horas</span>
+                        <span>👥 60+ alunos</span>
+                    </div>
+                    <button class="btn-curso">▶️ Ver o curso</button>
+                </div>
+            </div>
+
+            <div class="curso-card" onclick="window.location.href='curso-detalhe.html?id=4'" data-cat="5" data-titulo="segurança digital golpes fraudes senhas proteção">
+                <div class="curso-thumb-placeholder" style="background:linear-gradient(135deg,#FFF0F0,#FFD0D0);">🛡️</div>
+                <div class="curso-corpo">
+                    <span class="tag" style="background:#FFF0F0; color:#E74C3C;">🛡️ Segurança</span>
+                    <h3>Segurança Digital</h3>
+                    <p style="color:var(--texto-claro); margin-top:8px;">Proteja-se de golpes e aprenda a navegar com segurança.</p>
+                    <div class="curso-meta">
+                        <span>🎓 Iniciante</span>
+                        <span>📚 12 aulas</span>
+                        <span>⏱️ 3 horas</span>
+                        <span>👥 45+ alunos</span>
+                    </div>
+                    <button class="btn-curso">▶️ Ver o curso</button>
+                </div>
+            </div>
+
+            <div class="curso-card" onclick="window.location.href='curso-detalhe.html?id=5'" data-cat="4" data-titulo="email gmail outlook enviar receber organizar">
+                <div class="curso-thumb-placeholder" style="background:linear-gradient(135deg,#FFF8E8,#FFE8A8);">📧</div>
+                <div class="curso-corpo">
+                    <span class="tag" style="background:#FFF8E8; color:#F5A623;">📧 E-mail</span>
+                    <h3>E-mail na Prática</h3>
+                    <p style="color:var(--texto-claro); margin-top:8px;">Crie sua conta de e-mail e aprenda a enviar, receber e organizar mensagens.</p>
+                    <div class="curso-meta">
+                        <span>🎓 Iniciante</span>
+                        <span>📚 10 aulas</span>
+                        <span>⏱️ 3 horas</span>
+                        <span>👥 35+ alunos</span>
+                    </div>
+                    <button class="btn-curso">▶️ Ver o curso</button>
+                </div>
+            </div>
+
+            <div class="curso-card" onclick="window.location.href='curso-detalhe.html?id=6'" data-cat="1" data-titulo="celular android iphone aplicativos configurar usar">
+                <div class="curso-thumb-placeholder" style="background:linear-gradient(135deg,#E8F1FB,#C0D8F8);">📱</div>
+                <div class="curso-corpo">
+                    <span class="tag">📱 Celular</span>
+                    <h3>Celular para Iniciantes</h3>
+                    <p style="color:var(--texto-claro); margin-top:8px;">Aprenda a usar seu celular Android ou iPhone com confiança.</p>
+                    <div class="curso-meta">
+                        <span>🎓 Iniciante</span>
+                        <span>📚 18 aulas</span>
+                        <span>⏱️ 5 horas</span>
+                        <span>👥 70+ alunos</span>
+                    </div>
+                    <button class="btn-curso">▶️ Ver o curso</button>
+                </div>
+            </div>
+
+        </div>
+        <div id="sem-resultados" style="display:none; text-align:center; padding:60px;">
+            <div style="font-size:4rem; margin-bottom:16px;">🔍</div>
+            <h3>Nenhum curso encontrado</h3>
+            <p style="color:var(--texto-claro);">Tente buscar com outras palavras.</p>
+        </div>
+    </div>
+</section>
+
+<div id="footer-placeholder"></div>
+
+<script src="../js/app.js"></script>
+<script src="../js/componentes.js"></script>
+<script>
+    injetarNavbar('cursos');
+    injetarFooter();
+    injetarModais();
+
+    let catAtiva = 0;
+
+    function filtrarCategoria(cat, btn) {
+        catAtiva = cat;
+        document.querySelectorAll('.btn-filtro').forEach(b => b.classList.remove('ativo'));
+        btn.classList.add('ativo');
+        filtrarCursos();
+    }
+
+    function filtrarCursos() {
+        const busca = document.getElementById('busca-input').value.toLowerCase();
+        const cards = document.querySelectorAll('.curso-card');
+        let visiveis = 0;
+
+        cards.forEach(card => {
+            const titulo = card.dataset.titulo || '';
+            const cat = parseInt(card.dataset.cat || '0');
+            const matchCat = catAtiva === 0 || cat === catAtiva;
+            const matchBusca = !busca || titulo.includes(busca);
+
+            if (matchCat && matchBusca) {
+                card.style.display = '';
+                visiveis++;
+            } else {
+                card.style.display = 'none';
+            }
+        });
+
+        document.getElementById('sem-resultados').style.display = visiveis === 0 ? 'block' : 'none';
+    }
+</script>
+</body>
+</html>
