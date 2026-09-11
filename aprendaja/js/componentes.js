@@ -9,11 +9,13 @@ function injetarNavbar(prefixoCaminho = "") {
     if (!navbarPlaceholder) return;
 
     // Lógica para mapear as pastas dependendo de onde o usuário está navegando
-    // Se o prefixo for "html/", significa que a página atual é o index.html (raiz)
-    const naRaiz = (prefixoCaminho === "html/");
+    // Detecta automaticamente se estamos na raiz ou na pasta html/ baseado no caminho atual
+    const pathname = window.location.pathname || '';
+    const naRaiz = (prefixoCaminho === "html/") || 
+                   (!pathname.includes('html') && pathname !== '/html/');
     
-    const rotaRaiz = naRaiz ? "./" : "../";
-    const rotaHtml = naRaiz ? "./html/" : "./";
+    const rotaRaiz = naRaiz ? "./html/" : "../";
+    const rotaHtml = naRaiz ? "./html/" : ".";
     const rotaImg  = naRaiz ? "./img/" : "../img/";
 
     navbarPlaceholder.innerHTML = `
@@ -67,18 +69,18 @@ function injetarFooter() {
                     <h4>Navegar</h4>
                     <ul>
                         <li><a href="${prefixo}index.html">🏠 Início</a></li>
-                        <li><a href="${prefixo}pages/tutoriais.html">📖 Tutoriais</a></li>
-                        <li><a href="${prefixo}pages/cursos.html">🎓 Cursos</a></li>
-                        <li><a href="${prefixo}pages/favoritos.html">❤️ Favoritos</a></li>
+                        <li><a href="${prefixo}tutoriais.html">📖 Tutoriais</a></li>
+                        <li><a href="${prefixo}cursos.html">🎓 Cursos</a></li>
+                        <li><a href="${prefixo}favoritos.html">❤️ Favoritos</a></li>
                     </ul>
                 </div>
                 <div>
                     <h4>Ajuda</h4>
                     <ul>
-                        <li><a href="${prefixo}pages/ajuda.html">❓ Dúvidas frequentes</a></li>
-                        <li><a href="${prefixo}pages/sobre.html">ℹ️ Sobre nós</a></li>
-                        <li><a href="${prefixo}pages/login.html">👤 Entrar</a></li>
-                        <li><a href="${prefixo}pages/cadastro.html">✨ Cadastrar</a></li>
+                        <li><a href="${prefixo}ajuda.html">❓ Dúvidas frequentes</a></li>
+                        <li><a href="${prefixo}sobre.html">ℹ️ Sobre nós</a></li>
+                        <li><a href="${prefixo}login.html">👤 Entrar</a></li>
+                        <li><a href="${prefixo}cadastro.html">✨ Cadastrar</a></li>
                     </ul>
                 </div>
             </div>

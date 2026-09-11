@@ -212,7 +212,7 @@ function toggleMenu() {
 function abrirBusca() {
     const termo = prompt('O que você quer aprender? 🔍');
     if (termo && termo.trim()) {
-        window.location.href = `pages/tutoriais.html?busca=${encodeURIComponent(termo.trim())}`;
+        window.location.href = `../html/tutoriais.html?busca=${encodeURIComponent(termo.trim())}`;
     }
 }
 
