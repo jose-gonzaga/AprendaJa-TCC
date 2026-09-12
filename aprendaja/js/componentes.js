@@ -32,7 +32,7 @@ function injetarNavbar(prefixoCaminho = "") {
                     <li><a href="${rotaRaiz}index.html" style="text-decoration: none; color: #4B5563; font-weight: 600; font-family: 'Nunito', sans-serif;">🏠 Início</a></li>
                     <li><a href="${rotaHtml}tutoriais.html" style="text-decoration: none; color: #4B5563; font-weight: 600; font-family: 'Nunito', sans-serif;">📖 Tutoriais</a></li>
                     <li><a href="${rotaHtml}cursos.html" style="text-decoration: none; color: #4B5563; font-weight: 600; font-family: 'Nunito', sans-serif;">🎓 Cursos</a></li>
-                    <li><a href="${rotaHtml}favoritos.html" style="text-decoration: none; color: #4B5563; font-weight: 600; font-family: 'Nunito', sans-serif;">❤️ Favoritos</a></li>
+                    
                     <li><a href="${rotaHtml}ajuda.html" style="text-decoration: none; color: #4B5563; font-weight: 600; font-family: 'Nunito', sans-serif;">❓ Ajuda</a></li>
                     <li><a href="${rotaHtml}sobre.html" style="text-decoration: none; color: #4B5563; font-weight: 600; font-family: 'Nunito', sans-serif;">ℹ️ Sobre nós</a></li>
                 </ul>

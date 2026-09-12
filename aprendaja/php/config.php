@@ -43,7 +43,7 @@ function usuarioLogado() {
 // Redirecionar se não estiver logado
 function requireLogin() {
     if (!usuarioLogado()) {
-        header('Location: ' . BASE_URL . 'pages/login.php');
+        header('Location: ' . BASE_URL . 'html/login.html');
         exit;
     }
 }

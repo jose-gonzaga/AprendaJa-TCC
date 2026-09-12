@@ -57,7 +57,7 @@
             <p>Entre para continuar aprendendo</p>
         </div>
 
-        <form id="form-login" onsubmit="enviarLogin(event)" novalidate>
+        <form id="form-login" onsubmit="enviarLogin(event)" novalidate action="../php/auth.php">
             <div class="form-grupo">
                 <label>📧 Seu E-mail</label>
                 <input type="email" name="email" placeholder="seu@email.com" required autocomplete="email" style="font-size:1.15rem;">
@@ -81,7 +81,7 @@
 
         <div class="dica-conta">
             <p style="color:var(--texto-claro); font-size:1.05rem;">Ainda não tem conta?</p>
-            <a href="../html/cadastro.html" class="btn btn-secundario" style="margin-top:12px; display:inline-flex;">
+            <a href="cadastro.html" class="btn btn-secundario" style="margin-top:12px; display:inline-flex;">
                 ✨ Criar minha conta grátis
             </a>
         </div>
