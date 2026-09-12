@@ -4,48 +4,57 @@
 // =============================================
 
 // Injeta a barra de navegação
-function injetarNavbar(prefixoCaminho = "") {
+function injetarNavbar() {
     const navbarPlaceholder = document.getElementById('navbar-placeholder');
     if (!navbarPlaceholder) return;
 
-    // Lógica para mapear as pastas dependendo de onde o usuário está navegando
-    // Detecta automaticamente se estamos na raiz ou na pasta html/ baseado no caminho atual
-    const pathname = window.location.pathname || '';
-    const naRaiz = (prefixoCaminho === "html/") || 
-                   (!pathname.includes('html') && pathname !== '/html/');
-    
-    const rotaRaiz = naRaiz ? "./html/" : "../";
-    const rotaHtml = naRaiz ? "./html/" : ".";
-    const rotaImg  = naRaiz ? "./img/" : "../img/";
+    // Todas as páginas do projeto ficam na raiz ou em /html/.
+    // Os caminhos são calculados a partir da localização atual, evitando
+    // erros como /html/html/tutoriais.html.
+const pathname = window.location.pathname || '';
+    // Caminhos padronizados: utiliza-se /aprendaja/ como base para garantir
+    // que os links funcionem independentemente de estar na raiz ou em /html/.
+    // Isso evita erros de navega���o ao clicar na navbar de p�ginas diferentes.
+    const rotaRaiz = '/aprendaja/';
+    const rotaHtml = '/aprendaja/html/';
+    const rotaImg  = '/aprendaja/img/';
 
     navbarPlaceholder.innerHTML = `
         <nav class="navbar" style="background: white; border-bottom: 2px solid #E5E7EB; padding: 15px 0;">
             <div class="container navbar-inner" style="display: flex; align-items: center; justify-content: space-between; max-width: 1200px; margin: 0 auto; padding: 0 20px;">
-                <a href="${rotaRaiz}index.html" class="nav-logo" style="display: flex; align-items: center; gap: 12px; text-decoration: none;">
-                    <img src="${rotaImg}logo.jpeg" alt="Aprenda Já" style="width: 50px; height: 50px; border-radius: 8px; object-fit: cover;">
-                    <div style="display: flex; flex-direction: column;">
-                        <strong style="color: #1F2937; text-transform: lowercase; font-size: 1.3rem; font-family: 'Nunito', sans-serif;">aprenda já</strong>
-                        <span style="color: #6B7280; font-size: 0.85rem; font-family: 'Nunito', sans-serif;">Tecnologia para todos</span>
+                <a href="${rotaRaiz}index.html" class="nav-logo" style="display:flex;align-items:center;gap:12px;text-decoration:none;">
+                    <img src="${rotaImg}logo.jpeg" alt="Aprenda Já" style="width:50px;height:50px;border-radius:8px;object-fit:cover;">
+                    <div style="display:flex;flex-direction:column;">
+                        <strong style="color:#1F2937;text-transform:lowercase;font-size:1.3rem;font-family:'Nunito',sans-serif;">aprenda já</strong>
+                        <span style="color:#6B7280;font-size:.85rem;font-family:'Nunito',sans-serif;">Tecnologia para todos</span>
                     </div>
                 </a>
-                <ul class="nav-links" style="display: flex; gap: 20px; list-style: none; margin: 0; padding: 0;">
-                    <li><a href="${rotaRaiz}index.html" style="text-decoration: none; color: #4B5563; font-weight: 600; font-family: 'Nunito', sans-serif;">🏠 Início</a></li>
-                    <li><a href="${rotaHtml}tutoriais.html" style="text-decoration: none; color: #4B5563; font-weight: 600; font-family: 'Nunito', sans-serif;">📖 Tutoriais</a></li>
-                    <li><a href="${rotaHtml}cursos.html" style="text-decoration: none; color: #4B5563; font-weight: 600; font-family: 'Nunito', sans-serif;">🎓 Cursos</a></li>
-                    
-                    <li><a href="${rotaHtml}ajuda.html" style="text-decoration: none; color: #4B5563; font-weight: 600; font-family: 'Nunito', sans-serif;">❓ Ajuda</a></li>
-                    <li><a href="${rotaHtml}sobre.html" style="text-decoration: none; color: #4B5563; font-weight: 600; font-family: 'Nunito', sans-serif;">ℹ️ Sobre nós</a></li>
+                <ul class="nav-links" style="display:flex;gap:20px;list-style:none;margin:0;padding:0;">
+                    <li><a href="${rotaRaiz}index.html">🏠 Início</a></li>
+                    <li><a href="${rotaHtml}tutoriais.html">📖 Tutoriais</a></li>
+                    <li><a href="${rotaHtml}cursos.html">🎓 Cursos</a></li>
+                    <li><a href="${rotaHtml}ajuda.html">❓ Ajuda</a></li>
+                    <li><a href="${rotaHtml}sobre.html">ℹ️ Sobre nós</a></li>
                 </ul>
-                <div class="nav-auth" style="display: flex; align-items: center; gap: 16px;">
-                    <button class="btn-buscar" style="background: none; border: none; color: #4B5563; font-size: 1rem; cursor: pointer; font-weight: 600; font-family: 'Nunito', sans-serif;">🔍 Buscar</button>
-                    <a href="${rotaHtml}login.html" class="btn btn-login" style="background: #2563EB; color: white; padding: 8px 20px; border-radius: 50px; text-decoration: none; font-weight: 600; font-family: 'Nunito', sans-serif;">👤 Entrar</a>
+                <div class="nav-auth" style="display:flex;align-items:center;gap:16px;">
+                    <button class="btn-buscar" type="button" onclick="abrirBusca()" style="background:none;border:none;color:#4B5563;font-size:1rem;cursor:pointer;font-weight:600;font-family:'Nunito',sans-serif;">🔍 Buscar</button>
+                    <div id="area-deslogado" style="display:flex;align-items:center;gap:10px;">
+                        <a href="${rotaHtml}login.html" class="btn btn-login">👤 Entrar</a>
+                    </div>
+                    <div id="area-logado" class="usuario-menu" style="display:none;align-items:center;gap:10px;position:relative;">
+                        <button type="button" class="btn btn-login" onclick="toggleDropdown()">👤 <span id="nome-usuario">Usuário</span> ▾</button>
+                        <div id="dropdown-usuario" class="dropdown-usuario" style="position:absolute;right:0;top:calc(100% + 8px);background:white;border:1px solid #E5E7EB;border-radius:12px;padding:8px;display:none;min-width:180px;z-index:1001;box-shadow:0 8px 25px rgba(0,0,0,.12);">
+                            <a href="${rotaHtml}favoritos.html" style="display:block;padding:10px;text-decoration:none;">❤️ Favoritos</a>
+                            <button type="button" onclick="fazerLogout()" style="width:100%;text-align:left;background:none;border:0;padding:10px;cursor:pointer;">🚪 Sair</button>
+                        </div>
+                    </div>
                 </div>
             </div>
         </nav>
     `;
+    const menu = document.getElementById('dropdown-usuario');
+    if (menu) menu.style.display = '';
 }
-
-
 // Injeta o footer
 function injetarFooter() {
     const prefixo = document.querySelector('meta[name=base-path]')?.content || '';

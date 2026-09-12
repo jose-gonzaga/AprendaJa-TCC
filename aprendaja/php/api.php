@@ -131,6 +131,62 @@ switch ($acao) {
         ]);
         break;
 
+    // ---- LISTAR AULAS ----
+    case 'listar_aulas':
+        $curso_id = (int)($_GET['curso_id'] ?? 0);
+        if ($curso_id == 0) { echo json_encode(['sucesso' => false, 'mensagem' => 'Curso inválido.']); exit; }
+        
+        $stmt = $db->prepare("SELECT m.id as modulo_id, m.titulo as modulo_titulo, m.ordem as modulo_ordem,
+                      a.id as aula_id, a.titulo as aula_titulo, a.descricao as aula_descricao,
+                      a.conteudo as aula_conteudo, a.duracao_minutos, a.ordem as aula_ordem, a.tipo
+              FROM modulos m
+              LEFT JOIN aulas a ON a.modulo_id = m.id AND a.modulo_id IN (
+                  SELECT modulo_id FROM aulas WHERE modulo_id IN (SELECT id FROM modulos WHERE curso_id = ?)
+              )
+              WHERE m.curso_id = ?
+              ORDER BY m.ordem, a.ordem");
+        $stmt->execute([$curso_id, $curso_id]);
+        $modulos = $stmt->fetchAll();
+        
+        // Estrutura: agrupar aulas por módulo
+        $modulos_completos = [];
+        foreach ($modulos as $linha) {
+            $mod_id = $linha['modulo_id'];
+            if (!isset($modulos_completos[$mod_id])) {
+                // Buscar dados do módulo
+                $stmtMod = $db->prepare("SELECT id, titulo, descricao, ordem FROM modulos WHERE id = ?");
+                $stmtMod->execute([$mod_id]);
+                $modInfo = $stmtMod->fetch();
+                $modulos_completos[$mod_id] = [
+                    'modulo_id' => $mod_id,
+                    'modulo_titulo' => $modInfo['titulo'] ?? 'Módulo ' . $mod_id,
+                    'modulo_ordem' => $modInfo['ordem'] ?? 0,
+                    'aulas' => []
+                ];
+            }
+            $modulos_completos[$mod_id]['aulas'][] = [
+                'aula_id' => $linha['aula_id'],
+                'aula_titulo' => $linha['aula_titulo'] ?? 'Aula ' . $linha['aula_id'],
+                'aula_descricao' => $linha['aula_descricao'] ?? '',
+                'aula_conteudo' => $linha['aula_conteudo'] ?? '',
+                'duracao_minutos' => $linha['duracao_minutos'] ?? 5,
+                'aula_ordem' => $linha['aula_ordem'] ?? 0,
+                'tipo' => $linha['tipo'] ?? 'texto'
+            ];
+        }
+        
+        // Ordenar módulos por ordem
+        $modulos_ordenados = [];
+        foreach (array_keys($modulos_completos) as $key) {
+            $modulos_ordenados[] = $modulos_completos[$key];
+        }
+        usort($modulos_ordenados, function($a, $b) {
+            return $a['modulo_ordem'] <=> $b['modulo_ordem'];
+        });
+        
+        echo json_encode(['sucesso' => true, 'modulos' => $modulos_ordenados]);
+        break;
+
     // ---- ATUALIZAR PROGRESSO ----
     case 'atualizar_progresso':
         if (!usuarioLogado()) { echo json_encode(['sucesso' => false]); exit; }

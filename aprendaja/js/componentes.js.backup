@@ -1,0 +1,190 @@
+﻿// =============================================
+// COMPONENTES HTML COMPARTILHADOS
+// Navbar, Footer, Modais de Login/Cadastro
+// =============================================
+
+// Injeta a barra de navegaÃ§Ã£o
+function injetarNavbar() {
+    const navbarPlaceholder = document.getElementById('navbar-placeholder');
+    if (!navbarPlaceholder) return;
+
+    // Todas as pÃ¡ginas do projeto ficam na raiz ou em /html/.
+    // Os caminhos sÃ£o calculados a partir da localizaÃ§Ã£o atual, evitando
+    // erros como /html/html/tutoriais.html.
+    const pathname = window.location.pathname || '';
+    const naRaiz = !pathname.includes('/html/');
+    const rotaRaiz = naRaiz ? './' : '../';
+    const rotaHtml = naRaiz ? 'html/' : './';
+    const rotaImg = naRaiz ? 'img/' : '../img/';
+
+    navbarPlaceholder.innerHTML = `
+        <nav class="navbar" style="background: white; border-bottom: 2px solid #E5E7EB; padding: 15px 0;">
+            <div class="container navbar-inner" style="display: flex; align-items: center; justify-content: space-between; max-width: 1200px; margin: 0 auto; padding: 0 20px;">
+                <a href="${rotaRaiz}index.html" class="nav-logo" style="display:flex;align-items:center;gap:12px;text-decoration:none;">
+                    <img src="${rotaImg}logo.jpeg" alt="Aprenda JÃ¡" style="width:50px;height:50px;border-radius:8px;object-fit:cover;">
+                    <div style="display:flex;flex-direction:column;">
+                        <strong style="color:#1F2937;text-transform:lowercase;font-size:1.3rem;font-family:'Nunito',sans-serif;">aprenda jÃ¡</strong>
+                        <span style="color:#6B7280;font-size:.85rem;font-family:'Nunito',sans-serif;">Tecnologia para todos</span>
+                    </div>
+                </a>
+                <ul class="nav-links" style="display:flex;gap:20px;list-style:none;margin:0;padding:0;">
+                    <li><a href="${rotaRaiz}index.html">ðŸ  InÃ­cio</a></li>
+                    <li><a href="${rotaHtml}tutoriais.html">ðŸ“– Tutoriais</a></li>
+                    <li><a href="${rotaHtml}cursos.html">ðŸŽ“ Cursos</a></li>
+                    <li><a href="${rotaHtml}ajuda.html">â“ Ajuda</a></li>
+                    <li><a href="${rotaHtml}sobre.html">â„¹ï¸ Sobre nÃ³s</a></li>
+                </ul>
+                <div class="nav-auth" style="display:flex;align-items:center;gap:16px;">
+                    <button class="btn-buscar" type="button" onclick="abrirBusca()" style="background:none;border:none;color:#4B5563;font-size:1rem;cursor:pointer;font-weight:600;font-family:'Nunito',sans-serif;">ðŸ” Buscar</button>
+                    <div id="area-deslogado" style="display:flex;align-items:center;gap:10px;">
+                        <a href="${rotaHtml}login.html" class="btn btn-login">ðŸ‘¤ Entrar</a>
+                    </div>
+                    <div id="area-logado" class="usuario-menu" style="display:none;align-items:center;gap:10px;position:relative;">
+                        <button type="button" class="btn btn-login" onclick="toggleDropdown()">ðŸ‘¤ <span id="nome-usuario">UsuÃ¡rio</span> â–¾</button>
+                        <div id="dropdown-usuario" class="dropdown-usuario" style="position:absolute;right:0;top:calc(100% + 8px);background:white;border:1px solid #E5E7EB;border-radius:12px;padding:8px;display:none;min-width:180px;z-index:1001;box-shadow:0 8px 25px rgba(0,0,0,.12);">
+                            <a href="${rotaHtml}---" style="display:block;padding:10px;text-decoration:none;">â¤ï¸ Favoritos</a>
+                            <button type="button" onclick="fazerLogout()" style="width:100%;text-align:left;background:none;border:0;padding:10px;cursor:pointer;">ðŸšª Sair</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    `;
+    const menu = document.getElementById('dropdown-usuario');
+    if (menu) menu.style.display = '';
+}
+// Injeta o footer
+function injetarFooter() {
+    const prefixo = document.querySelector('meta[name=base-path]')?.content || '';
+    const html = `
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <div class="footer-logo">
+                        <img src="${prefixo}img/logo.jpeg" alt="Aprenda JÃ¡">
+                    </div>
+                    <p style="color:rgba(255,255,255,0.7); margin-bottom:16px;">
+                        Aprender tecnologia nunca foi tÃ£o simples!<br>
+                        Feito com â¤ï¸ para quem quer continuar crescendo.
+                    </p>
+                    <p style="color:rgba(255,255,255,0.5); font-size:0.9rem;">
+                        ðŸ“§ contato@aprendaja.com.br
+                    </p>
+                </div>
+                <div>
+                    <h4>Navegar</h4>
+                    <ul>
+                        <li><a href="${prefixo}index.html">ðŸ  InÃ­cio</a></li>
+                        <li><a href="${prefixo}tutoriais.html">ðŸ“– Tutoriais</a></li>
+                        <li><a href="${prefixo}cursos.html">ðŸŽ“ Cursos</a></li>
+                        <li><a href="${prefixo}---">â¤ï¸ Favoritos</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Ajuda</h4>
+                    <ul>
+                        <li><a href="${prefixo}ajuda.html">â“ DÃºvidas frequentes</a></li>
+                        <li><a href="${prefixo}sobre.html">â„¹ï¸ Sobre nÃ³s</a></li>
+                        <li><a href="${prefixo}login.html">ðŸ‘¤ Entrar</a></li>
+                        <li><a href="${prefixo}cadastro.html">âœ¨ Cadastrar</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>Â© 2025 Aprenda JÃ¡ â€” Tecnologia para todos. Feito com carinho para o TCC.</p>
+            </div>
+        </div>
+    </footer>`;
+
+    const place = document.getElementById('footer-placeholder');
+    if (place) place.outerHTML = html;
+    else document.body.insertAdjacentHTML('beforeend', html);
+}
+
+// Injeta os modais de login e cadastro
+function injetarModais() {
+    const html = `
+    <!-- MODAL LOGIN -->
+    <div class="modal-overlay" id="modal-login">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2>ðŸ‘‹ Bem-vindo(a) de volta!</h2>
+                <button class="btn-fechar" onclick="fecharModal('modal-login')">âœ•</button>
+            </div>
+            <div class="modal-corpo">
+                <p style="color:var(--texto-claro); margin-bottom:24px;">Entre com seu e-mail e senha para continuar aprendendo.</p>
+                <form onsubmit="fazerLogin(event)">
+                    <div class="form-grupo">
+                        <label for="login-email">ðŸ“§ Seu E-mail</label>
+                        <input type="email" name="email" id="login-email" placeholder="seu@email.com" required>
+                    </div>
+                    <div class="form-grupo">
+                        <label for="login-senha">ðŸ”’ Sua Senha</label>
+                        <input type="password" name="senha" id="login-senha" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" required>
+                    </div>
+                    <button type="submit" class="btn btn-primario btn-bloco btn-grande">â–¶ï¸ Entrar agora</button>
+                </form>
+                <div style="text-align:center; margin-top:20px; padding-top:20px; border-top:2px solid var(--borda);">
+                    <p style="color:var(--texto-claro);">Ainda nÃ£o tem conta?</p>
+                    <button class="btn btn-secundario" style="margin-top:12px;" onclick="fecharModal('modal-login'); abrirModal('modal-cadastro')">
+                        âœ¨ Criar minha conta grÃ¡tis
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL CADASTRO -->
+    <div class="modal-overlay" id="modal-cadastro">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2>âœ¨ Criar minha conta</h2>
+                <button class="btn-fechar" onclick="fecharModal('modal-cadastro')">âœ•</button>
+            </div>
+            <div class="modal-corpo">
+                <p style="color:var(--texto-claro); margin-bottom:24px;">Ã‰ grÃ¡tis e rÃ¡pido! Comece a aprender hoje mesmo.</p>
+                <form onsubmit="fazerCadastro(event)">
+                    <div class="form-grupo">
+                        <label>ðŸ‘¤ Seu Nome Completo *</label>
+                        <input type="text" name="nome" placeholder="Ex: Maria Silva" required>
+                    </div>
+                    <div class="form-grupo">
+                        <label>ðŸ“§ Seu E-mail *</label>
+                        <input type="email" name="email" placeholder="seu@email.com" required>
+                    </div>
+                    <div class="form-grupo">
+                        <label>ðŸ“± Telefone / WhatsApp</label>
+                        <input type="tel" name="telefone" placeholder="(11) 99999-9999">
+                        <span class="dica">Opcional â€” para vocÃª recuperar o acesso se precisar</span>
+                    </div>
+                    <div class="form-grupo">
+                        <label>ðŸŽ‚ Data de Nascimento</label>
+                        <input type="date" name="data_nascimento">
+                    </div>
+                    <div class="form-grupo">
+                        <label>ðŸ”’ Crie uma Senha *</label>
+                        <input type="password" name="senha" placeholder="MÃ­nimo 6 caracteres" required minlength="6">
+                        <span class="dica">Use letras e nÃºmeros para uma senha mais segura</span>
+                    </div>
+                    <div class="form-grupo">
+                        <label>ðŸ”’ Confirme a Senha *</label>
+                        <input type="password" name="confirmar_senha" placeholder="Digite a senha novamente" required>
+                    </div>
+                    <button type="submit" class="btn btn-primario btn-bloco btn-grande">âœ… Criar minha conta</button>
+                </form>
+                <div style="text-align:center; margin-top:20px; padding-top:20px; border-top:2px solid var(--borda);">
+                    <p style="color:var(--texto-claro);">JÃ¡ tem conta?</p>
+                    <button class="btn btn-secundario" style="margin-top:12px;" onclick="fecharModal('modal-cadastro'); abrirModal('modal-login')">
+                        ðŸ‘¤ Entrar agora
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container" class="toast-container"></div>
+    `;
+
+    document.body.insertAdjacentHTML('beforeend', html);
+}

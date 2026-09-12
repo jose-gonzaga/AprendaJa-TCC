@@ -209,120 +209,241 @@
 <script src="../js/app.js"></script>
 <script src="../js/componentes.js"></script>
 <script>
-    injetarNavbar('html/');
+    injetarNavbar();
     injetarFooter();
     injetarModais();
 
-    const aulas = {
-        1: {
-            titulo: 'Módulo 1 — Microsoft Word',
-            conteudo: `
-            <div style="line-height:1.9;">
-                <p style="font-size:1.1rem; margin-bottom:20px;">O <strong>Microsoft Word</strong> é um programa para criar textos: cartas, receitas, listas, documentos e muito mais! 📝</p>
-                <h4 style="margin-bottom:12px;">📌 Como abrir o Word:</h4>
-                <ol style="margin-left:24px; margin-bottom:20px; font-size:1.05rem;">
-                    <li style="margin-bottom:10px;">Clique no botão <strong>Iniciar</strong> (canto inferior esquerdo)</li>
-                    <li style="margin-bottom:10px;">Procure por <strong>"Word"</strong> ou <strong>"Microsoft Word"</strong></li>
-                    <li style="margin-bottom:10px;">Clique duas vezes para abrir</li>
-                    <li style="margin-bottom:10px;">Clique em <strong>"Documento em branco"</strong> para começar</li>
-                </ol>
-                <div style="background:var(--azul-claro); border-radius:12px; padding:18px; margin-bottom:20px;">
-                    <strong>💡 Dica:</strong> Não se preocupe em errar! Você pode desfazer qualquer coisa pressionando <strong>Ctrl + Z</strong>.
-                </div>
-                <h4 style="margin-bottom:12px;">⌨️ Começando a digitar:</h4>
-                <p>Clique no meio da tela em branco e comece a digitar normalmente, como numa máquina de escrever. O texto aparecerá onde estiver o cursor piscando.</p>
-                <div style="text-align:center; margin-top:24px;">
-                    <button class="btn btn-primario" onclick="marcarAulaConcluida(1); fecharModal('modal-aula')">
-                        ✅ Marcar como concluída
-                    </button>
-                </div>
-            </div>`
-        },
-        2: {
-            titulo: 'Módulo 2 — Microsoft Excel',
-            conteudo: `
-            <div style="line-height:1.9;">
-                <p style="font-size:1.1rem; margin-bottom:20px;">O <strong>Microsoft Excel</strong> é como uma tabela inteligente que faz contas por você! 📊</p>
-                <h4 style="margin-bottom:12px;">📌 Para que serve o Excel?</h4>
-                <ul style="margin-left:24px; margin-bottom:20px; font-size:1.05rem;">
-                    <li style="margin-bottom:10px;">Controlar gastos do mês 💰</li>
-                    <li style="margin-bottom:10px;">Fazer listas de compras 🛒</li>
-                    <li style="margin-bottom:10px;">Organizar informações em tabelas 📋</li>
-                    <li style="margin-bottom:10px;">Calcular automaticamente ✨</li>
-                </ul>
-                <div style="background:#E8F8F0; border-radius:12px; padding:18px; margin-bottom:20px;">
-                    <strong>💡 Sabia que?</strong> Cada quadradinho do Excel se chama <strong>célula</strong>. Você clica na célula e digita o número ou texto!
-                </div>
-                <div style="text-align:center; margin-top:24px;">
-                    <button class="btn btn-primario" onclick="marcarAulaConcluida(2); fecharModal('modal-aula')">
-                        ✅ Marcar como concluída
-                    </button>
-                </div>
-            </div>`
-        },
-        3: {
-            titulo: 'Módulo 3 — Microsoft PowerPoint',
-            conteudo: `
-            <div style="line-height:1.9;">
-                <p style="font-size:1.1rem; margin-bottom:20px;">O <strong>PowerPoint</strong> é usado para criar apresentações com slides — como num show de fotos com texto! 🎨</p>
-                <h4 style="margin-bottom:12px;">📌 Como usar:</h4>
-                <ol style="margin-left:24px; margin-bottom:20px; font-size:1.05rem;">
-                    <li style="margin-bottom:10px;">Abra o PowerPoint e escolha um tema bonito</li>
-                    <li style="margin-bottom:10px;">Clique onde diz <strong>"Clique para adicionar título"</strong></li>
-                    <li style="margin-bottom:10px;">Digite o título da sua apresentação</li>
-                    <li style="margin-bottom:10px;">Adicione imagens e mais slides!</li>
-                </ol>
-                <div style="text-align:center; margin-top:24px;">
-                    <button class="btn btn-primario" onclick="marcarAulaConcluida(3); fecharModal('modal-aula')">
-                        ✅ Marcar como concluída
-                    </button>
-                </div>
-            </div>`
-        },
-        4: {
-            titulo: 'Módulo 4 — Organização de Arquivos',
-            conteudo: `
-            <div style="line-height:1.9;">
-                <p style="font-size:1.1rem; margin-bottom:20px;">Aprenda a salvar seus arquivos para encontrá-los facilmente depois! 📁</p>
-                <h4 style="margin-bottom:12px;">📌 Como salvar um arquivo:</h4>
-                <ol style="margin-left:24px; margin-bottom:20px; font-size:1.05rem;">
-                    <li style="margin-bottom:10px;">Pressione <strong>Ctrl + S</strong> ou clique em <strong>Arquivo → Salvar</strong></li>
-                    <li style="margin-bottom:10px;">Escolha a pasta <strong>Documentos</strong></li>
-                    <li style="margin-bottom:10px;">Dê um nome fácil de lembrar, ex: <em>"Lista compras março"</em></li>
-                    <li style="margin-bottom:10px;">Clique em <strong>Salvar</strong></li>
-                </ol>
-                <div style="background:var(--amarelo-claro); border-radius:12px; padding:18px;">
-                    <strong>💡 Dica de ouro:</strong> Salve sempre! Pressione <strong>Ctrl + S</strong> a cada 5 minutos para não perder seu trabalho.
-                </div>
-                <div style="text-align:center; margin-top:24px;">
-                    <button class="btn btn-primario" onclick="marcarAulaConcluida(4); fecharModal('modal-aula')">
-                        ✅ Marcar como concluída
-                    </button>
-                </div>
-            </div>`
-        }
-    };
-
+    let cursoId = null;
+    let totalAulas = 0;
+    let moduloAtual = null;
+    let aulasPorModulo = {};
+    let modulares = [];  // Nova variável para armazenar módulos da API
     let aulasConcluidas = new Set();
+    let usuarioAtual = null;
 
-    function abrirModulo(id) {
-        const aula = aulas[id];
-        document.getElementById('modal-aula-titulo').textContent = aula.titulo;
-        document.getElementById('modal-aula-corpo').innerHTML = aula.conteudo;
+    document.addEventListener('DOMContentLoaded', () => {
+        // Obter course_id da URL
+        const urlParams = new URLSearchParams(window.location.search);
+        cursoId = parseInt(urlParams.get('id') || '1');
+
+        // Verificar sessão do usuário
+        fetch('/aprendaja/php/auth.php?acao=verificar', { credentials: 'same-origin' })
+            .then(resp => resp.json())
+            .then(data => {
+                usuarioAtual = data.logado ? data.usuario : null;
+                if (usuarioAtual) {
+                    // Carregar progresso salvo do banco
+                    carregarProgressoSalvo();
+                    // Carregar módulos e aulas da API
+                    carregarModulosEAulas();
+                    // Atualizar navbar
+                    atualizarNavbar();
+                }
+            })
+            .catch(err => console.error('Erro ao verificar sessão:', err));
+
+        // Carregar detalhes do curso para saber total de aulas
+        fetch('/aprendaja/php/api.php?acao=curso_detalhe&id=' + cursoId)
+            .then(resp => resp.json())
+            .then(data => {
+                if (data.sucesso && data.curso) {
+                    totalAulas = data.curso.total_aulas || 0;
+                    // Atualizar título do breadcrumb
+                    const tituloBreadcrumb = document.getElementById('titulo-breadcrumb');
+                    if (tituloBreadcrumb) tituloBreadcrumb.textContent = data.curso.titulo;
+                }
+            })
+            .catch(err => console.error('Erro ao carregar curso:', err));
+    });
+
+    function carregarModulosEAulas() {
+        // Buscar módulos e aulas da API
+        fetch('/aprendaja/php/api.php?acao=listar_aulas&curso_id=' + cursoId)
+            .then(resp => resp.json())
+            .then(data => {
+                if (data.sucesso && data.modulos) {
+                    modulares = data.modulos;
+                    // Agrupar aulas por módulo
+                    aulasPorModulo = {};
+                    modulares.forEach(modulo => {
+                        if (!aulasPorModulo[modulo.modulo_id]) {
+                            aulasPorModulo[modulo.modulo_id] = [];
+                        }
+                        aulasPorModulo[modulo.modulo_id].push({
+                            id: modulo.aula_id,
+                            titulo: modulo.aula_titulo,
+                            descricao: modulo.aula_descricao,
+                            conteudo: modulo.aula_conteudo,
+                            duracao_minutos: modulo.duracao_minutos,
+                            ordem: modulo.aula_ordem,
+                            tipo: modulo.tipo
+                        });
+                    });
+                    // Gerar módulos na página
+                    gerarModulosNaPagina();
+                }
+            })
+            .catch(err => console.error('Erro ao carregar módulos e aulas:', err));
+    }
+
+    function gerarModulosNaPagina() {
+        const moduloContainer = document.querySelector('.secao-modulos .container');
+        if (!moduloContainer || !modulares) return;
+
+        // Limpar módulos existentes (mantém header e structure)
+        const existingModulos = document.querySelectorAll('.modulo-item');
+        existingModulos.forEach(m => m.remove());
+
+        // Gerar novo módulo para cada módulo da API
+        modulares.forEach(mod => {
+            const moduloId = mod.modulo_id;
+            const moduloTitulo = mod.modulo_titulo;
+            const moduloOrdem = mod.modulo_ordem || 0;
+            const totalAulasModulo = aulasPorModulo[moduloId] ? aulasPorModulo[moduloId].length : 0;
+
+            const moduloItem = document.createElement('div');
+            moduloItem.className = 'modulo-item';
+            moduloItem.style.cursor = 'pointer';
+            moduloItem.innerHTML = `
+                <div class="modulo-icone" style="background:#{getColorForModulo(moduloId)}; color:white;">${getIconForModulo(moduloId)}</div>
+                <div class="modulo-info">
+                    <h4>${moduloTitulo}</h4>
+                    <p>Descrição do módulo ${moduloTitulo}.</p>
+                </div>
+                <div class="modulo-meta">
+                    <div>📚 ${totalAulasModulo} aulas</div>
+                    <div>Iniciante</div>
+                </div>
+            `;
+            moduloItem.onclick = function() { abrirModulo(moduloId); };
+            moduloContainer.appendChild(moduloItem);
+        });
+    }
+
+    function getColorForModulo(moduloId) {
+        const cores = [ '#E8F0FE', '#E8F5E9', '#FBE9E7', '#FFF8E1' ];
+        return cores[moduloId - 1] || '#607D8B';
+    }
+
+    function getIconForModulo(moduloId) {
+        const icones = ['W', 'X', 'P', '📁'];
+        return icones[moduloId - 1] || '•';
+    }
+
+    function abrirModulo(moduloId) {
+        moduloAtual = moduloId;
+        const aulasModulo = aulasPorModulo[moduloId] || [];
+
+        if (aulasModulo.length === 0) {
+            mostrarToast('Nenhuma aula encontrada para este módulo. 😐', 'aviso');
+            return;
+        }
+
+        // Mostrar primeira aula do módulo
+        const primeiraAula = aulasModulo[0];
+        mostrarAulaNaModal(primeiraAula, moduloId);
+    }
+
+    function mostrarAulaNaModal(aula, moduloId) {
+        const tituloModal = `Aula ${aula.id} - ${aula.titulo}`;
+        document.getElementById('modal-aula-titulo').textContent = tituloModal;
+        document.getElementById('modal-aula-corpo').innerHTML = `
+            <div style="line-height:1.9;">
+                <p style="font-size:1.1rem; margin-bottom:20px;">${aula.conteudo || 'Conteúdo da aula ' + aula.id}</p>
+                ${aula.descricao ? '<h4 style="margin-bottom:12px;">📌 ' + aula.descricao + '</h4>' : ''}
+                <div style="text-align:center; margin-top:24px;">
+                    <button class="btn btn-primario" onclick="marcarAulaConcluida(${aula.id}); fecharModal('modal-aula')">
+                        ✅ Marcar como concluída
+                    </button>
+                </div>
+            </div>
+        `;
         abrirModal('modal-aula');
     }
 
-    function marcarAulaConcluida(id) {
-        aulasConcluidas.add(id);
-        const pct = Math.round((aulasConcluidas.size / 4) * 100);
-        document.getElementById('progresso-container').style.display = 'block';
-        document.getElementById('barra-fill').style.width = pct + '%';
-        document.getElementById('pct-progresso').textContent = pct + '%';
-        mostrarToast(`Parabéns! Módulo concluído! 🎉`, 'sucesso');
+    function carregarProgressoSalvo() {
+        if (!cursoId) return;
+        fetch('/aprendaja/php/api.php?acao=meu_progresso', { credentials: 'same-origin' })
+            .then(resp => resp.json())
+            .then(data => {
+                if (data.sucesso && data.progressos && data.progressos.length > 0) {
+                    const progresso = data.progressos[0]; // Primeiro curso do usuário
+                    if (progresso.curso_id == cursoId) {
+                        const pctEl = document.getElementById('progresso-container');
+                        const barraFill = document.getElementById('barra-fill');
+                        const pctLabel = document.getElementById('pct-progresso');
 
-        if (aulasConcluidas.size === 4) {
-            setTimeout(() => mostrarToast('🎓 Você concluiu o curso! Incrível!', 'sucesso'), 1000);
+                        if (progresso.percentual > 0 && pctEl) {
+                            pctEl.style.display = 'block';
+                            const pct = progresso.percentual;
+                            if (barraFill) barraFill.style.width = pct + '%';
+                            if (pctLabel) pctLabel.textContent = pct + '%';
+                            // Marcar aulas concluídas no set local baseado no banco
+                            const aulasConcluídas = progresso.aulas_concluidas || 0;
+                            // Marcar apenas aulas que existem (1 a totalAulas)
+                            for (let i = 1; i <= Math.min(aulasConcluídas, totalAulas); i++) {
+                                aulasConcluidas.add(i);
+                            }
+                        }
+                    }
+                }
+            })
+            .catch(err => console.error('Erro ao carregar progresso:', err));
+    }
+
+    function marcarAulaConcluida(id) {
+        // Verificar se já não está concluída
+        if (aulasConcluidas.has(id)) {
+            mostrarToast('Esta aula já estava concluída! 😊', 'aviso');
+            return;
         }
+
+        aulasConcluidas.add(id);
+
+        // Calcular percentual baseado no total real
+        const pct = totalAulas > 0 ? Math.round((aulasConcluidas.size / totalAulas) * 100) : 0;
+
+        // Enviar progresso para o backend
+        enviarProgresso(pct);
+
+        // Atualizar interface local
+        const pctEl = document.getElementById('progresso-container');
+        const barraFill = document.getElementById('barra-fill');
+        const pctLabel = document.getElementById('pct-progresso');
+
+        if (pctEl) pctEl.style.display = 'block';
+        if (barraFill) barraFill.style.width = pct + '%';
+        if (pctLabel) pctLabel.textContent = pct + '%';
+
+        mostrarToast(`Parabéns! Aula ${id} concluída! 🎉`, 'sucesso');
+    }
+
+    function enviarProgresso(percentual) {
+        if (!usuarioAtual || !cursoId) return;
+
+        fetch('/aprendaja/php/api.php?acao=atualizar_progresso', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                curso_id: cursoId,
+                percentual: percentual,
+                aulas_concluidas: aulasConcluidas.size
+            })
+        })
+        .then(resp => resp.json())
+        .then(data => {
+            if (!data.sucesso) {
+                mostrarToast('Erro ao salvar progresso. Tente novamente.', 'erro');
+                // Reverter estado local se falhar
+                aulasConcluidas.delete(id);
+            }
+        })
+        .catch(err => {
+            console.error('Erro ao enviar progresso:', err);
+            mostrarToast('Erro de conexão. Tente novamente.', 'erro');
+            aulasConcluidas.delete(id);
+        });
     }
 
     function comecarCurso() {
@@ -331,7 +452,8 @@
             abrirModal('modal-login');
             return;
         }
-        abrirModulo(1);
+        // Module 1 será aberto ao clicar no primeiro módulo gerado
+        // ou pode chamar abrirModulo(1) se existir
     }
 </script>
 </body>

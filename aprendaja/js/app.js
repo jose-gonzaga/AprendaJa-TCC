@@ -25,7 +25,7 @@ function mostrarToast(mensagem, tipo = 'sucesso') {
 // ---- CHAMADA API ----
 async function chamarAPI(arquivo, acao, dados = {}, metodo = 'POST') {
     try {
-        const url = `php/${arquivo}?acao=${acao}`;
+        const url = `${BASE_URL}php/${arquivo}?acao=${encodeURIComponent(acao)}`;
         let opcoes = { method: metodo, headers: {} };
         if (metodo === 'POST') {
             const form = new FormData();
@@ -46,7 +46,7 @@ let usuarioAtual = null;
 
 async function verificarSessao() {
     try {
-        const resp = await fetch('php/auth.php?acao=verificar');
+        const resp = await fetch(`${BASE_URL}php/auth.php?acao=verificar`, { credentials: 'same-origin' });
         const data = await resp.json();
         usuarioAtual = data.logado ? data.usuario : null;
         atualizarNavbar();
@@ -54,6 +54,7 @@ async function verificarSessao() {
     } catch (e) {
         return false;
     }
+}
 }
 
 function atualizarNavbar() {
@@ -169,7 +170,7 @@ async function fazerLogout() {
     await chamarAPI('auth.php', 'logout', {});
     usuarioAtual = null;
     mostrarToast('Até logo! 👋', 'info');
-    setTimeout(() => { window.location.href = 'index.html'; }, 1000);
+    setTimeout(() => { window.location.href = `${BASE_URL}index.html`; }, 1000);
 }
 
 // ---- FAVORITAR ----
@@ -212,7 +213,7 @@ function toggleMenu() {
 function abrirBusca() {
     const termo = prompt('O que você quer aprender? 🔍');
     if (termo && termo.trim()) {
-        window.location.href = `../html/tutoriais.html?busca=${encodeURIComponent(termo.trim())}`;
+        window.location.href = `${BASE_URL}html/tutoriais.html?busca=${encodeURIComponent(termo.trim())}`;
     }
 }
 
