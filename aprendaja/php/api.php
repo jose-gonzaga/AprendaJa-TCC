@@ -232,6 +232,263 @@ switch ($acao) {
         echo json_encode(['sucesso' => true, 'mensagem' => 'Perfil atualizado com sucesso!']);
         break;
 
+    // =============================================
+    // ENDPOINTS ADMINISTRATIVOS
+    // =============================================
+
+    // ---- VERIFICAR SE É ADMIN ----
+    case 'admin_verificar':
+        if (!usuarioEhAdmin()) { echo json_encode(['sucesso' => false, 'mensagem' => 'Acesso negado.']); exit; }
+        echo json_encode(['sucesso' => true, 'admin' => true]);
+        break;
+
+    // ---- DASHBOARD ----
+    case 'admin_dashboard':
+        if (!usuarioEhAdmin()) { echo json_encode(['sucesso' => false, 'mensagem' => 'Acesso negado.']); exit; }
+        $stats = [];
+        $stats['usuarios'] = $db->query("SELECT COUNT(*) as total FROM usuarios")->fetch()['total'];
+        $stats['cursos'] = $db->query("SELECT COUNT(*) as total FROM cursos")->fetch()['total'];
+        $stats['modulos'] = $db->query("SELECT COUNT(*) as total FROM modulos")->fetch()['total'];
+        $stats['aulas'] = $db->query("SELECT COUNT(*) as total FROM aulas")->fetch()['total'];
+        $stats['tutoriais'] = $db->query("SELECT COUNT(*) as total FROM tutoriais")->fetch()['total'];
+        echo json_encode(['sucesso' => true, 'dados' => $stats]);
+        break;
+
+    // ---- LISTAR USUÁRIOS ----
+    case 'admin_usuarios_listar':
+        if (!usuarioEhAdmin()) { echo json_encode(['sucesso' => false, 'mensagem' => 'Acesso negado.']); exit; }
+        $stmt = $db->query("SELECT id, nome, email, is_admin, created_at FROM usuarios ORDER BY created_at DESC");
+        echo json_encode(['sucesso' => true, 'dados' => $stmt->fetchAll()]);
+        break;
+
+    // ---- EXCLUIR USUÁRIO ----
+    case 'admin_usuarios_excluir':
+        if (!usuarioEhAdmin()) { echo json_encode(['sucesso' => false, 'mensagem' => 'Acesso negado.']); exit; }
+        $id = (int)($_POST['id'] ?? 0);
+        if ($id <= 0) { echo json_encode(['sucesso' => false, 'mensagem' => 'ID inválido.']); exit; }
+        // Não permitir excluir a si mesmo
+        if ($id == $_SESSION['usuario_id']) { echo json_encode(['sucesso' => false, 'mensagem' => 'Não pode excluir a si mesmo.']); exit; }
+        $db->prepare("DELETE FROM usuarios WHERE id = ?")->execute([$id]);
+        echo json_encode(['sucesso' => true, 'mensagem' => 'Usuário excluído.']);
+        break;
+
+    // ---- LISTAR CURSOS (ADMIN) ----
+    case 'admin_cursos_listar':
+        if (!usuarioEhAdmin()) { echo json_encode(['sucesso' => false, 'mensagem' => 'Acesso negado.']); exit; }
+        $stmt = $db->query("SELECT c.*, cat.nome as categoria_nome FROM cursos c LEFT JOIN categorias cat ON c.categoria_id = cat.id ORDER BY c.id DESC");
+        echo json_encode(['sucesso' => true, 'dados' => $stmt->fetchAll()]);
+        break;
+
+    // ---- CRIAR CURSO ----
+    case 'admin_cursos_criar':
+        if (!usuarioEhAdmin()) { echo json_encode(['sucesso' => false, 'mensagem' => 'Acesso negado.']); exit; }
+        $titulo = trim($_POST['titulo'] ?? '');
+        $descricao = trim($_POST['descricao'] ?? '');
+        $categoria_id = (int)($_POST['categoria_id'] ?? 0);
+        $nivel = trim($_POST['nivel'] ?? 'Iniciante');
+        $tempo_estimado = trim($_POST['tempo_estimado'] ?? '');
+        $publico_alvo = trim($_POST['publico_alvo'] ?? '');
+        $imagem = trim($_POST['imagem'] ?? '');
+        if (empty($titulo)) { echo json_encode(['sucesso' => false, 'mensagem' => 'Título obrigatório.']); exit; }
+        $stmt = $db->prepare("INSERT INTO cursos (titulo, descricao, categoria_id, nivel, tempo_estimado, publico_alvo, imagem) VALUES (?,?,?,?,?,?,?)");
+        $stmt->execute([$titulo, $descricao, $categoria_id ?: null, $nivel, $tempo_estimado, $publico_alvo, $imagem]);
+        echo json_encode(['sucesso' => true, 'mensagem' => 'Curso criado.', 'id' => $db->lastInsertId()]);
+        break;
+
+    // ---- EDITAR CURSO ----
+    case 'admin_cursos_editar':
+        if (!usuarioEhAdmin()) { echo json_encode(['sucesso' => false, 'mensagem' => 'Acesso negado.']); exit; }
+        $id = (int)($_POST['id'] ?? 0);
+        if ($id <= 0) { echo json_encode(['sucesso' => false, 'mensagem' => 'ID inválido.']); exit; }
+        $titulo = trim($_POST['titulo'] ?? '');
+        $descricao = trim($_POST['descricao'] ?? '');
+        $categoria_id = (int)($_POST['categoria_id'] ?? 0);
+        $nivel = trim($_POST['nivel'] ?? 'Iniciante');
+        $tempo_estimado = trim($_POST['tempo_estimado'] ?? '');
+        $publico_alvo = trim($_POST['publico_alvo'] ?? '');
+        $imagem = trim($_POST['imagem'] ?? '');
+        $ativo = isset($_POST['ativo']) ? 1 : 0;
+        $stmt = $db->prepare("UPDATE cursos SET titulo=?, descricao=?, categoria_id=?, nivel=?, tempo_estimado=?, publico_alvo=?, imagem=?, ativo=? WHERE id=?");
+        $stmt->execute([$titulo, $descricao, $categoria_id ?: null, $nivel, $tempo_estimado, $publico_alvo, $imagem, $ativo, $id]);
+        echo json_encode(['sucesso' => true, 'mensagem' => 'Curso atualizado.']);
+        break;
+
+    // ---- EXCLUIR CURSO ----
+    case 'admin_cursos_excluir':
+        if (!usuarioEhAdmin()) { echo json_encode(['sucesso' => false, 'mensagem' => 'Acesso negado.']); exit; }
+        $id = (int)($_POST['id'] ?? 0);
+        if ($id <= 0) { echo json_encode(['sucesso' => false, 'mensagem' => 'ID inválido.']); exit; }
+        // Verificar dependências
+        $stmt = $db->prepare("SELECT COUNT(*) as total FROM modulos WHERE curso_id = ?");
+        $stmt->execute([$id]);
+        if ($stmt->fetch()['total'] > 0) {
+            echo json_encode(['sucesso' => false, 'mensagem' => 'Curso possui módulos. Exclua-os primeiro.']);
+            exit;
+        }
+        $stmt = $db->prepare("SELECT COUNT(*) as total FROM favoritos WHERE curso_id = ?");
+        $stmt->execute([$id]);
+        if ($stmt->fetch()['total'] > 0) {
+            echo json_encode(['sucesso' => false, 'mensagem' => 'Curso está em favoritos. Remova antes.']);
+            exit;
+        }
+        $stmt = $db->prepare("SELECT COUNT(*) as total FROM progresso WHERE curso_id = ?");
+        $stmt->execute([$id]);
+        if ($stmt->fetch()['total'] > 0) {
+            echo json_encode(['sucesso' => false, 'mensagem' => 'Curso possui progresso de alunos. Não pode excluir.']);
+            exit;
+        }
+        $db->prepare("DELETE FROM cursos WHERE id = ?")->execute([$id]);
+        echo json_encode(['sucesso' => true, 'mensagem' => 'Curso excluído.']);
+        break;
+
+    // ---- LISTAR MÓDULOS (ADMIN) ----
+    case 'admin_modulos_listar':
+        if (!usuarioEhAdmin()) { echo json_encode(['sucesso' => false, 'mensagem' => 'Acesso negado.']); exit; }
+        $curso_id = (int)($_GET['curso_id'] ?? 0);
+        if ($curso_id <= 0) { echo json_encode(['sucesso' => false, 'mensagem' => 'Curso obrigatório.']); exit; }
+        $stmt = $db->prepare("SELECT m.*, COUNT(a.id) as total_aulas FROM modulos m LEFT JOIN aulas a ON a.modulo_id = m.id WHERE m.curso_id = ? GROUP BY m.id ORDER BY m.ordem");
+        $stmt->execute([$curso_id]);
+        echo json_encode(['sucesso' => true, 'dados' => $stmt->fetchAll()]);
+        break;
+
+    // ---- CRIAR MÓDULO ----
+    case 'admin_modulos_criar':
+        if (!usuarioEhAdmin()) { echo json_encode(['sucesso' => false, 'mensagem' => 'Acesso negado.']); exit; }
+        $curso_id = (int)($_POST['curso_id'] ?? 0);
+        $titulo = trim($_POST['titulo'] ?? '');
+        $descricao = trim($_POST['descricao'] ?? '');
+        $ordem = (int)($_POST['ordem'] ?? 1);
+        if ($curso_id <= 0 || empty($titulo)) { echo json_encode(['sucesso' => false, 'mensagem' => 'Curso e título obrigatórios.']); exit; }
+        $stmt = $db->prepare("INSERT INTO modulos (curso_id, titulo, descricao, ordem) VALUES (?,?,?,?)");
+        $stmt->execute([$curso_id, $titulo, $descricao, $ordem]);
+        echo json_encode(['sucesso' => true, 'mensagem' => 'Módulo criado.', 'id' => $db->lastInsertId()]);
+        break;
+
+    // ---- EDITAR MÓDULO ----
+    case 'admin_modulos_editar':
+        if (!usuarioEhAdmin()) { echo json_encode(['sucesso' => false, 'mensagem' => 'Acesso negado.']); exit; }
+        $id = (int)($_POST['id'] ?? 0);
+        $titulo = trim($_POST['titulo'] ?? '');
+        $descricao = trim($_POST['descricao'] ?? '');
+        $ordem = (int)($_POST['ordem'] ?? 1);
+        if ($id <= 0 || empty($titulo)) { echo json_encode(['sucesso' => false, 'mensagem' => 'Dados inválidos.']); exit; }
+        $db->prepare("UPDATE modulos SET titulo=?, descricao=?, ordem=? WHERE id=?")->execute([$titulo, $descricao, $ordem, $id]);
+        echo json_encode(['sucesso' => true, 'mensagem' => 'Módulo atualizado.']);
+        break;
+
+    // ---- EXCLUIR MÓDULO ----
+    case 'admin_modulos_excluir':
+        if (!usuarioEhAdmin()) { echo json_encode(['sucesso' => false, 'mensagem' => 'Acesso negado.']); exit; }
+        $id = (int)($_POST['id'] ?? 0);
+        if ($id <= 0) { echo json_encode(['sucesso' => false, 'mensagem' => 'ID inválido.']); exit; }
+        $stmt = $db->prepare("SELECT COUNT(*) as total FROM aulas WHERE modulo_id = ?");
+        $stmt->execute([$id]);
+        if ($stmt->fetch()['total'] > 0) {
+            echo json_encode(['sucesso' => false, 'mensagem' => 'Módulo possui aulas. Exclua-as primeiro.']);
+            exit;
+        }
+        $db->prepare("DELETE FROM modulos WHERE id = ?")->execute([$id]);
+        echo json_encode(['sucesso' => true, 'mensagem' => 'Módulo excluído.']);
+        break;
+
+    // ---- LISTAR AULAS (ADMIN) ----
+    case 'admin_aulas_listar':
+        if (!usuarioEhAdmin()) { echo json_encode(['sucesso' => false, 'mensagem' => 'Acesso negado.']); exit; }
+        $modulo_id = (int)($_GET['modulo_id'] ?? 0);
+        if ($modulo_id <= 0) { echo json_encode(['sucesso' => false, 'mensagem' => 'Módulo obrigatório.']); exit; }
+        $stmt = $db->prepare("SELECT * FROM aulas WHERE modulo_id = ? ORDER BY ordem");
+        $stmt->execute([$modulo_id]);
+        echo json_encode(['sucesso' => true, 'dados' => $stmt->fetchAll()]);
+        break;
+
+    // ---- CRIAR AULA ----
+    case 'admin_aulas_criar':
+        if (!usuarioEhAdmin()) { echo json_encode(['sucesso' => false, 'mensagem' => 'Acesso negado.']); exit; }
+        $modulo_id = (int)($_POST['modulo_id'] ?? 0);
+        $titulo = trim($_POST['titulo'] ?? '');
+        $descricao = trim($_POST['descricao'] ?? '');
+        $conteudo = trim($_POST['conteudo'] ?? '');
+        $duracao_minutos = (int)($_POST['duracao_minutos'] ?? 5);
+        $ordem = (int)($_POST['ordem'] ?? 1);
+        $tipo = trim($_POST['tipo'] ?? 'texto');
+        if ($modulo_id <= 0 || empty($titulo)) { echo json_encode(['sucesso' => false, 'mensagem' => 'Módulo e título obrigatórios.']); exit; }
+        $stmt = $db->prepare("INSERT INTO aulas (modulo_id, titulo, descricao, conteudo, duracao_minutos, ordem, tipo) VALUES (?,?,?,?,?,?,?)");
+        $stmt->execute([$modulo_id, $titulo, $descricao, $conteudo, $duracao_minutos, $ordem, $tipo]);
+        echo json_encode(['sucesso' => true, 'mensagem' => 'Aula criada.', 'id' => $db->lastInsertId()]);
+        break;
+
+    // ---- EDITAR AULA ----
+    case 'admin_aulas_editar':
+        if (!usuarioEhAdmin()) { echo json_encode(['sucesso' => false, 'mensagem' => 'Acesso negado.']); exit; }
+        $id = (int)($_POST['id'] ?? 0);
+        $titulo = trim($_POST['titulo'] ?? '');
+        $descricao = trim($_POST['descricao'] ?? '');
+        $conteudo = trim($_POST['conteudo'] ?? '');
+        $duracao_minutos = (int)($_POST['duracao_minutos'] ?? 5);
+        $ordem = (int)($_POST['ordem'] ?? 1);
+        $tipo = trim($_POST['tipo'] ?? 'texto');
+        if ($id <= 0 || empty($titulo)) { echo json_encode(['sucesso' => false, 'mensagem' => 'Dados inválidos.']); exit; }
+        $db->prepare("UPDATE aulas SET titulo=?, descricao=?, conteudo=?, duracao_minutos=?, ordem=?, tipo=? WHERE id=?")
+            ->execute([$titulo, $descricao, $conteudo, $duracao_minutos, $ordem, $tipo, $id]);
+        echo json_encode(['sucesso' => true, 'mensagem' => 'Aula atualizada.']);
+        break;
+
+    // ---- EXCLUIR AULA ----
+    case 'admin_aulas_excluir':
+        if (!usuarioEhAdmin()) { echo json_encode(['sucesso' => false, 'mensagem' => 'Acesso negado.']); exit; }
+        $id = (int)($_POST['id'] ?? 0);
+        if ($id <= 0) { echo json_encode(['sucesso' => false, 'mensagem' => 'ID inválido.']); exit; }
+        $db->prepare("DELETE FROM aulas WHERE id = ?")->execute([$id]);
+        echo json_encode(['sucesso' => true, 'mensagem' => 'Aula excluída.']);
+        break;
+
+    // ---- LISTAR TUTORIAIS (ADMIN) ----
+    case 'admin_tutoriais_listar':
+        if (!usuarioEhAdmin()) { echo json_encode(['sucesso' => false, 'mensagem' => 'Acesso negado.']); exit; }
+        $stmt = $db->query("SELECT t.*, cat.nome as categoria_nome FROM tutoriais t LEFT JOIN categorias cat ON t.categoria_id = cat.id ORDER BY t.id DESC");
+        echo json_encode(['sucesso' => true, 'dados' => $stmt->fetchAll()]);
+        break;
+
+    // ---- CRIAR TUTORIAL ----
+    case 'admin_tutoriais_criar':
+        if (!usuarioEhAdmin()) { echo json_encode(['sucesso' => false, 'mensagem' => 'Acesso negado.']); exit; }
+        $titulo = trim($_POST['titulo'] ?? '');
+        $descricao = trim($_POST['descricao'] ?? '');
+        $categoria_id = (int)($_POST['categoria_id'] ?? 0);
+        $duracao_minutos = (int)($_POST['duracao_minutos'] ?? 5);
+        $conteudo = trim($_POST['conteudo'] ?? '');
+        $imagem = trim($_POST['imagem'] ?? '');
+        if (empty($titulo)) { echo json_encode(['sucesso' => false, 'mensagem' => 'Título obrigatório.']); exit; }
+        $stmt = $db->prepare("INSERT INTO tutoriais (titulo, descricao, categoria_id, duracao_minutos, conteudo, imagem) VALUES (?,?,?,?,?,?)");
+        $stmt->execute([$titulo, $descricao, $categoria_id ?: null, $duracao_minutos, $conteudo, $imagem]);
+        echo json_encode(['sucesso' => true, 'mensagem' => 'Tutorial criado.', 'id' => $db->lastInsertId()]);
+        break;
+
+    // ---- EDITAR TUTORIAL ----
+    case 'admin_tutoriais_editar':
+        if (!usuarioEhAdmin()) { echo json_encode(['sucesso' => false, 'mensagem' => 'Acesso negado.']); exit; }
+        $id = (int)($_POST['id'] ?? 0);
+        $titulo = trim($_POST['titulo'] ?? '');
+        $descricao = trim($_POST['descricao'] ?? '');
+        $categoria_id = (int)($_POST['categoria_id'] ?? 0);
+        $duracao_minutos = (int)($_POST['duracao_minutos'] ?? 5);
+        $conteudo = trim($_POST['conteudo'] ?? '');
+        $imagem = trim($_POST['imagem'] ?? '');
+        if ($id <= 0 || empty($titulo)) { echo json_encode(['sucesso' => false, 'mensagem' => 'Dados inválidos.']); exit; }
+        $db->prepare("UPDATE tutoriais SET titulo=?, descricao=?, categoria_id=?, duracao_minutos=?, conteudo=?, imagem=? WHERE id=?")
+            ->execute([$titulo, $descricao, $categoria_id ?: null, $duracao_minutos, $conteudo, $imagem, $id]);
+        echo json_encode(['sucesso' => true, 'mensagem' => 'Tutorial atualizado.']);
+        break;
+
+    // ---- EXCLUIR TUTORIAL ----
+    case 'admin_tutoriais_excluir':
+        if (!usuarioEhAdmin()) { echo json_encode(['sucesso' => false, 'mensagem' => 'Acesso negado.']); exit; }
+        $id = (int)($_POST['id'] ?? 0);
+        if ($id <= 0) { echo json_encode(['sucesso' => false, 'mensagem' => 'ID inválido.']); exit; }
+        $db->prepare("DELETE FROM tutoriais WHERE id = ?")->execute([$id]);
+        echo json_encode(['sucesso' => true, 'mensagem' => 'Tutorial excluído.']);
+        break;
+
     default:
         echo json_encode(['erro' => 'Ação inválida.']);
 }

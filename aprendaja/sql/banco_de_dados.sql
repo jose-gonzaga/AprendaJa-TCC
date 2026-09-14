@@ -15,6 +15,7 @@ CREATE TABLE usuarios (
     foto_perfil VARCHAR(255) DEFAULT NULL,
     data_nascimento DATE DEFAULT NULL,
     telefone VARCHAR(20) DEFAULT NULL,
+    is_admin TINYINT(1) DEFAULT 0,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
@@ -178,7 +179,3 @@ INSERT INTO tutoriais (titulo, descricao, categoria_id, duracao_minutos, imagem)
 ('Como enviar um e-mail com anexo', 'Envie documentos e fotos por e-mail facilmente', 4, 6, null),
 ('Como criar uma senha segura', 'Proteja suas contas com senhas fortes', 5, 5, null),
 ('Como fazer videochamada', 'Fique perto de quem você ama por vídeo', 2, 7, null);
-
--- Usuário de demonstração (senha: 123456)
-INSERT INTO usuarios (nome, email, senha, data_nascimento) VALUES
-('Maria Silva', 'maria@exemplo.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '1965-03-15');

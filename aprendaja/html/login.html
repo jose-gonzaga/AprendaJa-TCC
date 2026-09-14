@@ -57,7 +57,7 @@
             <p>Entre para continuar aprendendo</p>
         </div>
 
-        <form id="form-login" onsubmit="enviarLogin(event)" novalidate action="../php/auth.php">
+        <form id="form-login" onsubmit="fazerLogin(event)" novalidate>
             <div class="form-grupo">
                 <label>📧 Seu E-mail</label>
                 <input type="email" name="email" placeholder="seu@email.com" required autocomplete="email" style="font-size:1.15rem;">
@@ -112,39 +112,11 @@
     }
 
     function esqueceuSenha() {
-        mostrarToast('Para recuperar sua senha, entre em contato: contato@aprendaja.com.br 📧', 'info');
+        mostrarToast('A recuperação de senha ainda não está disponível. Entre em contato com o responsável pela plataforma para obter ajuda.', 'info');
     }
 
-    async function enviarLogin(event) {
-        event.preventDefault();
-        const form = event.target;
-        const btn = document.getElementById('btn-entrar');
-        btn.innerHTML = '⏳ Entrando...';
-        btn.disabled = true;
-
-        try {
-            const formData = new FormData();
-            formData.append('acao', 'login');
-            formData.append('email', form.querySelector('[name=email]').value);
-            formData.append('senha', form.querySelector('[name=senha]').value);
-
-            const resp = await fetch('../php/auth.php', { method: 'POST', body: formData });
-            const data = await resp.json();
-
-            if (data.sucesso) {
-                mostrarToast(`Bem-vindo(a), ${data.nome}! 😊`, 'sucesso');
-                setTimeout(() => { window.location.href = '../index.html'; }, 1200);
-            } else {
-                mostrarToast(data.mensagem, 'erro');
-                btn.innerHTML = '▶️ Entrar agora';
-                btn.disabled = false;
-            }
-        } catch(e) {
-            mostrarToast('Erro de conexão. Tente novamente.', 'erro');
-            btn.innerHTML = '▶️ Entrar agora';
-            btn.disabled = false;
-        }
-    }
+    // Use the unified login from app.js
+    // The form will call fazerLogin(event) defined in app.js
 </script>
 </body>
 </html>

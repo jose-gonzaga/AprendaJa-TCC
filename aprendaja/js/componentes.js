@@ -45,6 +45,7 @@ const pathname = window.location.pathname || '';
                         <button type="button" class="btn btn-login" onclick="toggleDropdown()">👤 <span id="nome-usuario">Usuário</span> ▾</button>
                         <div id="dropdown-usuario" class="dropdown-usuario" style="position:absolute;right:0;top:calc(100% + 8px);background:white;border:1px solid #E5E7EB;border-radius:12px;padding:8px;display:none;min-width:180px;z-index:1001;box-shadow:0 8px 25px rgba(0,0,0,.12);">
                             <a href="${rotaHtml}favoritos.html" style="display:block;padding:10px;text-decoration:none;">❤️ Favoritos</a>
+                            <a href="${rotaHtml}admin.html" id="link-admin" style="display:none;padding:10px;text-decoration:none;">🛠️ Área ADM</a>
                             <button type="button" onclick="fazerLogout()" style="width:100%;text-align:left;background:none;border:0;padding:10px;cursor:pointer;">🚪 Sair</button>
                         </div>
                     </div>

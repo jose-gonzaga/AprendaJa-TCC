@@ -63,7 +63,7 @@ switch ($acao) {
         }
 
         $db = getDB();
-        $stmt = $db->prepare("SELECT id, nome, senha FROM usuarios WHERE email = ?");
+        $stmt = $db->prepare("SELECT id, nome, senha, is_admin FROM usuarios WHERE email = ?");
         $stmt->execute([$email]);
         $usuario = $stmt->fetch();
 
@@ -74,8 +74,9 @@ switch ($acao) {
 
         $_SESSION['usuario_id'] = $usuario['id'];
         $_SESSION['usuario_nome'] = $usuario['nome'];
+        $_SESSION['usuario_is_admin'] = (int)$usuario['is_admin'];
 
-        echo json_encode(['sucesso' => true, 'mensagem' => 'Login realizado!', 'nome' => $usuario['nome']]);
+        echo json_encode(['sucesso' => true, 'mensagem' => 'Login realizado!', 'nome' => $usuario['nome'], 'is_admin' => (int)$usuario['is_admin']]);
         break;
 
     // ---- LOGOUT ----

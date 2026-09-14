@@ -1,1 +1,104 @@
-<!DOCTYPE html><html lang='pt-BR'><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width, initial-scale=1.0'><title>Favoritos - Aprenda Já</title><link rel='stylesheet' href='/aprendaja/css/estilo.css'></head><body><div id='navbar-placeholder'></div><div class='favoritos'><h1>❤️ Meus Favoritos</h1><div class='favorito-vazio'><div class='ic'>🤍</div><p>Nenhum favorito salvo ainda.</p><p>Faça login para salvar seus cursos favoritos.</p></div></div><script src='/aprendaja/js/app.js'></script><script src='/aprendaja/js/componentes.js'></script><script>document.addEventListener('DOMContentLoaded', () => { const u = JSON.parse(localStorage.getItem('usuarioAtual')); if (!u) { document.querySelector('.favorito-vazio').style.display='block'; mostrarToast('Faça login para salvar favoritos! 😊', 'aviso'); setTimeout(() => window.location.href='/aprendaja/html/login.html', 2000); } });</script></body></html>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Favoritos - Aprenda Já</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/aprendaja/css/estilo.css">
+    <style>
+        body { font-family: 'Nunito', sans-serif; margin: 0; min-height: 100vh; background: #f8f9fa; }
+        .favoritos { max-width: 860px; margin: 20px auto; padding: 20px; background: white; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .favoritos h1 { color: #1f2937; margin-bottom: 24px; font-size: 2rem; text-align: center; }
+        .favorito-vazio { text-align: center; padding: 60px 20px; color: #6b728f; }
+        .favorito-vazio .ic { font-size: 3rem; margin-bottom: 16px; display: block; }
+        .lista-favoritos { margin-top: 24px; }
+        .favorito-item { background: #fff; border-radius: 12px; padding: 20px; margin-bottom: 16px; border: 1px solid #e5e7eb; transition: all 0.2s; }
+        .favorito-item:hover { border-color: #3b82f6; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .favorito-header { display: flex; align-items center; gap: 12px; margin-bottom: 12px; }
+        .favorito-icono { width: 40px; height: 40px; border-radius: 8px; display: flex; align-items-center; justify-content-center; font-size: 1.5rem; color: white; flex-shrink: 0; }
+        .favorito-info { flex: 1; }
+        .favorito-info h4 { color: #1f2937; font-size: 1rem; margin-bottom: 4px; }
+        .favorito-info p { color: #6b7280; font-size: 0.85rem; }
+        .remover-favorito { background: none; border: none; color: #ef4444; font-size: 0.8rem; cursor: pointer; padding: 4px; border-radius: 4px; transition: background 0.2s; }
+        .remover-favorito:hover { background: #fecaca; }
+        .no-favoritos-msg { text-align: center; padding: 40px 20px; color: #6b728f; }
+        .no-favoritos-msg .ic { font-size: 3rem; margin-bottom: 16px; display: block; }
+        .toast-container { z-index: 1000; }
+    </style>
+</head>
+<body>
+    <div id='navbar-placeholder'></div>
+    <div class='favoritos'>
+        <h1>❤️ Meus Favoritos</h1>
+        
+        <div class='lista-favoritos' id='lista-favoritos'>
+            <div class='favorito-vazio' id='favorito-vazio'>
+                <div class='ic'>🤍</div>
+                <p>Nenhum favorito salvo ainda.</p>
+                <p style='margin-top: 12px; color: #9ca3af;'>Faça login para salvar seus cursos favoritos.</p>
+            </div>
+        </div>
+    </div>
+
+    <script src='/aprendaja/js/app.js'></script>
+    <script src='/aprendaja/js/componentes.js'></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            await verificarSessao();
+            const favoritoVazio = document.getElementById('favorito-vazio');
+            const listaFavoritos = document.querySelector('.lista-favoritos');
+            
+            if (!window.usuarioAtual) {
+                if (favoritoVazio) favoritoVazio.style.display = 'block';
+                if (listaFavoritos) listaFavoritos.style.display = 'none';
+                mostrarToast('Faça login para salvar favoritos! 😊', 'aviso');
+                // não redireciona automaticamente, deixa o usuário decidir
+                return;
+            }
+            
+            carregarFavoritos();
+        });
+
+        async function carregarFavoritos() {
+            try {
+                const resp = await fetch('/aprendaja/php/api.php?acao=meus_favoritos', { credentials: 'same-origin' });
+                const data = await resp.json();
+                if (data.sucesso && data.dados && data.dados.length > 0) {
+                    const favoritos = data.dados;
+                    const favoritoVazio = document.getElementById('favorito-vazio');
+                    const favoritosList = document.createElement('div');
+                    favoritosList.className = 'favoritos-list';
+                    favoritosList.innerHTML = '';
+                    
+                    favoritos.forEach(fav => {
+                        const item = document.createElement('div');
+                        item.className = 'favorito-item';
+                        item.innerHTML = `
+                            <div class='favorito-header'>
+                                <div class='favorito-icono' style='background:#3b82f6;'>${fav.curso_titulo ? 'C' : '?'}</div>
+                                <div class='favorito-info'>
+                                    <h4>${fav.curso_titulo || 'Curso'}</h4>
+                                    <p>${fav.tutorial_titulo || 'Tutorial'}</p>
+                                </div>
+                            </div>
+                        `;
+                        favoritosList.appendChild(item);
+                    });
+                    
+                    if (favoritoVazio) favoritoVazio.style.display = 'none';
+                    const container = document.querySelector('.lista-favoritos');
+                    if (container) container.innerHTML = '';
+                    container.appendChild(favoritosList);
+                } else {
+                    if (favoritoVazio) favoritoVazio.style.display = 'block';
+                }
+            } catch (e) {
+                console.error('Erro ao carregar favoritos:', e);
+                if (favoritoVazio) favoritoVazio.style.display = 'block';
+            }
+        }
+    </script>
+</body>
+</html>

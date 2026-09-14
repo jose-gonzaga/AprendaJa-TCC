@@ -4,10 +4,10 @@
 // Arquivo: php/config.php
 // =============================================
 
-define('DB_HOST', 'localhost');
-define('DB_NAME', 'aprendaja');
-define('DB_USER', 'root');       // Altere para o seu usuário MySQL
-define('DB_PASS', '');           // Altere para a sua senha MySQL
+define('DB_HOST', getenv('DB_HOST') ?: 'localhost');
+define('DB_NAME', getenv('DB_NAME') ?: 'aprendaja');
+define('DB_USER', getenv('DB_USER') ?: 'root');
+define('DB_PASS', getenv('DB_PASS') ?: '');
 define('DB_CHARSET', 'utf8mb4');
 
 define('BASE_URL', 'http://localhost/aprendaja/');
@@ -52,8 +52,21 @@ function requireLogin() {
 function getUsuarioLogado() {
     if (!usuarioLogado()) return null;
     $db = getDB();
-    $stmt = $db->prepare("SELECT id, nome, email, foto_perfil FROM usuarios WHERE id = ?");
+    $stmt = $db->prepare("SELECT id, nome, email, foto_perfil, is_admin FROM usuarios WHERE id = ?");
     $stmt->execute([$_SESSION['usuario_id']]);
     return $stmt->fetch();
+}
+
+// Verificar se usuário é administrador
+function usuarioEhAdmin() {
+    return usuarioLogado() && isset($_SESSION['usuario_is_admin']) && $_SESSION['usuario_is_admin'] == 1;
+}
+
+// Requerer perfil de administrador
+function requireAdmin() {
+    if (!usuarioEhAdmin()) {
+        header('Location: ' . BASE_URL . 'html/index.html');
+        exit;
+    }
 }
 ?>

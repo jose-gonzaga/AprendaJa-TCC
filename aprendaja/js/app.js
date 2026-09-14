@@ -55,12 +55,12 @@ async function verificarSessao() {
         return false;
     }
 }
-}
 
 function atualizarNavbar() {
     const areaLogado = document.getElementById('area-logado');
     const areaDeslogado = document.getElementById('area-deslogado');
     const nomeUsuario = document.getElementById('nome-usuario');
+    const linkAdmin = document.getElementById('link-admin');
 
     if (usuarioAtual) {
         if (areaLogado) areaLogado.style.display = 'flex';
@@ -69,9 +69,15 @@ function atualizarNavbar() {
 
         const avatar = document.getElementById('avatar-letra');
         if (avatar) avatar.textContent = usuarioAtual.nome.charAt(0).toUpperCase();
+
+        // Mostrar link de admin se for administrador
+        if (linkAdmin) {
+            linkAdmin.style.display = usuarioAtual.is_admin ? 'block' : 'none';
+        }
     } else {
         if (areaLogado) areaLogado.style.display = 'none';
         if (areaDeslogado) areaDeslogado.style.display = 'flex';
+        if (linkAdmin) linkAdmin.style.display = 'none';
     }
 }
 
@@ -113,11 +119,13 @@ async function fazerLogin(event) {
     const resp = await chamarAPI('auth.php', 'login', dados);
 
     if (resp.sucesso) {
-        usuarioAtual = { nome: resp.nome };
+        usuarioAtual = { nome: resp.nome, is_admin: resp.is_admin || 0 };
         mostrarToast(`Bem-vindo(a), ${resp.nome}! 😊`, 'sucesso');
         fecharModal('modal-login');
         atualizarNavbar();
-        setTimeout(() => location.reload(), 1000);
+        // Redirecionar conforme tipo de usuário
+        const destino = usuarioAtual.is_admin ? `${BASE_URL}html/admin.html` : `${BASE_URL}html/cursos.html`;
+        setTimeout(() => { window.location.href = destino; }, 1000);
     } else {
         mostrarToast(resp.mensagem, 'erro');
         btn.innerHTML = originalText;
@@ -171,6 +179,14 @@ async function fazerLogout() {
     usuarioAtual = null;
     mostrarToast('Até logo! 👋', 'info');
     setTimeout(() => { window.location.href = `${BASE_URL}index.html`; }, 1000);
+}
+
+function comecarAprender() {
+    if (!usuarioAtual) {
+        abrirModal('modal-login');
+    } else {
+        window.location.href = `${BASE_URL}html/cursos.html`;
+    }
 }
 
 // ---- FAVORITAR ----

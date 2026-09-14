@@ -1,0 +1,28 @@
+# Environment
+.env
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.bak
+
+# Cookies
+cookie*.txt
+
+# Dependencies
+node_modules/
+vendor/
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# Temporary test scripts
+*_test.php
+*_fix.php
+check_*.php
+set_*.php

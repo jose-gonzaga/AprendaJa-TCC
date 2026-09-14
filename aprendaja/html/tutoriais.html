@@ -67,7 +67,16 @@ function fecharTutorial(){document.getElementById('modal-tutorial').style.displa
 document.querySelectorAll('.filtro').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.filtro').forEach(x=>x.classList.remove('ativo'));b.classList.add('ativo');categoria=Number(b.dataset.cat);renderTutoriais();}));
 document.getElementById('busca-tut').addEventListener('input',renderTutoriais);
 const params=new URLSearchParams(location.search);if(params.get('busca'))document.getElementById('busca-tut').value=params.get('busca');
-renderTutoriais();
+    const catParam = params.get('cat');
+    if (catParam !== null) {
+        categoria = parseInt(catParam, 10);
+        const btn = document.querySelector('.filtro[data-cat="' + categoria + '"]');
+        if (btn) {
+            document.querySelectorAll('.filtro').forEach(x=>x.classList.remove('ativo'));
+            btn.classList.add('ativo');
+        }
+    }
+    renderTutoriais();
 </script>
 <script src="../js/app.js"></script>
 <script src="../js/componentes.js"></script>

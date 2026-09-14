@@ -219,7 +219,7 @@
     let aulasPorModulo = {};
     let modulares = [];  // Nova variável para armazenar módulos da API
     let aulasConcluidas = new Set();
-    let usuarioAtual = null;
+    // usuarioAtual is defined globally in app.js
 
     document.addEventListener('DOMContentLoaded', () => {
         // Obter course_id da URL
@@ -230,8 +230,7 @@
         fetch('/aprendaja/php/auth.php?acao=verificar', { credentials: 'same-origin' })
             .then(resp => resp.json())
             .then(data => {
-                usuarioAtual = data.logado ? data.usuario : null;
-                if (usuarioAtual) {
+                if (data.logado) {
                     // Carregar progresso salvo do banco
                     carregarProgressoSalvo();
                     // Carregar módulos e aulas da API
@@ -263,21 +262,18 @@
             .then(data => {
                 if (data.sucesso && data.modulos) {
                     modulares = data.modulos;
-                    // Agrupar aulas por módulo
+                    // Agrupar aulas por módulo usando a estrutura retornada (cada módulo já contém array aulas)
                     aulasPorModulo = {};
                     modulares.forEach(modulo => {
-                        if (!aulasPorModulo[modulo.modulo_id]) {
-                            aulasPorModulo[modulo.modulo_id] = [];
-                        }
-                        aulasPorModulo[modulo.modulo_id].push({
-                            id: modulo.aula_id,
-                            titulo: modulo.aula_titulo,
-                            descricao: modulo.aula_descricao,
-                            conteudo: modulo.aula_conteudo,
-                            duracao_minutos: modulo.duracao_minutos,
-                            ordem: modulo.aula_ordem,
-                            tipo: modulo.tipo
-                        });
+                        aulasPorModulo[modulo.modulo_id] = modulo.aulas.map(a => ({
+                            id: a.aula_id,
+                            titulo: a.aula_titulo,
+                            descricao: a.aula_descricao,
+                            conteudo: a.aula_conteudo,
+                            duracao_minutos: a.duracao_minutos,
+                            ordem: a.aula_ordem,
+                            tipo: a.tipo
+                        }));
                     });
                     // Gerar módulos na página
                     gerarModulosNaPagina();
@@ -305,7 +301,7 @@
             moduloItem.className = 'modulo-item';
             moduloItem.style.cursor = 'pointer';
             moduloItem.innerHTML = `
-                <div class="modulo-icone" style="background:#{getColorForModulo(moduloId)}; color:white;">${getIconForModulo(moduloId)}</div>
+                <div class="modulo-icone" style="background:${getColorForModulo(moduloId)}; color:white;">${getIconForModulo(moduloId)}</div>
                 <div class="modulo-info">
                     <h4>${moduloTitulo}</h4>
                     <p>Descrição do módulo ${moduloTitulo}.</p>
@@ -379,9 +375,9 @@
                             if (barraFill) barraFill.style.width = pct + '%';
                             if (pctLabel) pctLabel.textContent = pct + '%';
                             // Marcar aulas concluídas no set local baseado no banco
-                            const aulasConcluídas = progresso.aulas_concluidas || 0;
+                            const aulasConcluidasCount = progresso.aulas_concluidas || 0;
                             // Marcar apenas aulas que existem (1 a totalAulas)
-                            for (let i = 1; i <= Math.min(aulasConcluídas, totalAulas); i++) {
+                            for (let i = 1; i <= Math.min(aulasConcluidasCount, totalAulas); i++) {
                                 aulasConcluidas.add(i);
                             }
                         }
@@ -391,20 +387,20 @@
             .catch(err => console.error('Erro ao carregar progresso:', err));
     }
 
-    function marcarAulaConcluida(id) {
+    function marcarAulaConcluida(aulaId) {
         // Verificar se já não está concluída
-        if (aulasConcluidas.has(id)) {
+        if (aulasConcluidas.has(aulaId)) {
             mostrarToast('Esta aula já estava concluída! 😊', 'aviso');
             return;
         }
 
-        aulasConcluidas.add(id);
+        aulasConcluidas.add(aulaId);
 
         // Calcular percentual baseado no total real
         const pct = totalAulas > 0 ? Math.round((aulasConcluidas.size / totalAulas) * 100) : 0;
 
         // Enviar progresso para o backend
-        enviarProgresso(pct);
+        enviarProgresso(pct, aulaId);
 
         // Atualizar interface local
         const pctEl = document.getElementById('progresso-container');
@@ -415,34 +411,34 @@
         if (barraFill) barraFill.style.width = pct + '%';
         if (pctLabel) pctLabel.textContent = pct + '%';
 
-        mostrarToast(`Parabéns! Aula ${id} concluída! 🎉`, 'sucesso');
+        mostrarToast(`Parabéns! Aula ${aulaId} concluída! 🎉`, 'sucesso');
     }
 
-    function enviarProgresso(percentual) {
+    function enviarProgresso(percentual, aulaId) {
         if (!usuarioAtual || !cursoId) return;
+
+        const formData = new FormData();
+        formData.append('curso_id', cursoId);
+        formData.append('percentual', percentual);
+        formData.append('aulas_concluidas', aulasConcluidas.size);
 
         fetch('/aprendaja/php/api.php?acao=atualizar_progresso', {
             method: 'POST',
             credentials: 'same-origin',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                curso_id: cursoId,
-                percentual: percentual,
-                aulas_concluidas: aulasConcluidas.size
-            })
+            body: formData
         })
         .then(resp => resp.json())
         .then(data => {
             if (!data.sucesso) {
                 mostrarToast('Erro ao salvar progresso. Tente novamente.', 'erro');
                 // Reverter estado local se falhar
-                aulasConcluidas.delete(id);
+                aulasConcluidas.delete(aulaId);
             }
         })
         .catch(err => {
             console.error('Erro ao enviar progresso:', err);
             mostrarToast('Erro de conexão. Tente novamente.', 'erro');
-            aulasConcluidas.delete(id);
+            aulasConcluidas.delete(aulaId);
         });
     }
 
@@ -452,8 +448,8 @@
             abrirModal('modal-login');
             return;
         }
-        // Module 1 será aberto ao clicar no primeiro módulo gerado
-        // ou pode chamar abrirModulo(1) se existir
+        // Iniciar o primeiro módulo
+        abrirModulo(1);
     }
 </script>
 </body>

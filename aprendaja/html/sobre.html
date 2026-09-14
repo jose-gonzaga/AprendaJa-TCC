@@ -1,1 +1,54 @@
-<!DOCTYPE html><html lang='pt-BR'><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width, initial-scale=1.0'><title>Sobre - Aprenda Já</title><link rel='stylesheet' href='/aprendaja/css/estilo.css'></head><body><div id='navbar-placeholder'></div><div class='sobre'><h1>ℹ️ Sobre Nós</h1><p>O Aprenda Já é uma plataforma gratuita de aprendizado digital criada para facilitar o acesso à tecnologia para pessoas de 50 anos ou mais.</p><h2>Nosso Objetivo</h2><p>Facilitar o acesso à tecnologia para pessoas 50+, oferecendo tutoriais passo a passo, linguagem simples e conteúdo visual.</p><h2>Missão</h2><p>Promover inclusão digital e garantir que ninguém fique para trás na era digital.</p><h2>Contato</h2><p>E-mail: contato@aprendaja.com.br</p></div><script src='/aprendaja/js/app.js'></script><script src='/aprendaja/js/componentes.js'></script></body></html>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sobre - Aprenda Já</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/aprendaja/css/estilo.css">
+    <style>
+        body { font-family: 'Nunito', sans-serif; margin: 0; min-height: 100vh; background: #f8f9fa; }
+        .sobre { max-width: 860px; margin: 20px auto; padding: 20px; background: white; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .sobre h1 { color: #1f2937; margin-bottom: 24px; font-size: 2rem; text-align: center; }
+        .sobre p { color: #6b728f; margin-bottom: 20px; line-height: 1.6; font-size: 1rem; }
+        .sobre h2 { color: #3b82f6; font-size: 1.25rem; margin: 32px 0 16px; display: flex; align-items: center; gap: 8px; }
+        .sobre h2::before { content: 'ℹ️'; font-size: 1.1rem; }
+        .cartao-sobre { background: #f3f4f6; border-radius: 12px; padding: 24px; margin: 16px 0; border: 1px solid #e5e7eb; }
+        .cartao-sobre h3 { color: #1f2937; font-size: 1rem; margin-bottom: 8px; }
+        .contato { margin-top: 32px; padding-top: 24px; border-top: 1px solid #e5e7eb; }
+        .contato p { color: #374151; margin: 8px 0; font-size: 1rem; }
+        .botao-sobre { display: inline-block; margin-top: 24px; padding: 10px 24px; background: #3b82f6; color: white; border-radius: 8px; font-size: 0.95rem; font-weight: 600; text-decoration: none; transition: background 0.2s; }
+        .botao-sobre:hover { background: #2563eb; }
+    </style>
+</head>
+<body>
+    <div id='navbar-placeholder'></div>
+    <div class='sobre'>
+        <h1>ℹ️ Sobre Nós</h1>
+
+        <p>O Aprenda Já é uma plataforma gratuita de aprendizado digital criada para facilitar o acesso à tecnologia para pessoas de 50 anos ou mais.</p>
+
+        <div class='cartao-sobre'>
+            <h3>Nosso Objetivo</h3>
+            <p>Facilitar o acesso à tecnologia para pessoas 50+, oferecendo tutoriais passo a passo, linguagem simples e conteúdo visual.</p>
+        </div>
+
+        <div class='cartao-sobre'>
+            <h3>Missão</h3>
+            <p>Promover inclusão digital e garantir que ninguém fique para trás na era digital.</p>
+        </div>
+
+        <p>E-mail: contato@aprendaja.com.br</p>
+
+        <div class='contato'>
+            <p>Duas disciplinas de direito e cidadania</p>
+        </div>
+
+        <a href='/aprendaja/html/index.html' class='botao-sobre' style='margin: 32px auto; display: block;'>Voltar ao Início</a>
+    </div>
+
+    <script src='/aprendaja/js/app.js'></script>
+    <script src='/aprendaja/js/componentes.js'></script>
+</body>
+</html>
