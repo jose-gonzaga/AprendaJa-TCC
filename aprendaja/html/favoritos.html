@@ -3,58 +3,47 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Favoritos - Aprenda Já</title>
+    <meta name="base-path" content="../">
+    <title>Meus Favoritos | Simples EAD</title>
+    
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/aprendaja/css/estilo.css">
-    <style>
-        body { font-family: 'Nunito', sans-serif; margin: 0; min-height: 100vh; background: #f8f9fa; }
-        .favoritos { max-width: 860px; margin: 20px auto; padding: 20px; background: white; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
-        .favoritos h1 { color: #1f2937; margin-bottom: 24px; font-size: 2rem; text-align: center; }
-        .favorito-vazio { text-align: center; padding: 60px 20px; color: #6b728f; }
-        .favorito-vazio .ic { font-size: 3rem; margin-bottom: 16px; display: block; }
-        .lista-favoritos { margin-top: 24px; }
-        .favorito-item { background: #fff; border-radius: 12px; padding: 20px; margin-bottom: 16px; border: 1px solid #e5e7eb; transition: all 0.2s; }
-        .favorito-item:hover { border-color: #3b82f6; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
-        .favorito-header { display: flex; align-items center; gap: 12px; margin-bottom: 12px; }
-        .favorito-icono { width: 40px; height: 40px; border-radius: 8px; display: flex; align-items-center; justify-content-center; font-size: 1.5rem; color: white; flex-shrink: 0; }
-        .favorito-info { flex: 1; }
-        .favorito-info h4 { color: #1f2937; font-size: 1rem; margin-bottom: 4px; }
-        .favorito-info p { color: #6b7280; font-size: 0.85rem; }
-        .remover-favorito { background: none; border: none; color: #ef4444; font-size: 0.8rem; cursor: pointer; padding: 4px; border-radius: 4px; transition: background 0.2s; }
-        .remover-favorito:hover { background: #fecaca; }
-        .no-favoritos-msg { text-align: center; padding: 40px 20px; color: #6b728f; }
-        .no-favoritos-msg .ic { font-size: 3rem; margin-bottom: 16px; display: block; }
-        .toast-container { z-index: 1000; }
-    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/estilo.css">
 </head>
 <body>
-    <div id='navbar-placeholder'></div>
-    <div class='favoritos'>
-        <h1>❤️ Meus Favoritos</h1>
-        
-        <div class='lista-favoritos' id='lista-favoritos'>
-            <div class='favorito-vazio' id='favorito-vazio'>
-                <div class='ic'>🤍</div>
-                <p>Nenhum favorito salvo ainda.</p>
-                <p style='margin-top: 12px; color: #9ca3af;'>Faça login para salvar seus cursos favoritos.</p>
-            </div>
-        </div>
-    </div>
 
-    <script src='/aprendaja/js/app.js'></script>
-    <script src='/aprendaja/js/componentes.js'></script>
+    <div id="navbar-placeholder"></div>
+
+    <section class="categories-banner">
+        <h2>Meus Cursos e Favoritos</h2>
+        <p>Acompanhe e acesse rapidamente o conteúdo salvo na sua conta.</p>
+    </section>
+
+    <main class="main-container">
+        <div id="favorito-vazio" class="panel-card" style="text-align: center; padding: 4rem 2rem; display: none;">
+            <h3 style="font-size: 1.3rem; color: #0f172a; margin-bottom: 0.5rem;">Nenhum favorito salvo ainda</h3>
+            <p style="color: #64748b; margin-bottom: 1.5rem;">Faça login e salve seus cursos ou tutoriais preferidos para ter acesso rápido.</p>
+            <button type="button" class="btn btn-primary" onclick="abrirModal('modal-login')">Acessar minha conta</button>
+        </div>
+
+        <div id="lista-favoritos" class="courses-grid"></div>
+    </main>
+
+    <div id="footer-placeholder"></div>
+
+    <script src="../js/app.js"></script>
+    <script src="../js/componentes.js"></script>
     <script>
+        injetarNavbar();
+        injetarFooter();
+        injetarModais();
+
         document.addEventListener('DOMContentLoaded', async () => {
             await verificarSessao();
-            const favoritoVazio = document.getElementById('favorito-vazio');
-            const listaFavoritos = document.querySelector('.lista-favoritos');
             
             if (!window.usuarioAtual) {
-                if (favoritoVazio) favoritoVazio.style.display = 'block';
-                if (listaFavoritos) listaFavoritos.style.display = 'none';
-                mostrarToast('Faça login para salvar favoritos! 😊', 'aviso');
-                // não redireciona automaticamente, deixa o usuário decidir
+                document.getElementById('favorito-vazio').style.display = 'block';
+                mostrarToast('Faça login para salvar e visualizar seus favoritos.', 'aviso');
                 return;
             }
             
@@ -62,41 +51,64 @@
         });
 
         async function carregarFavoritos() {
+            const container = document.getElementById('lista-favoritos');
+            const vazioMsg = document.getElementById('favorito-vazio');
+
             try {
-                const resp = await fetch('/aprendaja/php/api.php?acao=meus_favoritos', { credentials: 'same-origin' });
-                const data = await resp.json();
-                if (data.sucesso && data.dados && data.dados.length > 0) {
-                    const favoritos = data.dados;
-                    const favoritoVazio = document.getElementById('favorito-vazio');
-                    const favoritosList = document.createElement('div');
-                    favoritosList.className = 'favoritos-list';
-                    favoritosList.innerHTML = '';
+                const resp = await chamarAPI('api.php', 'meus_favoritos', {}, 'GET');
+                
+                if (resp.sucesso && resp.dados && resp.dados.length > 0) {
+                    vazioMsg.style.display = 'none';
                     
-                    favoritos.forEach(fav => {
-                        const item = document.createElement('div');
-                        item.className = 'favorito-item';
-                        item.innerHTML = `
-                            <div class='favorito-header'>
-                                <div class='favorito-icono' style='background:#3b82f6;'>${fav.curso_titulo ? 'C' : '?'}</div>
-                                <div class='favorito-info'>
-                                    <h4>${fav.curso_titulo || 'Curso'}</h4>
-                                    <p>${fav.tutorial_titulo || 'Tutorial'}</p>
+                    container.innerHTML = resp.dados.map(fav => {
+                        const isCurso = Boolean(fav.curso_id);
+                        const idItem = isCurso ? fav.curso_id : fav.tutorial_id;
+                        const tipoItem = isCurso ? 'curso' : 'tutorial';
+                        const titulo = fav.curso_titulo || fav.tutorial_titulo || 'Conteúdo Salvo';
+                        const descricao = fav.curso_desc || fav.tutorial_desc || 'Acesse o conteúdo detalhado.';
+                        const linkDestino = isCurso ? `curso-detalhe.html?id=${idItem}` : `tutoriais.html?id=${idItem}`;
+
+                        return `
+                            <div class="course-card">
+                                <div class="course-card-body">
+                                    <span class="badge-hours">${isCurso ? 'Curso' : 'Tutorial'}</span>
+                                    <h3 class="course-title" style="margin-top:0.5rem;">${titulo}</h3>
+                                    <p style="color: #64748b; font-size: 0.85rem; margin-bottom: 1.2rem;">${descricao}</p>
+                                    
+                                    <div class="course-info" style="display:flex; gap:0.5rem;">
+                                        <a href="${linkDestino}" class="btn btn-primary" style="flex:1; text-align:center;">Acessar</a>
+                                        <button type="button" class="btn btn-white" style="border:1px solid #cbd5e1;" onclick="removerFavorito('${tipoItem}', ${idItem}, this)">Remover</button>
+                                    </div>
                                 </div>
                             </div>
                         `;
-                        favoritosList.appendChild(item);
-                    });
-                    
-                    if (favoritoVazio) favoritoVazio.style.display = 'none';
-                    const container = document.querySelector('.lista-favoritos');
-                    if (container) container.innerHTML = '';
-                    container.appendChild(favoritosList);
+                    }).join('');
                 } else {
-                    if (favoritoVazio) favoritoVazio.style.display = 'block';
+                    vazioMsg.style.display = 'block';
+                    container.innerHTML = '';
                 }
             } catch (e) {
                 console.error('Erro ao carregar favoritos:', e);
-                if (favoritoVazio) favoritoVazio.style.display = 'block';
+                vazioMsg.style.display = 'block';
+            }
+        }
+
+        async function removerFavorito(tipo, id, btn) {
+            if (!confirm('Deseja remover este item dos seus favoritos?')) return;
+            
+            btn.disabled = true;
+            btn.textContent = 'Removendo...';
+
+            const dados = tipo === 'curso' ? { curso_id: id } : { tutorial_id: id };
+            const resp = await chamarAPI('api.php', 'favoritar', dados);
+
+            if (resp.sucesso) {
+                mostrarToast('Item removido dos favoritos.', 'sucesso');
+                carregarFavoritos();
+            } else {
+                mostrarToast(resp.mensagem || 'Erro ao remover favorito.', 'erro');
+                btn.disabled = false;
+                btn.textContent = 'Remover';
             }
         }
     </script>

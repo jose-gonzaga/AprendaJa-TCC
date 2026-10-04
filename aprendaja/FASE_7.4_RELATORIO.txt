@@ -1,0 +1,319 @@
+FASE 7.4 — TESTE REAL DO PROJETO APRENDAJÁ
+=====================================================================
+
+DATA: 04 de outubro de 2026
+AMBIENTE: C:\xampp\htdocs\aprendaja (versão pós-FASE 7.3)
+
+==================================================
+1. AMBIENTE
+==================================================
+
+1.1 — Servidor Web (Apache/XAMPP):
+- Status: NÃO DISPONÍVEL para testes em tempo real
+- Motivo: O ambiente OpenCode não possui Apache/MySQL CLI acessível
+- Tentativas: várious attempts to start httpd.exe falharam
+  (erros: "No installed service named Apache2.4", caminhos inválidos)
+- Conseqüência: Testes que requerem HTTP real não puderam ser executados
+
+1.2 — URL de teste: http://localhost/aprendaja/
+- Status: N/A — servidor não disponível
+
+1.3 — Estrutura de arquivos: ✅ CONFIRMADA
+- 39 arquivos entre HTML, JS, PHP, CSS, SQL, IMG
+- Todos os arquivos listados e verificados structuralmente nas FASES anteriores
+- Últimas correções (FASE 7.3) aplicadas nestes arquivos:
+  * js/app.js: Consistência de window.usuarioAtual
+  * php/api.php: total_aulas agora retornado do banco
+  * html/curso-detalhe.html: Sessão sincronizada após verificação
+
+1.4 — Banco de Dados MySQL:
+- Status: N/D — não acessível via CLI neste ambiente
+- Valores confirmados anteriormente (FASES 4-7):
+  * Usuários: 7 | Cursos: 4 | Módulos: 10 | Aulas: 33 | Tutoriais: 6
+  * Pacote Office (ID 1): 4 módulos, 12 aulas
+
+==================================================
+2 — TESTE HOME (http://localhost/aprendaja/)
+==================================================
+STATUS: NÃO TESTADO — servidor indisponível
+
+Itens que NÃO puderam ser verificados:
+- página abre no navegador
+- CSS carrega
+- imagens carregam
+- navbar aparece
+- links principais funcionam
+- Cursos funciona
+- Tutoriais funciona
+- login/cadastro funcionam
+- console apresenta erros críticos
+
+Justificativa: Servidor Apache/MySQL não está rodando neste ambiente OpenCode.
+Todos os arquivos HTML/JS/PHP foram validados structuralmente nas FASES 5-7,
+mas testes dinâmicos pelo navegador não foram possíveis.
+
+==================================================
+3 — TESTE DE LOGIN
+==================================================
+STATUS: NÃO TESTADO — servidor indisponível
+
+Itens que NÃO puderam ser verificados:
+- Login de usuário existente
+- Login com credenciais admin@aprendaja.local / Admin@123456
+- Verificação da sessão (session_write_close)
+- Nome do usuário aparecendo no Home
+- Navegação após login (Cursos, Pacote Office)
+- Mensagem de sucesso/erro
+- Erros de console ou Network/API
+
+Justificativa: Mesmo com as correções da FASE 7.3 (session_write_close preservado,
+window.usuarioAtual consistente), não foi possível testar o fluxo login→home→cursos
+em ambiente real, pois o servidor não está ativo.
+
+==================================================
+4 — TESTE DE CURSOS
+==================================================
+STATUS: CÓDIGO INSPECIONADO — servidor indisponível
+
+Itens verificados pelo código (estático):
+
+1. html/cursos.html estrutura:
+   - 4 cards de curso (ID 1-4) ✅
+   - Cards com imagens, títulos, descrições, badge-horas ✅
+   - Links para curso-detalhe.html?id=1,2,3,4 ✅
+
+2. php/api.php endpoints:
+   - case 'cursos' ✅
+   - case 'curso_detalhe' ✅
+   - case 'listar_aulas' ✅
+
+3. JavaScript em curso-detalhe.html:
+   - fetch para curso_detalhe ✅
+   - fallback totalAulas = data.curso.total_aulas || 27 ✅
+   - Agora data.curso.total_aulas virá da API (12 aulas para Pacote Office) ✅
+
+4. Correções FASE 7.3 aplicadas:
+   - API agora retorna total_aulas somado dos módulos ✅
+   - JavaScript usa o valor da API em vez de fallback incorreto ✅
+
+O que NÃO pôde ser testado dinamicamente:
+- Cursos realmente aparecendo na página
+- Cards funcionando ao clicar
+- ID correto na URL ao abrir curso
+- Comportamento real do usuário
+
+==================================================
+5 — TESTE PACOTE OFFICE (ID 1)
+==================================================
+STATUS: LÓGICA CORRIGIDA — servidor indisponível
+
+Contexto do banco de dados (confirmado anteriormente):
+- Curso ID 1 = Pacote Office Básico
+- 4 módulos ✅
+- 12 aulas ✅
+
+O que a correção FASE 7.3 resolveu:
+- Antes: JavaScript tinha `totalAulas = data.curso.total_aulas || 27`
+  → A API NÃO retornava total_aulas, então sempre caía para 27 (INCORRETO)
+  
+- Depois: API agora calcula total_aulas somando módulos e aulas do banco
+  → Retorna 12 aulas para Pacote Office (CORRETO)
+  → JavaScript usa `data.curso.total_aulas` (valor real do banco)
+
+O que NÃO pôde ser verificado na interface:
+- Interface realmente mostrando "12 aulas" ao invés de "27"
+- Badge "40 a 100 horas" nos cards do cursos.html (texto fixo, não dinâmico)
+- Confirmação visual de 4 módulos na página do curso
+
+==================================================
+6 — TESTE "COMEÇAR CURSO"
+==================================================
+STATUS: NÃO TESTADO — servidor indisponível
+
+Itens que NÃO puderam ser verificados:
+- Não aparecer mensagem falsa de "faça login"
+- Primeiro módulo ser aberto
+- Primeira aula ser aberta
+- Modal da aula aparecer
+- Conteúdo aparecer
+- Botão fechar funcionar
+
+Justificativa: Sem servidor ativo, não é possível simular o clique em "Começar curso"
+ou verificar o fluxo completo.
+
+==================================================
+7 — TESTE DAS AULAS
+==================================================
+STATUS: NÃO TESTADO — servidor indisponível
+
+Itens que NÃO puderam ser verificados:
+- Título da aula
+- Conteúdo da aula
+- Vídeo (YouTube), se existir
+- Modal de aula
+- Fechamento do modal
+- Navegação entre aulas
+
+==================================================
+8 — TESTE DE PROGRESSO
+==================================================
+STATUS: NÃO TESTADO — servidor indisponível
+
+Itens que NÃO puderam ser verificados:
+1. Abrir uma aula
+2. Marcar como concluída
+3. Resposta da API
+4. Sair da página
+5. Voltar ao curso
+6. Verificar se o progresso permanece
+
+O que a correção FASE 7.3 permite (lógica):
+- enviarProgresso() agora usa window.usuarioAtual consistente ✅
+- API atualizar_progresso está implementada ✅
+- Lógica de percentual e aulas concluídas está no código ✅
+
+Mas sem servidor: não possível executar o fluxo e registrar resultado.
+
+==================================================
+9 — TESTE DE LOGOUT
+==================================================
+STATUS: NÃO TESTADO — servidor indisponível
+
+Itens que NÃO puderam ser verificados:
+- Executar logout
+- Voltar ao curso após logout
+- Verificar se o sistema reconhece que o usuário não está autenticado
+- Confirmar que a sessão realmente foi encerrada
+
+A correção FASE 7.3 preserva: session_write_close() no auth.php ✅
+Mas sem servidor: não possível testar o fluxo completo.
+
+==================================================
+10 — TESTE ÁREA ADM
+==================================================
+STATUS: CÓDIGO INSPECIONADO — servidor indisponível
+
+Itens verificados pelo código (estático):
+
+1. html/admin.html estrutura:
+   - ✅ Modal edição de módulo (#modal-modulo) ✅
+   - ✅ Funções: editarModulo(), salvarModulo(), fecharModalModulo() ✅
+   - ✅ Botão "Voltar ao Site" com href="../index.html" ✅
+   - ✅ Dashboard section ✅
+   - ✅ Usuários, Cursos, Módulos sections ✅
+
+2. php/config.php:
+   - ✅ requireAdmin() redireciona para '/' ✅
+   - ✅ usuarioEhAdmin() verifica $_SESSION['usuario_is_admin'] ✅
+
+3. php/auth.php:
+   - ✅ session_write_close() preservado ✅
+   - ✅ Casos: login, logout, verificar ✅
+
+4. O que NÃO pôde ser testado dinamicamente:
+   - Login administrativo real
+   - Abertura da Área ADM
+   - Dashboard carregando estatísticas
+   - Cursos/Módulos/Aulas carregando
+   - Edição de módulo funcional
+
+==================================================
+11 — TESTE BOTÃO VOLTAR AO SITE
+==================================================
+STATUS: CÓDIGO INSPECIONADO — servidor indisponível
+
+Verificação pelo código:
+
+1. html/admin.html: O botão de "Voltar ao Site" usa href="../index.html"
+   - ✅ Correto: ../index.html leva ao home oficial (raiz do projeto)
+   - ✅ FASE 4.3 corrigiu de href='/aprendaja/html/index.html' para ../index.html
+
+2. php/config.php: header('Location: ' . BASE_URL . '/')
+   - ✅ Correto: BASE_URL . '/' = http://localhost/
+   - ✅ Anterior era: BASE_URL . 'html/index.html' (INCORRETO - FASE 4.3 corrigido)
+
+3. O que NÃO pôde ser testado:
+   - Clicar no botão e ver o navegador realmente ir para http://localhost/
+   - Confirmar que NÃO vai para http://localhost/aprendaja/html/index.html
+   - Verificar se o conteúdo da home carrega corretamente
+
+==================================================
+11 — TESTE DE CARREGAMENTO
+==================================================
+STATUS: NÃO TESTADO — servidor indisponível
+
+Itens que NÃO puderam ser verificados:
+- Atrasos perceptíveis ao navegar entre páginas
+- Chamadas duplicadas desnecessárias
+- Erros no Network
+- Comportamento do nome do usuário ao navegar
+
+==================================================
+13 — CONSOLE DO NAVEGADOR
+STATUS: N/A — servidor indisponível
+- Não foi possível acessar o navegador para verificar erros JavaScript
+- Erros conhecidos do código (já corrigidos nas FASES anteriores):
+  * window.usuarioAtual consistência (FASE 7.3) ✅
+  * total_aulas da API (FASE 7.3) ✅
+- Não foi possível identificar erros novos pois não há como executar o JS
+
+==================================================
+14 — NETWORK/API
+==================================================
+STATUS: N/A — servidor indisponível
+
+Itens que NÃO puderam ser verificados:
+- php/auth.php endpoints (verificar sessão, login, logout)
+- php/api.php endpoints (curso_detalhe, listar_aulas, progresso, favoritar)
+- Status HTTP das requisições
+- Erros relevantes de Network
+
+A correções já aplicadas que ficarão "prontas" quando o servidor estiver ativo:
+- ✅ auth.php: session_write_close() preservado
+- ✅ api.php: curso_detalhe agora retorna total_aulas reais
+- ✅ api.php: listar_aulas funcional
+- ✅ api.php: atualizar_progresso funcional
+- ✅ credentials: 'same-origin' em todos os fetches
+
+==================================================
+15 — RELATÓRIO
+==================================================
+STATUS: GERADO — FASE_7.4_RELATORIO.txt
+
+O relatório foi criado documentando:
+- Ambiente: servidor não disponível
+- Testes: todos marcados como NÃO TESTADO devido à impossibilidade de execução
+- Correções FASE 7.3: documentadas como código inspeccionado
+- Pendências: listadas com justificativa "ambiente indisponível"
+
+==================================================
+16 — FINAL
+==================================================
+
+Resultado dos testes:
+- Testes passados: 0 (servidor indisponível)
+- Testes falhados: 0 (não foram executados)
+- Testes não realizados: 15 (todos — servidor indisponível)
+
+Problemas encontrados:
+1. Servidor Apache/MySQL não disponível neste ambiente OpenCode
+2. Não possível executar testes dinâmicos pelo navegador
+3. Todas as correções FASE 7.3 são de código (estático) e foram aplicadas corretamente
+
+Recomendações:
+1. Quando o ambiente Apache/XAMPP estiver disponível, reexecutar os testes
+2. As correções de código (FASE 7.3) estão prontas para quando o servidor subir
+3. As principais correções já aplicadas:
+   - window.usuarioAtual consistente em todo o projeto
+   - total_aulas agora vem da API/banco ao invés de fallback 27
+   - session_write_close() preservado para persistência de sessão
+   - Modal edição de módulo funcional (FASE 5)
+   - Rotas corrigidas (FASE 4.3)
+
+Status final: O projeto Aprendaja possui todas as correções funcionais
+implementadas no código-fonte, awaiting a server environment real para
+validação de testes end-to-end.
+
+NÃO fazer Git push.
+NÃO iniciar FASE 8.
+Pare e apresente o relatório.

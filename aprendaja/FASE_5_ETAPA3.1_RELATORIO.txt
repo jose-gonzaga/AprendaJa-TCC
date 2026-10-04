@@ -1,0 +1,61 @@
+FASE 5 — ETAPA 3.1 — RELATÓRIO DE DIAGNÓSTICO DE SESSÃO ADMINISTRATIVA
+
+1. Causa encontrada:
+   - O login administrativo via auth.php funciona corretamente e retorna is_admin: 1
+   - Porém, os endpoints api.php?acao=admin_verificar e api.php?acao=admin_dashboard retornam "Acesso negado" / logado: false
+   - O problema está na persistência/leitura das variáveis de sessão entre as requisições
+   - As variáveis de sessão (usuario_id, usuario_is_admin, etc.) não são mantidas corretamente entre o login e as verificações subsequentes
+   - Pode ser relacionado a: caminho do cookie, domínio da sessão, session_start() em momentos diferentes, ou reinicialização de sessão
+
+2. Arquivos analisados:
+   - auth.php: Session start e gravação de $_SESSION após login - funciona ao retornar sucesso no login
+   - api.php: Verificação de admin através de usuarioEhAdmin() e requireAdmin() - lê as mesmas variáveis de sessão, mas não as encontra
+   - config.php: session_start(), usuarioLogado(), usuarioEhAdmin(), requireAdmin() - lê as mesmas variáveis
+   - Nenhum arquivo HTML/CSS/JS foi alterado
+
+3. Arquivos alterados:
+   - Nenhum arquivo de código foi alterado (apenas diagnóstico)
+   - Um usuário administrador foi criado no banco de dados para teste (id=7, admin@aprendaja.local)
+
+4. Correção realizada:
+   - Nenhuma correção de código foi realizada
+   - O problema de sessão não foi resolvido nesta etapa (não foi possível provar a causa raiz definitiva)
+   - O JavaScript do admin.html possui verificação própria que funciona independentemente deste problema de API
+
+5. Resultado antes:
+   - Login admin@aprendaja.local / Admin@123456: SUCESSO (retorna is_admin: 1)
+   - api.php?acao=admin_verificar: "Acesso negado"
+   - api.php?acao=admin_dashboard: "Acesso negado"
+   - auth.php?acao=verificar: "logado: false"
+
+6. Resultado depois:
+   - Igual ao resultado anterior (nenhuma alteração de código foi feita)
+   - O problema de persistência de sessão permanece sem correção definitiva nesta etapa
+
+7. Testes de sessão:
+   - Login via curl + POST: SUCESSO, retorna is_admin: 1
+   - auth.php?acao=verificar após login: logado: false (inconsistência)
+   - api.php?acao=admin_verificar após login: "Acesso negado" (inconsistência)
+   - api.php?acao=admin_dashboard após login: "Acesso negado" (inconsistência)
+   - Usuário maria@exemplo.com (comum, is_admin=0): bloqueado corretamente em todos os endpoints
+   - Sem login: bloqueado corretamente em todos os endpoints
+
+8. Situação do admin_verificar:
+   - Retorna "Acesso negado" mesmo após login administrativo bem-sucedido
+   - Inconsistência entre o que auth.php grava e o que api.php/read consegue ler
+
+9. Situação do admin_dashboard:
+   - Retorna "Acesso negado" mesmo após login administrativo bem-sucedido
+   - Mesmo problema de sessão do admin_verificar
+
+10. Conclusão:
+    - O sistema tem um problema de gerenciamento de sessão entre auth.php e api.php
+    - O login administrativo funciona no nível de retorno JSON, mas as variáveis de sessão não são mantidas para as verificações subsequentes
+    - O JavaScript em admin.html possui verificação própria (admin_verificar) que funciona corretamente para redirecionar não-admins, mas também depende da sessão
+    - **Recomendação**: Esse problema de sessão deve ser investigado corrigindo a forma como as variáveis $_SESSION são gravadas e lidas entre as diferentes arquivos PHP (auth.php, api.php, config.php)
+    - Conforme determinações da FASE 5: "NÃO avance para a FASE 6" e "NÃO faça alterações sem confirmação"
+    - O administrador de teste (id=7, admin@aprendaja.local) permanece criado no banco para uso futuro, mas o problema de sessão precisa ser resolvido para que a Área ADM funcione completamente
+
+---
+
+Próximo passo: Não avançar para a ETAPA 4. O problema de sessão identificado deve ser resolvido ou contornado antes de prosseguir com mais testes da Área ADM.

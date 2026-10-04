@@ -65,7 +65,7 @@ function usuarioEhAdmin() {
 // Requerer perfil de administrador
 function requireAdmin() {
     if (!usuarioEhAdmin()) {
-        header('Location: ' . BASE_URL . 'html/index.html');
+        header('Location: ' . BASE_URL . '/');
         exit;
     }
 }

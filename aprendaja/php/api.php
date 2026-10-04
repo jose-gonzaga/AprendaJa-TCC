@@ -36,7 +36,7 @@ switch ($acao) {
         break;
 
     // ---- DETALHES CURSO ----
-    case 'curso_detalhe':
+case 'curso_detalhe':
         $id = (int)($_GET['id'] ?? 0);
         $stmt = $db->prepare("SELECT c.*, cat.nome as categoria_nome FROM cursos c
             JOIN categorias cat ON c.categoria_id = cat.id WHERE c.id = ?");
@@ -44,9 +44,15 @@ switch ($acao) {
         $curso = $stmt->fetch();
 
         $stmt2 = $db->prepare("SELECT m.*, COUNT(a.id) as total_aulas FROM modulos m
-            LEFT JOIN aulas a ON a.modulo_id = m.id WHERE m.curso_id = ? GROUP BY m.id ORDER BY m.ordem");
+            LEFT JOIN aulas a ON a.modulo_id = m.id WHERE m.curso_id = ? GROUP BY m.ordem");
         $stmt2->execute([$id]);
         $modulos = $stmt2->fetchAll();
+
+        $totalAulas = 0;
+        foreach ($modulos as $modulo) {
+            $totalAulas += $modulo['total_aulas'];
+        }
+        $curso['total_aulas'] = $totalAulas;
 
         echo json_encode(['sucesso' => true, 'curso' => $curso, 'modulos' => $modulos]);
         break;
@@ -411,9 +417,12 @@ switch ($acao) {
         $duracao_minutos = (int)($_POST['duracao_minutos'] ?? 5);
         $ordem = (int)($_POST['ordem'] ?? 1);
         $tipo = trim($_POST['tipo'] ?? 'texto');
+        $arquivo_path = trim($_POST['arquivo_path'] ?? '');
+        $video_url = trim($_POST['video_url'] ?? '');
+        $imagem_path = trim($_POST['imagem_path'] ?? '');
         if ($modulo_id <= 0 || empty($titulo)) { echo json_encode(['sucesso' => false, 'mensagem' => 'Módulo e título obrigatórios.']); exit; }
-        $stmt = $db->prepare("INSERT INTO aulas (modulo_id, titulo, descricao, conteudo, duracao_minutos, ordem, tipo) VALUES (?,?,?,?,?,?,?)");
-        $stmt->execute([$modulo_id, $titulo, $descricao, $conteudo, $duracao_minutos, $ordem, $tipo]);
+        $stmt = $db->prepare("INSERT INTO aulas (modulo_id, titulo, descricao, conteudo, duracao_minutos, ordem, tipo, arquivo_path, video_url, imagem_path) VALUES (?,?,?,?,?,?,?,?,?,?)");
+        $stmt->execute([$modulo_id, $titulo, $descricao, $conteudo, $duracao_minutos, $ordem, $tipo, $arquivo_path ?: null, $video_url ?: null, $imagem_path ?: null]);
         echo json_encode(['sucesso' => true, 'mensagem' => 'Aula criada.', 'id' => $db->lastInsertId()]);
         break;
 
@@ -427,9 +436,12 @@ switch ($acao) {
         $duracao_minutos = (int)($_POST['duracao_minutos'] ?? 5);
         $ordem = (int)($_POST['ordem'] ?? 1);
         $tipo = trim($_POST['tipo'] ?? 'texto');
+        $arquivo_path = trim($_POST['arquivo_path'] ?? '');
+        $video_url = trim($_POST['video_url'] ?? '');
+        $imagem_path = trim($_POST['imagem_path'] ?? '');
         if ($id <= 0 || empty($titulo)) { echo json_encode(['sucesso' => false, 'mensagem' => 'Dados inválidos.']); exit; }
-        $db->prepare("UPDATE aulas SET titulo=?, descricao=?, conteudo=?, duracao_minutos=?, ordem=?, tipo=? WHERE id=?")
-            ->execute([$titulo, $descricao, $conteudo, $duracao_minutos, $ordem, $tipo, $id]);
+        $db->prepare("UPDATE aulas SET titulo=?, descricao=?, conteudo=?, duracao_minutos=?, ordem=?, tipo=?, arquivo_path=?, video_url=?, imagem_path=? WHERE id=?")
+            ->execute([$titulo, $descricao, $conteudo, $duracao_minutos, $ordem, $tipo, $arquivo_path ?: null, $video_url ?: null, $imagem_path ?: null, $id]);
         echo json_encode(['sucesso' => true, 'mensagem' => 'Aula atualizada.']);
         break;
 
@@ -440,6 +452,18 @@ switch ($acao) {
         if ($id <= 0) { echo json_encode(['sucesso' => false, 'mensagem' => 'ID inválido.']); exit; }
         $db->prepare("DELETE FROM aulas WHERE id = ?")->execute([$id]);
         echo json_encode(['sucesso' => true, 'mensagem' => 'Aula excluída.']);
+        break;
+
+    // ---- OBTER AULA (para edição) ----
+    case 'admin_aula_obter':
+        if (!usuarioEhAdmin()) { echo json_encode(['sucesso' => false, 'mensagem' => 'Acesso negado.']); exit; }
+        $id = (int)($_GET['id'] ?? 0);
+        if ($id <= 0) { echo json_encode(['sucesso' => false, 'mensagem' => 'ID inválido.']); exit; }
+        $stmt = $db->prepare("SELECT * FROM aulas WHERE id = ?");
+        $stmt->execute([$id]);
+        $aula = $stmt->fetch();
+        if (!$aula) { echo json_encode(['sucesso' => false, 'mensagem' => 'Aula não encontrada.']); exit; }
+        echo json_encode(['sucesso' => true, 'dados' => $aula]);
         break;
 
     // ---- LISTAR TUTORIAIS (ADMIN) ----

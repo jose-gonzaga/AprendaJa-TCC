@@ -76,6 +76,8 @@ switch ($acao) {
         $_SESSION['usuario_nome'] = $usuario['nome'];
         $_SESSION['usuario_is_admin'] = (int)$usuario['is_admin'];
 
+        session_write_close();
+
         echo json_encode(['sucesso' => true, 'mensagem' => 'Login realizado!', 'nome' => $usuario['nome'], 'is_admin' => (int)$usuario['is_admin']]);
         break;
 

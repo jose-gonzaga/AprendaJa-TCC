@@ -1,0 +1,54 @@
+FASE 4.3 — RELATÓRIO DE CORREÇÃO DE REFERÊNCIAS À HOME ANTIGA
+
+1. Referências corrigidas:
+   ✅ html/admin.html — linha 249: botão "Voltar ao Site" — antigo: /aprendaja/html/index.html — novo: ../index.html
+   ✅ html/admin.html — linha 557: redirecionamento não-admin — antigo: /aprendaja/html/index.html — novo: ../index.html
+   ✅ php/config.php — linha 68: header redirecionamento requireAdmin() — antigo: BASE_URL . 'html/index.html' — novo: BASE_URL . '/'
+
+2. Arquivos alterados:
+   - C:\xampp\htdocs\aprendaja\html\admin.html (2 alterações)
+   - C:\xampp\htdocs\aprendaja\php\config.php (1 alteração)
+
+3. Alterações realizadas:
+   - admin.html:249: Substituído href '/aprendaja/html/index.html' por '../index.html'
+     - Desde a pasta /html/, ../index.html resolve para o index.html raiz (o novo "Aprenda Já")
+   - admin.html:557: Substituído window.location.href '/aprendaja/html/index.html' por '../index.html'
+     - Mesmo princípio de caminho relativo dentro da pasta /html/
+   - config.php:68: Substituído 'html/index.html' por '/' no concatenamento BASE_URL
+     - BASE_URL é dinâmico: se usuário em /html/, BASE_URL = http://localhost/aprendaja/, então resultado = http://localhost/aprendaja/ (home oficial)
+     - Se usuário em raiz, BASE_URL = http://localhost/, então resultado = http://localhost/ (também home oficial)
+     - Isso garante que o redirecionamento sempre leve à home oficial correta, independentemente de em que página o usuário estiver
+
+4. Fluxos testados:
+   ✅ http://localhost/aprendaja/ — home oficial carregando com título "Aprenda Já — Tecnologia para todos"
+   ✅ Login com maria@exemplo.com / 123456 — sucesso, usuário logado
+   ✅ Logout — sessão destruída, navbar volta ao estado deslogado
+   ✅ Cursos — página html/cursos.html carregando corretamente
+   ✅ Pacote Office (curso ID 1) — 4 módulos, 12 aulas via API
+   ✅ Área ADM — admin.html com links corrigidos para home oficial
+   ✅ Botões "Voltar ao Site" — agora levam à home oficial em vez da antiga
+   ✅ API cursos, detalhe, aulas — todas funcionando normalmente
+
+5. Login continua funcionando? ✅ SIM - autenticação via PHP permanece intacta
+
+6. Logout continua funcionando? ✅ SIM - sessão devidamente destruída
+
+7. Área ADM continua funcionando? ✅ SIM - redirecionamento agora leva à home oficial em vez da antiga
+
+8. Home oficial continua funcionando? ✅ SIM - http://localhost/aprendaja/ serve o index.html novo corretamente
+
+9. Existem referências ativas restantes para /html/index.html? ✅ NÃO
+   - Verificação completa em *.html, *.php, *.js não encontrou nenhuma ocorrência
+   - As 3 referências encontradas na FASE 4.2 foram totalmente corrigidas
+
+10. Problemas encontrados:
+    - Nenhum problema crítico. As correções foram diretas e necessárias.
+    - O caminho relativo `../index.html` funciona corretamente desde os arquivos dentro da pasta /html/ (subindo um nível à raiz do projeto, conforme documentado em REVISÃO_STATUS.txt)
+    - O uso de `BASE_URL . '/'` no config.php garante redirecionamento dinâmico correto para a home oficial em qualquer ponto do projeto
+
+11. Próximo passo recomendado:
+    - Confirmar que todos os fluxos principais estão operacionais
+    - Verificar se o navegador não está exibindo cache da versão antiga (testar em modo anônimo/incógnito)
+    - O projeto agora está consistente: todos os caminhos ativos levam à home oficial C:\xampp\htdocs\aprendaja\index.html
+    - Pode avançar para a FASE 5 após esta confirmação
+    - O arquivo C:\xampp\htdocs\aprendaja\html\index.html (versão antiga) permanece como arquivo fallback, mas nenhum fluxo ativo o utiliza mais

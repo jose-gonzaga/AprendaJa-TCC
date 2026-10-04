@@ -23,6 +23,7 @@
         }
         .hero h1 { font-size: 3rem; line-height: 1.2; margin-bottom: 20px; color: var(--texto-escuro); }
         .hero h1 span { color: var(--amarelo); }
+        .hero h1 span.destaque { color: var(--amarelo); font-weight: 600; }
         .hero p { font-size: 1.2rem; color: var(--texto-medio); margin-bottom: 36px; line-height: 1.8; }
         .hero-btns { display: flex; gap: 16px; flex-wrap: wrap; }
         .hero-img { text-align: center; }
@@ -119,7 +120,7 @@
         <div class="container">
             <div class="hero-inner">
                 <div class="hero-texto">
-                    <h1>Aprenda tecnologia<br><span>de forma simples!</span></h1>
+                    <h1>Aprenda tecnologia<span class="destaque"> de forma simples</span></h1>
                     <p>Tutoriais passo a passo para ajudar você<br>a usar o celular, aplicativos, internet e muito mais!</p>
                     <div class="hero-btns">
                         <button class="btn btn-primario btn-grande" onclick="comecarAprender()">
@@ -141,7 +142,7 @@
     <section class="secao">
         <div class="container">
             <div class="secao-titulo">
-                <h2>📂 Explore por categoria</h2>
+                <h2 style="font-size: 2rem; color: var(--texto-escuro);">📂 Explore por categoria</h2>
             </div>
             <div class="cat-grid" id="cat-grid">
                 <a href="html/tutoriais.html?cat=1" class="cat-card">
@@ -256,7 +257,7 @@
                         <p style="color:var(--texto-claro); margin:8px 0;">Aprenda Word, Excel e PowerPoint de forma simples.</p>
                         <div style="display:flex; justify-content:space-between; margin-top:16px; color:var(--texto-claro); font-size:0.95rem;">
                             <span>🎓 Iniciante</span>
-                            <span>📚 27 aulas</span>
+                            <span>📚 12 aulas</span>
                             <span>⏱️ 7h</span>
                         </div>
                     </div>

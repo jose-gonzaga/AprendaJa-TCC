@@ -246,7 +246,7 @@
     <div class="admin-container">
         <div class="admin-header">
             <h1>🛠️ Área Administrativa</h1>
-            <button class="btn btn-secondary" onclick="window.location.href='/aprendaja/html/index.html'">← Voltar ao Site</button>
+            <button class="btn btn-secondary" onclick="window.location.href='../index.html'">← Voltar ao Site</button>
         </div>
 
         <div class="admin-tabs">
@@ -323,8 +323,47 @@
                     <select id="select-curso-modulos" onchange="carregarModulos()" style="padding:8px 12px;border:2px solid var(--borda);border-radius:8px;">
                         <option value="">Selecione um curso...</option>
                     </select>
+</div>
+        </div>
+
+        <!-- MODAL EDITAR AULA -->
+        <div class="modal-overlay" id="modal-aula-edit">
+            <div class="modal-box" style="max-width:700px;">
+                <div class="modal-header">
+                    <h2 id="modal-aula-edit-titulo">✏️ Editar Aula</h2>
+                    <button class="btn-fechar" onclick="fecharModalAulaEdit()">✕</button>
                 </div>
+                <form onsubmit="salvarAulaEdit(event)" enctype="multipart/form-data">
+                    <input type="hidden" id="aula-edit-id" name="id">
+                    <input type="hidden" id="aula-edit-modulo-id" name="modulo_id">
+                    <div class="form-row">
+                        <div class="form-group"><label>Título *</label><input type="text" name="titulo" id="aula-edit-titulo" required></div>
+                        <div class="form-group"><label>Ordem</label><input type="number" name="ordem" id="aula-edit-ordem" value="1" min="1"></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Duração (min)</label><input type="number" name="duracao_minutos" id="aula-edit-duracao" value="5" min="1"></div>
+                        <div class="form-group"><label>Tipo</label><select name="tipo" id="aula-edit-tipo"><option value="texto">Texto</option><option value="video">Vídeo</option><option value="pdf">PDF</option></select></div>
+                    </div>
+                    <div class="form-group"><label>Descrição</label><textarea name="descricao" id="aula-edit-descricao" rows="2"></textarea></div>
+                    <div class="form-group"><label>Conteúdo</label><textarea name="conteudo" id="aula-edit-conteudo" rows="5" placeholder="Conteúdo da aula (HTML permitido)"></textarea></div>
+                    <div class="form-row">
+                        <div class="form-group"><label>URL do vídeo (externo)</label><input type="url" name="video_url" id="aula-edit-video_url" placeholder="https://..."></div>
+                        <div class="form-group"><label>URL da imagem (externo)</label><input type="url" name="imagem_path" id="aula-edit-imagem_path" placeholder="https://..."></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label>URL do arquivo/PDF (externo)</label><input type="url" name="arquivo_path" id="aula-edit-arquivo_path" placeholder="https://..."></div>
+                    </div>
+                    <hr style="margin:15px 0; border-color:var(--borda);">
+                    <div class="form-group"><label>Upload de imagem (jpg, png, webp – máx 5MB)</label><input type="file" name="upload_imagem" accept="image/jpeg,image/png,image/webp"></div>
+                    <div class="form-group"><label>Upload de documento/PDF (pdf, doc, docx – máx 10MB)</label><input type="file" name="upload_documento" accept=".pdf,.doc,.docx"></div>
+                    <div class="form-group"><label>Upload de vídeo (mp4, webm – máx 100MB)</label><input type="file" name="upload_video" accept="video/mp4,video/webm"></div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary btn-action">✅ Salvar</button>
+                        <button type="button" class="btn-secondary btn-action" onclick="fecharModalAulaEdit()">Cancelar</button>
+                    </div>
+                </form>
             </div>
+        </div>
             <div id="modulos-form" style="display:none;margin-bottom:20px;padding:20px;background:var(--cinza-claro);border-radius:12px;">
                 <h3 style="margin-bottom:15px;">➕ Novo Módulo</h3>
                 <form onsubmit="criarModulo(event)">
@@ -373,7 +412,7 @@
             </div>
             <div id="aulas-form" style="display:none;margin-bottom:20px;padding:20px;background:var(--cinza-claro);border-radius:12px;">
                 <h3 style="margin-bottom:15px;">➕ Nova Aula</h3>
-                <form onsubmit="criarAula(event)">
+                <form onsubmit="criarAula(event)" enctype="multipart/form-data">
                     <input type="hidden" id="aula-modulo-id" name="modulo_id">
                     <div class="form-row">
                         <div class="form-group"><label>Título *</label><input type="text" name="titulo" required></div>
@@ -385,6 +424,13 @@
                     </div>
                     <div class="form-group"><label>Descrição</label><textarea name="descricao" rows="2"></textarea></div>
                     <div class="form-group"><label>Conteúdo</label><textarea name="conteudo" rows="5" placeholder="Conteúdo da aula (HTML permitido)"></textarea></div>
+                    <div class="form-group"><label>URL do vídeo (externo)</label><input type="url" name="video_url" placeholder="https://..."></div>
+                    <div class="form-group"><label>URL da imagem (externo)</label><input type="url" name="imagem_path" placeholder="https://..."></div>
+                    <div class="form-group"><label>URL do arquivo/PDF (externo)</label><input type="url" name="arquivo_path" placeholder="https://..."></div>
+                    <hr style="margin:15px 0; border-color:var(--borda);">
+                    <div class="form-group"><label>Upload de imagem (jpg, png, webp – máx 5MB)</label><input type="file" name="upload_imagem" accept="image/jpeg,image/png,image/webp"></div>
+                    <div class="form-group"><label>Upload de documento/PDF (pdf, doc, docx – máx 10MB)</label><input type="file" name="upload_documento" accept=".pdf,.doc,.docx"></div>
+                    <div class="form-group"><label>Upload de vídeo (mp4, webm – máx 100MB)</label><input type="file" name="upload_video" accept="video/mp4,video/webm"></div>
                     <div class="form-actions">
                         <button type="submit" class="btn-primary btn-action">✅ Criar Aula</button>
                         <button type="button" class="btn-secondary btn-action" onclick="document.getElementById('aulas-form').style.display='none'">Cancelar</button>
@@ -462,6 +508,28 @@
             </div>
         </div>
 
+        <!-- MODAL MÓDULO -->
+        <div class="modal-overlay" id="modal-modulo">
+            <div class="modal-box">
+                <div class="modal-header">
+                    <h2 id="modal-modulo-titulo">✏️ Editar Módulo</h2>
+                    <button class="btn-fechar" onclick="fecharModalModulo()">✕</button>
+                </div>
+                <form onsubmit="salvarModulo(event)">
+                    <input type="hidden" id="modulo-id" name="id">
+                    <div class="form-row">
+                        <div class="form-group"><label>Título *</label><input type="text" name="titulo" id="modulo-titulo" required></div>
+                        <div class="form-group"><label>Ordem *</label><input type="number" name="ordem" id="modulo-ordem" min="1" required></div>
+                    </div>
+                    <div class="form-group"><label>Descrição</label><textarea name="descricao" id="modulo-descricao" rows="3"></textarea></div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary btn-action">✅ Salvar</button>
+                        <button type="button" class="btn-secondary btn-action" onclick="fecharModalModulo()">Cancelar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
         <!-- MODAL TUTORIAL -->
         <div class="modal-overlay" id="modal-tutorial">
             <div class="modal-box">
@@ -508,7 +576,7 @@
             
             if (!data.sucesso || !data.admin) {
                 alert('Acesso negado. Apenas administradores podem acessar esta área.');
-                window.location.href = '/aprendaja/html/index.html';
+                window.location.href = '../index.html';
                 return;
             }
             
@@ -668,6 +736,10 @@
             document.getElementById('modal-curso').classList.remove('active');
         }
 
+        function fecharModalModulo() {
+            document.getElementById('modal-modulo').classList.remove('active');
+        }
+
         async function salvarCurso(event) {
             event.preventDefault();
             const form = event.target;
@@ -810,8 +882,39 @@
         }
 
         async function editarModulo(id, titulo, ordem, descricao) {
-            // Implementar modal de edição se necessário
-            alert('Edição de módulo: implemente modal se necessário');
+            document.getElementById('modulo-id').value = id;
+            document.getElementById('modulo-titulo').value = titulo;
+            document.getElementById('modulo-ordem').value = ordem;
+            document.getElementById('modulo-descricao').value = descricao;
+            document.getElementById('modal-modulo-titulo').textContent = '✏️ Editar Módulo';
+            document.getElementById('modal-modulo').classList.add('active');
+        }
+
+        async function salvarModulo(event) {
+            event.preventDefault();
+            const form = event.target;
+            const id = form.elements.namedItem('id').value;
+            const data = {
+                id: id || undefined,
+                titulo: form.elements.namedItem('titulo').value,
+                descricao: form.elements.namedItem('descricao').value,
+                ordem: form.elements.namedItem('ordem').value
+            };
+            const resp = await fetch('/aprendaja/php/api.php?acao=admin_modulos_editar', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data),
+                credentials: 'same-origin'
+            });
+            const result = await resp.json();
+            if (result.sucesso) {
+                mostrarToast(result.mensagem, 'sucesso');
+                fecharModalModulo();
+                carregarModulos();
+                carregarDashboard();
+            } else {
+                mostrarToast(result.mensagem, 'erro');
+            }
         }
 
         async function excluirModulo(id) {
@@ -931,7 +1034,67 @@
         }
 
         async function editarAula(id) {
-            alert('Edição de aula: implemente modal se necessário');
+            try {
+                const resp = await fetch('/aprendaja/php/api.php?acao=admin_aula_obter&id=' + id, { credentials: 'same-origin' });
+                const data = await resp.json();
+                if (!data.sucesso) {
+                    mostrarToast(data.mensagem, 'erro');
+                    return;
+                }
+                const aula = data.dados;
+                // Preencher modal
+                document.getElementById('aula-edit-id').value = aula.id;
+                document.getElementById('aula-edit-modulo-id').value = aula.modulo_id;
+                document.getElementById('aula-edit-titulo').value = aula.titulo;
+                document.getElementById('aula-edit-ordem').value = aula.ordem;
+                document.getElementById('aula-edit-duracao').value = aula.duracao_minutos;
+                document.getElementById('aula-edit-tipo').value = aula.tipo;
+                document.getElementById('aula-edit-descricao').value = aula.descricao || '';
+                document.getElementById('aula-edit-conteudo').value = aula.conteudo || '';
+                document.getElementById('aula-edit-video_url').value = aula.video_url || '';
+                document.getElementById('aula-edit-imagem_path').value = aula.imagem_path || '';
+                document.getElementById('aula-edit-arquivo_path').value = aula.arquivo_path || '';
+                // mostrar caminhos atuais como dica
+                document.getElementById('aula-edit-video_url').placeholder = aula.video_url || 'https://...';
+                document.getElementById('aula-edit-imagem_path').placeholder = aula.imagem_path || 'https://...';
+                document.getElementById('aula-edit-arquivo_path').placeholder = aula.arquivo_path || 'https://...';
+                document.getElementById('modal-aula-edit-titulo').textContent = '✏️ Editar Aula #' + aula.id;
+                document.getElementById('modal-aula-edit').classList.add('active');
+            } catch (e) {
+                console.error(e);
+                mostrarToast('Erro ao carregar aula.', 'erro');
+            }
+        }
+
+        function fecharModalAulaEdit() {
+            document.getElementById('modal-aula-edit').classList.remove('active');
+        }
+
+        async function salvarAulaEdit(event) {
+            event.preventDefault();
+            const form = event.target;
+            const formData = new FormData(form);
+            const id = formData.get('id');
+            formData.append('acao', 'admin_aulas_editar');
+            const resp = await fetch('/aprendaja/php/api.php', {
+                method: 'POST',
+                body: formData,
+                credentials: 'same-origin'
+            });
+            const data = await resp.json();
+            if (data.sucesso) {
+                mostrarToast(data.mensagem, 'sucesso');
+                fecharModalAulaEdit();
+                // recarregar aulas do módulo atual
+                const moduloId = document.getElementById('aula-edit-modulo-id').value;
+                if (moduloId) {
+                    document.getElementById('select-modulo-aulas').value = moduloId;
+                    await carregarAulas();
+                }
+                carregarDashboard();
+            } else {
+                mostrarToast(data.mensagem, 'erro');
+            }
         }
 
         async function excluirAula(id) {

@@ -65,6 +65,9 @@ CREATE TABLE aulas (
     duracao_minutos INT DEFAULT 5,
     ordem INT DEFAULT 1,
     tipo VARCHAR(50) DEFAULT 'texto',
+    arquivo_path VARCHAR(255) DEFAULT NULL,
+    video_url VARCHAR(255) DEFAULT NULL,
+    imagem_path VARCHAR(255) DEFAULT NULL,
     FOREIGN KEY (modulo_id) REFERENCES modulos(id) ON DELETE CASCADE
 );
 
