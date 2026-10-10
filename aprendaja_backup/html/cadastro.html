@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Criar Conta | Simples EAD</title>
+  <link rel="stylesheet" href="../css/estilo.css">
+</head>
+<body>
+
+  <div class="modal-overlay">
+    <div class="modal-box">
+      <!-- Painel Esquerdo -->
+      <div class="modal-left">
+        <h2>Criar minha conta</h2>
+        <p>É grátis e rápido! Comece a aprender hoje mesmo na nossa plataforma.</p>
+      </div>
+
+      <!-- Painel Direito - Formulário -->
+      <div class="modal-right">
+        <!-- BOTÃO X PARA VOLTAR Á PAGINA INICIAL -->
+        <a href="index.html" class="modal-close" title="Voltar para a página inicial">&times;</a>
+
+        <h3 style="font-size: 1.3rem; margin-bottom: 0.3rem;">Criar minha conta</h3>
+        <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 1.2rem;">Preencha seus dados para se cadastrar</p>
+
+        <form action="../php/auth.php" method="POST">
+          <div class="form-group">
+            <label for="nome">Seu Nome Completo *</label>
+            <input type="text" id="nome" name="nome" placeholder="Ex: Maria Silva" required>
+          </div>
+
+          <div class="form-group">
+            <label for="email">Seu E-mail *</label>
+            <input type="email" id="email" name="email" placeholder="seu@email.com" required>
+          </div>
+
+          <div class="form-group">
+            <label for="telefone">Telefone / WhatsApp (Opcional)</label>
+            <input type="tel" id="telefone" name="telefone" placeholder="(11) 99999-9999">
+          </div>
+
+          <div class="form-group">
+            <label for="nascimento">Data de Nascimento</label>
+            <input type="date" id="nascimento" name="nascimento">
+          </div>
+
+          <div class="form-group">
+            <label for="senha">Crie uma Senha *</label>
+            <input type="password" id="senha" name="senha" placeholder="Mínimo 6 caracteres" required>
+          </div>
+
+          <div class="form-group">
+            <label for="confirma_senha">Confirme a Senha *</label>
+            <input type="password" id="confirma_senha" name="confirma_senha" placeholder="Digite a senha novamente" required>
+          </div>
+
+          <button type="submit" class="btn-submit">Criar minha conta</button>
+        </form>
+
+        <div style="margin-top: 1rem; text-align: center; font-size: 0.85rem; color: #64748b;">
+          <span>Já tem conta?</span>
+          <a href="login.html" class="btn-secondary-link">Entrar agora</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

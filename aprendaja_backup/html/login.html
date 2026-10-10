@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Identifique-se | Simples EAD</title>
+  <link rel="stylesheet" href="../css/estilo.css">
+</head>
+<body>
+
+  <div class="modal-overlay">
+    <div class="modal-box">
+      <!-- Banner Lateral -->
+      <div class="modal-left">
+        <h2>Bem-vindo(a)!</h2>
+        <p>Informe seus dados de login para acessar sua área de aluno ou para cadastrar-se de maneira simples!</p>
+      </div>
+      
+      <!-- Formulário com X de voltar funcional -->
+      <div class="modal-right">
+        <a href="index.html" class="modal-close" title="Voltar para a página anterior">&times;</a>
+        
+        <h3>Identifique-se</h3>
+        <p class="modal-subtitle">Digite seu e-mail para continuar</p>
+
+        <form action="../php/auth.php" method="POST">
+          <div class="form-group">
+            <label for="email">E-mail</label>
+            <input type="email" id="email" name="email" placeholder="Digite seu e-mail" required>
+          </div>
+
+          <button type="submit" class="btn-submit">Avançar</button>
+        </form>
+
+        <div class="modal-footer-link">
+          <span>Ainda não tem conta?</span>
+          <a href="cadastro.html" class="btn-secondary-link">Criar minha conta</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

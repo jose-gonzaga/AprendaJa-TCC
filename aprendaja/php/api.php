@@ -200,10 +200,11 @@ case 'curso_detalhe':
         $curso_id = (int)($_POST['curso_id'] ?? 0);
         $percentual = (int)($_POST['percentual'] ?? 0);
         $aulas_concluidas = (int)($_POST['aulas_concluidas'] ?? 0);
+        $aula_id = (int)($_POST['aula_id'] ?? 0);
 
-        $stmt = $db->prepare("INSERT INTO progresso (usuario_id, curso_id, percentual, aulas_concluidas)
-            VALUES (?,?,?,?) ON DUPLICATE KEY UPDATE percentual=?, aulas_concluidas=?, ultima_aula=NOW()");
-        $stmt->execute([$uid, $curso_id, $percentual, $aulas_concluidas, $percentual, $aulas_concluidas]);
+        $stmt = $db->prepare("INSERT INTO progresso (usuario_id, curso_id, percentual, aulas_concluidas, aula_id)
+            VALUES (?,?,?,?,?) ON DUPLICATE KEY UPDATE percentual=?, aulas_concluidas=?, aula_id=?, ultima_aula=NOW()");
+        $stmt->execute([$uid, $curso_id, $percentual, $aulas_concluidas, $aula_id, $percentual, $aulas_concluidas, $aula_id]);
 
         // Registrar dia de estudo
         $db->prepare("INSERT IGNORE INTO sequencia_estudos (usuario_id, data_estudo) VALUES (?, CURDATE())")

@@ -158,7 +158,7 @@
 <!-- BREADCRUMB -->
 <div style="background: #0f172a; border-bottom: 1px solid rgba(255,255,255,0.1); padding: 0.8rem 0; font-size: 0.85rem; color: #94a3b8;">
     <div class="main-container" style="padding-top: 0; padding-bottom: 0;">
-        <a href="index.html" style="color: #94a3b8; text-decoration: none;">Início</a>
+        <a href="../index.html" style="color: #94a3b8; text-decoration: none;">Início</a>
         <span style="margin: 0 8px;">/</span>
         <a href="cursos.html" style="color: #94a3b8; text-decoration: none;">Cursos</a>
         <span style="margin: 0 8px;">/</span>
@@ -199,7 +199,7 @@
                 <div style="margin-bottom: 1rem;">
                     <h4 style="margin-bottom: 0.8rem; font-size: 1rem; color: #0f172a; text-transform: uppercase;">Informações Básicas</h4>
                     <div class="info-item"><strong>Nível</strong> <span>Iniciante</span></div>
-                    <div class="info-item"><strong>Total de Aulas</strong> <span id="total-aulas">12 aulas</span></div>
+                    <div class="info-item"><strong>Total de Aulas</strong> <span id="total-aulas"></span></div>
                     <div class="info-item"><strong>Carga Horária</strong> <span id="tempo-est">20 horas</span></div>
                     <div class="info-item"><strong>Certificação</strong> <span>Inclusa</span></div>
                 </div>
@@ -314,8 +314,10 @@
                     totalAulas = data.curso.total_aulas;
                     const elBreadcrumb = document.getElementById('titulo-breadcrumb');
                     const elTitulo = document.getElementById('titulo-curso');
+                    const elTotalAulas = document.getElementById('total-aulas');
                     if (elBreadcrumb) elBreadcrumb.textContent = data.curso.titulo;
                     if (elTitulo) elTitulo.textContent = data.curso.titulo;
+                    if (elTotalAulas) elTotalAulas.textContent = data.curso.total_aulas + ' aulas';
                 }
             })
             .catch(err => console.error('Erro ao carregar detalhes do curso:', err));
@@ -435,6 +437,11 @@
                         if (pctEl) pctEl.style.display = 'block';
                         if (barraFill) barraFill.style.width = progresso.percentual + '%';
                         if (pctLabel) pctLabel.textContent = progresso.percentual + '%';
+
+                        // Popula o conjunto de aulas concluídas a partir do aula_id do banco
+                        if (progresso.aula_id && progresso.aula_id > 0 && !aulasConcluidas.has(progresso.aula_id)) {
+                            aulasConcluidas.add(progresso.aula_id);
+                        }
                     }
                 }
             })
@@ -447,37 +454,48 @@
             return;
         }
 
-        aulasConcluidas.add(aulaId);
-        const pct = totalAulas > 0 ? Math.round((aulasConcluidas.size / totalAulas) * 100) : 100;
+        const pct = totalAulas > 0 ? Math.min(Math.round((aulasConcluidas.size / totalAulas) * 100), 100) : 0;
 
-        enviarProgresso(pct, aulaId);
+        enviarProgresso(pct, aulaId)
+            .then(() => {
+                aulasConcluidas.add(aulaId);
 
-        const pctEl = document.getElementById('progresso-container');
-        const barraFill = document.getElementById('barra-fill');
-        const pctLabel = document.getElementById('pct-progresso');
+                const pctEl = document.getElementById('progresso-container');
+                const barraFill = document.getElementById('barra-fill');
+                const pctLabel = document.getElementById('pct-progresso');
 
-        if (pctEl) pctEl.style.display = 'block';
-        if (barraFill) barraFill.style.width = pct + '%';
-        if (pctLabel) pctLabel.textContent = pct + '%';
+                if (pctEl) pctEl.style.display = 'block';
+                if (barraFill) barraFill.style.width = pct + '%';
+                if (pctLabel) pctLabel.textContent = pct + '%';
 
-        mostrarToast('Aula concluída com sucesso!', 'sucesso');
+                mostrarToast('Aula concluída com sucesso!', 'sucesso');
+            })
+            .catch(err => {
+                mostrarToast('Erro ao salvar progresso. Tente novamente.', 'erro');
+                // Remover a adição ao set caso a API falhe
+                // (o Set será recarregado a partir do banco na próxima página)
+            });
     }
 
     function enviarProgresso(percentual, aulaId) {
-        if (!window.usuarioAtual || !cursoId) return;
+        if (!window.usuarioAtual || !cursoId) return Promise.resolve();
 
         const formData = new FormData();
         formData.append('curso_id', cursoId);
         formData.append('percentual', percentual);
         formData.append('aulas_concluidas', aulasConcluidas.size);
+        formData.append('aula_id', aulaId);
 
-        fetch(`${BASE_URL}php/api.php?acao=atualizar_progresso`, {
+        return fetch(`${BASE_URL}php/api.php?acao=atualizar_progresso`, {
             method: 'POST',
             credentials: 'same-origin',
             body: formData
         })
         .then(resp => resp.json())
-        .catch(err => console.error('Erro ao registrar progresso:', err));
+        .catch(err => {
+            console.error('Erro ao registrar progresso:', err);
+            return { sucesso: false, mensagem: 'Erro de conexão com o servidor.' };
+        });
     }
 
     function comecarCurso() {

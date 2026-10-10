@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="base-path" content="../">
+    <title>Detalhes do Curso | Simples EAD</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/estilo.css">
+    
+    <style>
+        .curso-hero {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #ffffff;
+            padding: 3rem 0;
+        }
+        .curso-hero-inner {
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 2.5rem;
+            align-items: start;
+        }
+        .curso-tag {
+            display: inline-block;
+            padding: 4px 14px;
+            background: #2563eb;
+            color: #ffffff;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+        }
+        .curso-hero h1 {
+            font-size: 2.2rem;
+            margin-bottom: 0.8rem;
+            color: #ffffff;
+        }
+        .curso-hero .descricao {
+            font-size: 1.05rem;
+            color: #94a3b8;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+        .curso-checks {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .check-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.875rem;
+            color: #cbd5e1;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 6px 12px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .card-lateral {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+            position: sticky;
+            top: 100px;
+            color: #0f172a;
+        }
+        .card-lateral .thumb {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 1.2rem;
+        }
+        .info-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.9rem;
+        }
+        .info-item:last-of-type { border-bottom: none; }
+        .info-item strong { color: #0f172a; }
+        .info-item span { color: #64748b; }
+
+        .secao-modulos { padding: 3rem 0; }
+        .modulo-item {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .modulo-item:hover {
+            border-color: #2563eb;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.08);
+            transform: translateY(-2px);
+        }
+        .modulo-icone {
+            width: 48px;
+            height: 48px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        .modulo-info { flex: 1; }
+        .modulo-info h4 { font-size: 1.05rem; color: #0f172a; margin-bottom: 4px; }
+        .modulo-info p { font-size: 0.875rem; color: #64748b; }
+        .modulo-meta { text-align: right; font-size: 0.85rem; color: #64748b; flex-shrink: 0; }
+
+        .progresso-container {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+        .barra-progresso {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 6px;
+        }
+        .barra-progresso-fill {
+            height: 100%;
+            background: #2563eb;
+            transition: width 0.3s ease;
+        }
+
+        @media (max-width: 768px) {
+            .curso-hero-inner { grid-template-columns: 1fr; }
+            .card-lateral { position: static; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="navbar-placeholder"></div>
+
+<!-- BREADCRUMB -->
+<div style="background: #0f172a; border-bottom: 1px solid rgba(255,255,255,0.1); padding: 0.8rem 0; font-size: 0.85rem; color: #94a3b8;">
+    <div class="main-container" style="padding-top: 0; padding-bottom: 0;">
+        <a href="index.html" style="color: #94a3b8; text-decoration: none;">Início</a>
+        <span style="margin: 0 8px;">/</span>
+        <a href="cursos.html" style="color: #94a3b8; text-decoration: none;">Cursos</a>
+        <span style="margin: 0 8px;">/</span>
+        <span id="titulo-breadcrumb" style="color: #ffffff;">Pacote Office Básico</span>
+    </div>
+</div>
+
+<!-- HERO DO CURSO -->
+<section class="curso-hero">
+    <div class="main-container">
+        <div class="curso-hero-inner">
+            <div>
+                <span class="curso-tag" id="tag-curso">Pacote Office</span>
+                <h1 id="titulo-curso">Pacote Office Básico</h1>
+                <p class="descricao" id="descricao-curso">Aprenda a usar Word, Excel e PowerPoint de forma simples e prática no seu dia a dia profissional.</p>
+                
+                <div class="curso-checks">
+                    <span class="check-item">Conteúdo passo a passo</span>
+                    <span class="check-item">Exemplos práticos</span>
+                    <span class="check-item">Linguagem acessível</span>
+                    <span class="check-item">Para iniciantes</span>
+                </div>
+
+                <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                    <button class="btn btn-accent" id="btn-comecar" style="padding: 0.8rem 1.8rem; font-size: 1rem;" onclick="comecarCurso()">
+                        Começar o Curso
+                    </button>
+                    <button class="btn btn-white" style="border: 1px solid #cbd5e1;" onclick="favoritar('curso', cursoId, this)">
+                        Salvar nos Favoritos
+                    </button>
+                </div>
+            </div>
+
+            <!-- CARD LATERAL DE DETALHES -->
+            <div class="card-lateral">
+                <img src="../img/excel.png" alt="Curso Capa" class="thumb" id="thumb-curso">
+
+                <div style="margin-bottom: 1rem;">
+                    <h4 style="margin-bottom: 0.8rem; font-size: 1rem; color: #0f172a; text-transform: uppercase;">Informações Básicas</h4>
+                    <div class="info-item"><strong>Nível</strong> <span>Iniciante</span></div>
+                    <div class="info-item"><strong>Total de Aulas</strong> <span id="total-aulas"></span></div>
+                    <div class="info-item"><strong>Carga Horária</strong> <span id="tempo-est">20 horas</span></div>
+                    <div class="info-item"><strong>Certificação</strong> <span>Inclusa</span></div>
+                </div>
+
+                <div id="progresso-container" style="display: none;" class="progresso-container">
+                    <strong style="font-size: 0.85rem; color: #0f172a;">Seu Progresso</strong>
+                    <div class="barra-progresso">
+                        <div class="barra-progresso-fill" id="barra-fill" style="width: 0%;"></div>
+                    </div>
+                    <p style="font-size: 0.8rem; color: #64748b; margin-top: 6px;">
+                        <span id="pct-progresso">0%</span> concluído
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- MÓDULOS -->
+<section class="secao-modulos">
+    <div class="main-container" style="max-width: 850px;">
+        <h2 style="margin-bottom: 1.5rem; font-size: 1.5rem; color: #0f172a;">Módulos do Curso</h2>
+
+        <div id="conteiner-modulos">
+            <!-- Módulos dinâmicos serão inseridos aqui pelo JavaScript -->
+            <div class="modulo-item" onclick="abrirModulo(1)">
+                <div class="modulo-icone" style="background: #dbeafe; color: #1d4ed8;">W</div>
+                <div class="modulo-info">
+                    <h4>Módulo 1 — Microsoft Word</h4>
+                    <p>Aprenda a criar, editar e formatar documentos de texto profissionais.</p>
+                </div>
+                <div class="modulo-meta">
+                    <div>8 Aulas</div>
+                    <div style="color: #16a34a; font-weight: 600;">Disponível</div>
+                </div>
+            </div>
+
+            <div class="modulo-item" onclick="abrirModulo(2)">
+                <div class="modulo-icone" style="background: #dcfce7; color: #15803d;">X</div>
+                <div class="modulo-info">
+                    <h4>Módulo 2 — Microsoft Excel</h4>
+                    <p>Descubra como usar planilhas, fórmulas básicas e gráficos.</p>
+                </div>
+                <div class="modulo-meta">
+                    <div>8 Aulas</div>
+                    <div style="color: #16a34a; font-weight: 600;">Disponível</div>
+                </div>
+            </div>
+
+            <div class="modulo-item" onclick="abrirModulo(3)">
+                <div class="modulo-icone" style="background: #ffedd5; color: #c2410c;">P</div>
+                <div class="modulo-info">
+                    <h4>Módulo 3 — Microsoft PowerPoint</h4>
+                    <p>Crie apresentações visuais e organizadas para reuniões ou trabalhos.</p>
+                </div>
+                <div class="modulo-meta">
+                    <div>6 Aulas</div>
+                    <div style="color: #16a34a; font-weight: 600;">Disponível</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- MODAL DA AULA -->
+<div class="modal-overlay" id="modal-aula" style="display: none;">
+    <div class="modal-box" style="grid-template-columns: 1fr; max-width: 700px; padding: 2.5rem 2rem;">
+        <button type="button" class="modal-close" onclick="fecharModal('modal-aula')" title="Fechar">&times;</button>
+        <h3 id="modal-aula-titulo" style="font-size: 1.3rem; color: #0f172a; margin-bottom: 1rem;">Visualização da Aula</h3>
+        <div id="modal-aula-corpo">
+            <p style="color: #64748b;">Carregando conteúdo da aula...</p>
+        </div>
+    </div>
+</div>
+
+<div id="footer-placeholder"></div>
+
+<script src="../js/app.js"></script>
+<script src="../js/componentes.js"></script>
+<script>
+    injetarNavbar();
+    injetarFooter();
+    injetarModais();
+
+    let cursoId = 1;
+    let totalAulas = 0;
+    let moduloAtual = null;
+    let aulasPorModulo = {};
+    let modulares = [];
+    let aulasConcluidas = new Set();
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const urlParams = new URLSearchParams(window.location.search);
+        cursoId = parseInt(urlParams.get('id') || '1', 10);
+
+        fetch(`${BASE_URL}php/auth.php?acao=verificar`, { credentials: 'same-origin' })
+            .then(resp => resp.json())
+            .then(data => {
+                if (data.logado) {
+                    carregarProgressoSalvo();
+                    carregarModulosEAulas();
+                    atualizarNavbar();
+                    window.usuarioAtual = data.usuario;
+                }
+            })
+            .catch(err => console.error('Erro ao verificar sessão:', err));
+
+        fetch(`${BASE_URL}php/api.php?acao=curso_detalhe&id=${cursoId}`)
+            .then(resp => resp.json())
+            .then(data => {
+                if (data.sucesso && data.curso) {
+                    totalAulas = data.curso.total_aulas;
+                    const elBreadcrumb = document.getElementById('titulo-breadcrumb');
+                    const elTitulo = document.getElementById('titulo-curso');
+                    const elTotalAulas = document.getElementById('total-aulas');
+                    if (elBreadcrumb) elBreadcrumb.textContent = data.curso.titulo;
+                    if (elTitulo) elTitulo.textContent = data.curso.titulo;
+                    if (elTotalAulas) elTotalAulas.textContent = data.curso.total_aulas + ' aulas';
+                }
+            })
+            .catch(err => console.error('Erro ao carregar detalhes do curso:', err));
+    });
+
+    function carregarModulosEAulas() {
+        fetch(`${BASE_URL}php/api.php?acao=listar_aulas&curso_id=${cursoId}`)
+            .then(resp => resp.json())
+            .then(data => {
+                if (data.sucesso && data.modulos) {
+                    modulares = data.modulos;
+                    aulasPorModulo = {};
+                    modulares.forEach(modulo => {
+                        aulasPorModulo[modulo.modulo_id] = modulo.aulas.map(a => ({
+                            id: a.aula_id,
+                            titulo: a.aula_titulo,
+                            descricao: a.aula_descricao,
+                            conteudo: a.aula_conteudo,
+                            duracao_minutos: a.duracao_minutos,
+                            tipo: a.tipo,
+                            arquivo_path: a.arquivo_path,
+                            video_url: a.video_url
+                        }));
+                    });
+                    gerarModulosNaPagina();
+                }
+            })
+            .catch(err => console.error('Erro ao listar aulas:', err));
+    }
+
+    function gerarModulosNaPagina() {
+        const conteiner = document.getElementById('conteiner-modulos');
+        if (!conteiner || !modulares || modulares.length === 0) return;
+
+        conteiner.innerHTML = modulares.map((mod, idx) => {
+            const totalAulasModulo = aulasPorModulo[mod.modulo_id] ? aulasPorModulo[mod.modulo_id].length : 0;
+            const letra = mod.modulo_titulo ? mod.modulo_titulo.charAt(0).toUpperCase() : 'M';
+            const cores = [
+                { bg: '#dbeafe', texto: '#1d4ed8' },
+                { bg: '#dcfce7', texto: '#15803d' },
+                { bg: '#ffedd5', texto: '#c2410c' }
+            ];
+            const estiloCor = cores[idx % cores.length];
+
+            return `
+                <div class="modulo-item" onclick="abrirModulo(${mod.modulo_id})">
+                    <div class="modulo-icone" style="background: ${estiloCor.bg}; color: ${estiloCor.texto};">${letra}</div>
+                    <div class="modulo-info">
+                        <h4>${mod.modulo_titulo}</h4>
+                        <p>Conteúdo prático estruturado do módulo.</p>
+                    </div>
+                    <div class="modulo-meta">
+                        <div>${totalAulasModulo} Aulas</div>
+                        <div style="color: #2563eb; font-weight: 600;">Acessar</div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function abrirModulo(moduloId) {
+        moduloAtual = moduloId;
+        const aulasModulo = aulasPorModulo[moduloId] || [];
+
+        if (aulasModulo.length === 0) {
+            mostrarToast('Aulas para este módulo estarão disponíveis em breve.', 'info');
+            return;
+        }
+
+        mostrarAulaNaModal(aulasModulo[0]);
+    }
+
+    function mostrarAulaNaModal(aula) {
+        document.getElementById('modal-aula-titulo').textContent = `Aula: ${aula.titulo}`;
+        
+        let mediaHtml = '';
+        if (aula.video_url) {
+            if (aula.video_url.includes('youtube.com') || aula.video_url.includes('youtu.be')) {
+                let videoId = '';
+                const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
+                const match = aula.video_url.match(regExp);
+                if (match && match[2].length === 11) videoId = match[2];
+                if (videoId) {
+                    mediaHtml = `<div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;margin-bottom:1rem;border-radius:8px;"><iframe src="https://www.youtube.com/embed/${videoId}" style="position:absolute;top:0;left:0;width:100%;height:100%;border:none;" allowfullscreen></iframe></div>`;
+                }
+            }
+        }
+
+        document.getElementById('modal-aula-corpo').innerHTML = `
+            <div style="line-height:1.6; color:#334155;">
+                ${mediaHtml}
+                <p style="font-size:0.95rem; margin-bottom:1.2rem;">${aula.conteudo || 'Acompanhe as orientações fornecidas nesta aula.'}</p>
+                
+                <div style="text-align:center; margin-top:2rem; padding-top:1rem; border-top:1px solid #e2e8f0;">
+                    <button type="button" class="btn btn-primary" onclick="marcarAulaConcluida(${aula.id}); fecharModal('modal-aula')">
+                        Marcar como Concluída
+                    </button>
+                </div>
+            </div>
+        `;
+        
+        abrirModal('modal-aula');
+    }
+
+    function carregarProgressoSalvo() {
+        if (!cursoId) return;
+        fetch(`${BASE_URL}php/api.php?acao=meu_progresso`, { credentials: 'same-origin' })
+            .then(resp => resp.json())
+            .then(data => {
+                if (data.sucesso && data.progressos && data.progressos.length > 0) {
+                    const progresso = data.progressos.find(p => p.curso_id == cursoId);
+                    if (progresso) {
+                        const pctEl = document.getElementById('progresso-container');
+                        const barraFill = document.getElementById('barra-fill');
+                        const pctLabel = document.getElementById('pct-progresso');
+
+                        if (pctEl) pctEl.style.display = 'block';
+                        if (barraFill) barraFill.style.width = progresso.percentual + '%';
+                        if (pctLabel) pctLabel.textContent = progresso.percentual + '%';
+
+                        // Popula o conjunto de aulas concluídas a partir do aula_id do banco
+                        if (progresso.aula_id && progresso.aula_id > 0 && !aulasConcluidas.has(progresso.aula_id)) {
+                            aulasConcluidas.add(progresso.aula_id);
+                        }
+                    }
+                }
+            })
+            .catch(err => console.error('Erro ao carregar progresso:', err));
+    }
+
+    function marcarAulaConcluida(aulaId) {
+        if (aulasConcluidas.has(aulaId)) {
+            mostrarToast('Esta aula já está marcada como concluída.', 'info');
+            return;
+        }
+
+        const pct = totalAulas > 0 ? Math.min(Math.round((aulasConcluidas.size / totalAulas) * 100), 100) : 0;
+
+        enviarProgresso(pct, aulaId)
+            .then(() => {
+                aulasConcluidas.add(aulaId);
+
+                const pctEl = document.getElementById('progresso-container');
+                const barraFill = document.getElementById('barra-fill');
+                const pctLabel = document.getElementById('pct-progresso');
+
+                if (pctEl) pctEl.style.display = 'block';
+                if (barraFill) barraFill.style.width = pct + '%';
+                if (pctLabel) pctLabel.textContent = pct + '%';
+
+                mostrarToast('Aula concluída com sucesso!', 'sucesso');
+            })
+            .catch(err => {
+                mostrarToast('Erro ao salvar progresso. Tente novamente.', 'erro');
+                // Remover a adição ao set caso a API falhe
+                // (o Set será recarregado a partir do banco na próxima página)
+            });
+    }
+
+    function enviarProgresso(percentual, aulaId) {
+        if (!window.usuarioAtual || !cursoId) return Promise.resolve();
+
+        const formData = new FormData();
+        formData.append('curso_id', cursoId);
+        formData.append('percentual', percentual);
+        formData.append('aulas_concluidas', aulasConcluidas.size);
+        formData.append('aula_id', aulaId);
+
+        return fetch(`${BASE_URL}php/api.php?acao=atualizar_progresso`, {
+            method: 'POST',
+            credentials: 'same-origin',
+            body: formData
+        })
+        .then(resp => resp.json())
+        .catch(err => {
+            console.error('Erro ao registrar progresso:', err);
+            return { sucesso: false, mensagem: 'Erro de conexão com o servidor.' };
+        });
+    }
+
+    function comecarCurso() {
+        if (!window.usuarioAtual) {
+            mostrarToast('Faça login para iniciar as aulas do curso.', 'aviso');
+            abrirModal('modal-login');
+            return;
+        }
+        if (modulares && modulares.length > 0) {
+            abrirModulo(modulares[0].modulo_id);
+        } else {
+            mostrarToast('A abertura de aulas foi liberada.', 'sucesso');
+        }
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,47 @@
+FASE 5 - CORREÇÃO: Implementar funcionalidade de edição de módulo
+====================================================================
+
+PROBLEMA:
+O editarModulo() em admin.html (linha 858-861) apenas mostrava um alert:
+  alert('Edição de módulo: implemente modal se necessário')
+
+SOLUÇÃO IMPLEMENTADA:
+
+1. Modal de edição de módulo adicionado (linhas 511-531)
+   - ID: #modal-modulo
+   - Campos: título (obrigatório), ordem (obrigatório), descrição
+   - Botões: Salvar e Cancelar
+   - Estilo consistente com modais de curso e tutorial
+
+2. Função editarModulo() substituída (linhas 884-887)
+   - Preenche os campos do módulo com os valores passados
+   - Define o título do modal como "✏️ Editar Módulo"
+   - Abre o modal com document.getElementById('modal-modulo').classList.add('active')
+
+3. Função salvarModulo() adicionada (linhas 893-914)
+   - Captura os dados do formulário (id, titulo, descricao, ordem)
+   - Envia POST para /aprendaja/php/api.php?acao=admin_modulos_editar
+   - Headers: Content-Type: application/json, credentials: 'same-origin'
+   - Sucesso: mostra toast, fecha modal, recarrega módulos e dashboard
+   - Erro: mostra mensagem de erro
+
+4. Função fecharModalModulo() adicionada (linhas 739-740)
+   - Fecha o modal removendo a classe 'active'
+
+5. Botão de editar na lista de módulos (linha 852)
+   - Onclick: editarModulo(${m.id}, '${m.titulo.replace(/'/g, "\'")}', ${m.ordem}, '${(m.descricao||'').replace(/'/g, "\'")}')
+   - Passa: id, titulo, ordem, descricao para a função editarModulo()
+
+FLUXO COMPLETO:
+Botão "Editar" na lista --> editarModulo(id, titulo, ordem, descricao) -->
+  modal preenchido com dados atuais --> usuário altera campos --> salvarModulo(event) -->
+  fetch POST api.php?acao=admin_modulos_editar --> sucesso: toast + recarregar --> erro: toast de erro
+
+ARQUIVOS MODIFICADOS:
+- C:\xampp\htdocs\aprendaja\html\admin.html
+  - Linhas 511-531: Novo modal #modal-modulo
+  - Linhas 739-740: Função fecharModalModulo()
+  - Linhas 884-887: Função editarModulo() substituída
+  - Linhas 889-914: Função salvarModulo() adicionada
+
+STATUS: Implementado e estruturalmente completo. Pronto para teste.

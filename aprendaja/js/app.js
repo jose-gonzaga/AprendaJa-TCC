@@ -3,15 +3,7 @@
 // ==========================================================================
 
 // ---- CONFIGURAÇÃO DE ROTAS DINÂMICAS ----
-const obterBaseURL = () => {
-    const path = window.location.pathname;
-    if (path.includes('/html/')) {
-        return window.location.origin + path.substring(0, path.indexOf('/html/') + 1);
-    }
-    return window.location.origin + '/';
-};
-
-const BASE_URL = obterBaseURL();
+const BASE_URL = 'http://localhost/aprendaja/';
 
 // ---- NOTIFICAÇÕES TOAST (SEM EMOJIS) ----
 function mostrarToast(mensagem, tipo = 'sucesso') {
@@ -57,6 +49,19 @@ async function chamarAPI(arquivo, acao, dados = {}, metodo = 'POST') {
 // ---- GESTÃO DE SESSÃO DO USUÁRIO ----
 let usuarioAtual = null;
     window.usuarioAtual = null;
+
+function verificarSessaoInicial() {
+    try {
+        const resp = fetch(`${BASE_URL}php/auth.php?acao=verificar`, { credentials: 'same-origin' });
+        resp.then(r => r.json()).then(data => {
+            usuarioAtual = data.logado ? data.usuario : null;
+            window.usuarioAtual = data.logado ? data.usuario : null;
+            atualizarNavbar();
+        });
+    } catch (e) {
+        console.error('Erro ao verificar sessão inicial:', e);
+    }
+}
 
 async function verificarSessao() {
     try {

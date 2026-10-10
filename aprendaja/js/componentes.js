@@ -9,7 +9,8 @@ function injetarNavbar() {
     if (!navbarPlaceholder) return;
 
     // Detecta o caminho base relativo para evitar erros ao mudar de página
-    const prefixo = document.querySelector('meta[name=base-path]')?.content || '../';
+    const metaTag = document.querySelector('meta[name=base-path]');
+    const prefixo = metaTag ? metaTag.content : '../';
 
     navbarPlaceholder.innerHTML = `
         <header class="top-header">
@@ -30,13 +31,13 @@ function injetarNavbar() {
                 </div>
 
                 <div class="header-actions">
-                    <div id="area-deslogado" style="display:flex; gap:10px; align-items:center;">
-                        <button type="button" class="nav-links" style="background:none; border:none; cursor:pointer;" onclick="abrirModal('modal-login')">Área do Aluno</button>
+                    <div id="area-deslogado">
+                        <button type="button" class="nav-links">Área do Aluno</button>
                         <button type="button" class="btn btn-white" onclick="abrirModal('modal-cadastro')">Cadastre-se</button>
                         <a href="${prefixo}html/sobre.html" class="btn btn-accent">Para Empresas</a>
                     </div>
 
-                    <div id="area-logado" style="display:none; align-items:center; gap:10px; position:relative;">
+                    <div id="area-logado">
                         <button type="button" class="btn btn-white" onclick="toggleDropdownUsuario()">
                             <span id="nome-usuario">Usuário</span> ▾
                         </button>
@@ -54,7 +55,8 @@ function injetarNavbar() {
 
 // Injeta o Rodapé (Footer)
 function injetarFooter() {
-    const prefixo = document.querySelector('meta[name=base-path]')?.content || '../';
+    const metaTag = document.querySelector('meta[name=base-path]');
+    const prefixo = metaTag ? metaTag.content : '../';
     
     const footerHTML = `
     <footer>
@@ -210,7 +212,8 @@ function toggleDropdownUsuario() {
 function executarBuscaNav() {
     const input = document.getElementById('input-busca-nav');
     if (input && input.value.trim() !== '') {
-        const prefixo = document.querySelector('meta[name=base-path]')?.content || '../';
+const metaTag = document.querySelector('meta[name=base-path]');
+    const prefixo = metaTag ? metaTag.content : '../';
         window.location.href = `${prefixo}html/cursos.html?q=` + encodeURIComponent(input.value.trim());
     }
 }

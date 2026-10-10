@@ -568,13 +568,13 @@
             // Aguardar navbar carregar
             await new Promise(r => setTimeout(r, 100));
             
-            // Verificar se é admin
-            const resp = await fetch('/aprendaja/php/api.php?acao=admin_verificar', {
+            // Verificar se é admin usando a ação 'verificar' do auth.php
+            const resp = await fetch('/aprendaja/php/auth.php?acao=verificar', {
                 credentials: 'same-origin'
             });
             const data = await resp.json();
             
-            if (!data.sucesso || !data.admin) {
+            if (!data.logado || !data.usuario || !data.usuario.is_admin) {
                 alert('Acesso negado. Apenas administradores podem acessar esta área.');
                 window.location.href = '../index.html';
                 return;

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="base-path" content="../">
+    <title>Tutoriais | Simples EAD</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/estilo.css">
+</head>
+<body>
+
+<div id="navbar-placeholder"></div>
+
+<!-- HERO DE TUTORIAIS -->
+<section class="categories-banner">
+    <h2>Tutoriais Práticos</h2>
+    <p>Aprenda passo a passo com orientações simples e diretas.</p>
+
+    <!-- BARRA DE BUSCA INTERNA -->
+    <div class="search-box" style="margin: 0 auto 1.5rem; max-width: 500px;">
+        <input id="busca-tut" type="search" placeholder="Buscar tutorial..." oninput="renderTutoriais()">
+        <button type="button" onclick="renderTutoriais()">Buscar</button>
+    </div>
+
+    <!-- FILTROS EM PILLES -->
+    <div class="pills-container" id="filtros">
+        <button class="pill-item filtro active" data-cat="0">Todos</button>
+        <button class="pill-item filtro" data-cat="1">Celular</button>
+        <button class="pill-item filtro" data-cat="2">WhatsApp</button>
+        <button class="pill-item filtro" data-cat="3">Internet</button>
+        <button class="pill-item filtro" data-cat="4">E-mail</button>
+        <button class="pill-item filtro" data-cat="5">Segurança</button>
+    </div>
+</section>
+
+<!-- CONTEÚDO PRINCIPAL DE TUTORIAIS -->
+<main class="main-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <h2 style="font-size: 1.5rem; color: #0f172a;">Tutoriais Disponíveis</h2>
+        <span id="cont-result" style="color: #64748b; font-weight: 600; font-size: 0.9rem;"></span>
+    </div>
+
+    <div id="tut-grid" class="courses-grid"></div>
+</main>
+
+<!-- MODAL DE VISUALIZAÇÃO DO TUTORIAL -->
+<div id="modal-tutorial" class="modal-overlay" style="display: none;">
+    <div class="modal-box" style="grid-template-columns: 1fr; max-width: 650px; padding: 2.5rem 2rem;">
+        <button type="button" class="modal-close" onclick="fecharTutorial()" title="Fechar">&times;</button>
+        <div id="tutorial-conteudo"></div>
+    </div>
+</div>
+
+<div id="footer-placeholder"></div>
+
+<!-- SCRIPTS DO PROJETO -->
+<script src="../js/app.js"></script>
+<script src="../js/componentes.js"></script>
+<script>
+    // Injeta a estrutura global da Navbar, Footer e Modais
+    injetarNavbar();
+    injetarFooter();
+    injetarModais();
+
+    // Base de dados de tutoriais
+    const tutoriais = [
+        { id: 1, cat: 2, catNome: 'WhatsApp', titulo: 'Como enviar fotos pelo WhatsApp', desc: 'Aprenda a compartilhar suas fotos com família e amigos.', tempo: 5, conteudo: 'Abra o WhatsApp, entre na conversa desejada, toque no ícone de anexo, escolha Galeria, selecione a foto e confirme o envio.' },
+        { id: 2, cat: 1, catNome: 'Celular', titulo: 'Como instalar aplicativos no celular', desc: 'Aprenda a baixar e instalar aplicativos com segurança.', tempo: 4, conteudo: 'Abra a loja de aplicativos do seu dispositivo, busque pelo nome do app, verifique o desenvolvedor e toque em Instalar.' },
+        { id: 3, cat: 3, catNome: 'Internet', titulo: 'Como pesquisar no Google', desc: 'Encontre informações na web de forma rápida e segura.', tempo: 3, conteudo: 'Abra o navegador, acesse o site do Google e digite o termo procurado na barra de busca. Analise os primeiros resultados antes de clicar.' },
+        { id: 4, cat: 4, catNome: 'E-mail', titulo: 'Como enviar um e-mail com anexo', desc: 'Envie documentos e arquivos por e-mail facilmente.', tempo: 6, conteudo: 'Crie uma nova mensagem, digite o e-mail do destinatário, preencha o assunto e clique no ícone de clipe/anexo para selecionar o arquivo.' },
+        { id: 5, cat: 5, catNome: 'Segurança', titulo: 'Como criar uma senha segura', desc: 'Proteja suas contas digitais com senhas fortes.', tempo: 5, conteudo: 'Combine letras maiúsculas, minúsculas, números e símbolos. Evite usar datas comemorativas ou informações pessoais.' },
+        { id: 6, cat: 2, catNome: 'WhatsApp', titulo: 'Como fazer chamadas de vídeo', desc: 'Realize chamadas de vídeo pelo celular.', tempo: 7, conteudo: 'Abra a conversa do contato no WhatsApp, toque no ícone de câmera no canto superior direito e aguarde o atendimento.' }
+    ];
+
+    let categoriaAtual = 0;
+
+    function renderTutoriais() {
+        const busca = document.getElementById('busca-tut').value.toLowerCase().trim();
+        const lista = tutoriais.filter(t => (categoriaAtual === 0 || t.cat === categoriaAtual) && (!busca || (t.titulo + ' ' + t.desc + ' ' + t.catNome).toLowerCase().includes(busca)));
+
+        document.getElementById('cont-result').textContent = lista.length + ' tutorial(is)';
+
+        const container = document.getElementById('tut-grid');
+        if (lista.length === 0) {
+            container.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: #64748b; padding: 2rem 0;">Nenhum tutorial encontrado.</p>';
+            return;
+        }
+
+        container.innerHTML = lista.map(t => `
+            <div class="course-card" onclick="abrirTutorial(${t.id})">
+                <div class="course-card-body">
+                    <span class="badge-hours">${t.catNome}</span>
+                    <h3 class="course-title" style="margin-top: 0.5rem;">${t.titulo}</h3>
+                    <p style="color: #64748b; font-size: 0.85rem; margin-bottom: 1rem;">${t.desc}</p>
+                    
+                    <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; padding-top: 0.8rem; border-top: 1px solid #e2e8f0;">
+                        <span style="font-size: 0.8rem; color: #475569; font-weight: 600;">Tempo: ${t.tempo} min</span>
+                        <button type="button" class="btn btn-primary" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">Acessar</button>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function abrirTutorial(id) {
+        const t = tutoriais.find(x => x.id === id);
+        if (!t) return;
+
+        document.getElementById('tutorial-conteudo').innerHTML = `
+            <span class="badge-hours" style="margin-bottom: 0.5rem;">${t.catNome}</span>
+            <h2 style="font-size: 1.5rem; color: #0f172a; margin-bottom: 0.5rem;">${t.titulo}</h2>
+            <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 1.5rem;">Tempo estimado de leitura: ${t.tempo} minutos</p>
+            
+            <div style="font-size: 0.95rem; color: #334155; line-height: 1.6; margin-bottom: 1.5rem;">
+                ${t.conteudo}
+            </div>
+
+            <div style="padding: 1rem; background-color: #f1f5f9; border-left: 4px solid #2563eb; border-radius: 4px;">
+                <strong style="color: #0f172a; font-size: 0.875rem;">Dica Importante:</strong>
+                <p style="font-size: 0.85rem; color: #475569; margin-top: 0.2rem;">Siga as instruções com calma. Se encontrar dificuldades em alguma etapa, refaça o processo desde o início.</p>
+            </div>
+        `;
+
+        document.getElementById('modal-tutorial').style.display = 'flex';
+    }
+
+    function fecharTutorial() {
+        document.getElementById('modal-tutorial').style.display = 'none';
+    }
+
+    // Leitura dos eventos nos botões de filtro
+    document.querySelectorAll('.filtro').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.filtro').forEach(x => x.classList.remove('active'));
+            btn.classList.add('active');
+            categoriaAtual = Number(btn.dataset.cat);
+            renderTutoriais();
+        });
+    });
+
+    // Filtros via parâmetros de URL
+    const params = new URLSearchParams(location.search);
+    if (params.get('busca')) {
+        document.getElementById('busca-tut').value = params.get('busca');
+    }
+    const catParam = params.get('cat');
+    if (catParam !== null) {
+        categoriaAtual = parseInt(catParam, 10);
+        const btn = document.querySelector('.filtro[data-cat="' + categoriaAtual + '"]');
+        if (btn) {
+            document.querySelectorAll('.filtro').forEach(x => x.classList.remove('active'));
+            btn.classList.add('active');
+        }
+    }
+
+    // Renderização inicial
+    renderTutoriais();
+</script>
+
+</body>
+</html>
