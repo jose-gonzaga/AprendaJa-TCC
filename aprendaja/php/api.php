@@ -8,10 +8,110 @@ require_once __DIR__ . '/config.php';
 
 header('Content-Type: application/json');
 
+// Helper: processa upload de arquivos (imagem, documento, video)
+function processarUploadAula($files, $campo, $tipo) {
+    if (!isset($files[$campo]) || $files[$campo]['error'] !== UPLOAD_ERR_OK) {
+        return null;
+    }
+    $file = $files[$campo];
+    $config = [
+        'imagem' => [
+            'ext' => ['jpg', 'jpeg', 'png', 'webp'],
+            'mime' => ['image/jpeg', 'image/png', 'image/webp'],
+            'max_size' => 5 * 1024 * 1024,
+            'pasta' => 'imagens'
+        ],
+        'documento' => [
+            'ext' => ['pdf', 'doc', 'docx'],
+            'mime' => ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
+            'max_size' => 10 * 1024 * 1024,
+            'pasta' => 'documentos'
+        ],
+        'video' => [
+            'ext' => ['mp4', 'webm'],
+            'mime' => ['video/mp4', 'video/webm'],
+            'max_size' => 100 * 1024 * 1024,
+            'pasta' => 'videos'
+        ],
+    ];
+    if (!isset($config[$tipo])) return null;
+    $cfg = $config[$tipo];
+    if ($file['size'] > $cfg['max_size']) return null;
+    $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+    if (!in_array($ext, $cfg['ext'])) return null;
+    
+    // Validar MIME type
+    $finfo = finfo_open(FILEINFO_MIME_TYPE);
+    $mime = finfo_file($finfo, $file['tmp_name']);
+    finfo_close($finfo);
+    if (!in_array($mime, $cfg['mime'])) return null;
+    
+    // Validação adicional de conteúdo real do arquivo
+    if ($tipo === 'imagem') {
+        $imgInfo = @getimagesize($file['tmp_name']);
+        if ($imgInfo === false) return null;
+        // Verificar se o MIME detectado pelo getimagesize corresponde
+        $imgMime = $imgInfo['mime'] ?? '';
+        if (!in_array($imgMime, $cfg['mime'])) return null;
+    } elseif ($tipo === 'documento') {
+        // Validar header PDF
+        if ($ext === 'pdf') {
+            $header = file_get_contents($file['tmp_name'], false, null, 0, 5);
+            if ($header !== '%PDF-') return null;
+        }
+        // Para doc/docx, verificar assinatura ZIP (OOXML)
+        if (in_array($ext, ['docx', 'doc'])) {
+            $header = file_get_contents($file['tmp_name'], false, null, 0, 4);
+            if ($header !== 'PK\x03\x04' && $ext === 'docx') return null;
+        }
+    } elseif ($tipo === 'video') {
+        // Validar header MP4/WebM
+        $header = file_get_contents($file['tmp_name'], false, null, 0, 12);
+        if ($ext === 'mp4') {
+            // MP4: deve conter 'ftyp' nos primeiros bytes
+            if (strpos($header, 'ftyp') === false) return null;
+        } elseif ($ext === 'webm') {
+            // WebM/MKV: signature EBML
+            if (strpos($header, "\x1a\x45\xdf\xa3") === false) return null;
+        }
+    }
+    
+    $nomeSeguro = bin2hex(random_bytes(8)) . '_' . time() . '.' . $ext;
+    $pastaDestino = __DIR__ . '/../uploads/' . $cfg['pasta'] . '/';
+    if (!is_dir($pastaDestino)) mkdir($pastaDestino, 0755, true);
+    $caminhoCompleto = $pastaDestino . $nomeSeguro;
+    if (!move_uploaded_file($file['tmp_name'], $caminhoCompleto)) return null;
+    return '/aprendaja/uploads/' . $cfg['pasta'] . '/' . $nomeSeguro;
+}
+
 $acao = $_POST['acao'] ?? $_GET['acao'] ?? '';
 $db = getDB();
 
+// Ações que NÃO precisam de CSRF (leitura ou autenticação)
+$csrfExempt = [
+    'categorias', 'cursos', 'curso_detalhe', 'tutoriais',
+    'meu_progresso', 'meus_favoritos', 'perfil',
+    'admin_verificar', 'admin_dashboard', 'admin_usuarios_listar',
+    'admin_cursos_listar', 'admin_modulos_listar', 'admin_aulas_listar',
+    'admin_aula_obter', 'admin_tutoriais_listar',
+    'csrf_token', 'listar_aulas'
+];
+
+// Para endpoints que precisam de CSRF, validar token
+if (!in_array($acao, $csrfExempt)) {
+    requireCsrf();
+}
+
 switch ($acao) {
+
+    // ---- OBTER TOKEN CSRF ----
+    case 'csrf_token':
+        if (usuarioLogado()) {
+            echo json_encode(['sucesso' => true, 'token' => getCsrfToken()]);
+        } else {
+            echo json_encode(['sucesso' => false, 'mensagem' => 'Não autenticado.']);
+        }
+        break;
 
     // ---- LISTAR CATEGORIAS ----
     case 'categorias':
@@ -117,6 +217,12 @@ case 'curso_detalhe':
         $stmt->execute([$uid]);
         $progressos = $stmt->fetchAll();
 
+        // Aulas concluídas (nova tabela progresso_aulas)
+        $stmtAulas = $db->prepare("SELECT pa.curso_id, GROUP_CONCAT(pa.aula_id) as aulas_concluidas_ids
+            FROM progresso_aulas pa WHERE pa.usuario_id = ? GROUP BY pa.curso_id");
+        $stmtAulas->execute([$uid]);
+        $aulasConcluidas = $stmtAulas->fetchAll();
+
         // Sequência de estudos
         $stmt2 = $db->prepare("SELECT COUNT(*) as dias FROM sequencia_estudos
             WHERE usuario_id = ? AND data_estudo >= DATE_SUB(NOW(), INTERVAL 30 DAY)");
@@ -132,6 +238,7 @@ case 'curso_detalhe':
         echo json_encode([
             'sucesso' => true,
             'progressos' => $progressos,
+            'aulas_concluidas' => $aulasConcluidas,
             'sequencia' => $seq['dias'],
             'conquistas' => $conquistas
         ]);
@@ -142,59 +249,69 @@ case 'curso_detalhe':
         $curso_id = (int)($_GET['curso_id'] ?? 0);
         if ($curso_id == 0) { echo json_encode(['sucesso' => false, 'mensagem' => 'Curso inválido.']); exit; }
         
-        $stmt = $db->prepare("SELECT m.id as modulo_id, m.titulo as modulo_titulo, m.ordem as modulo_ordem,
-                      a.id as aula_id, a.titulo as aula_titulo, a.descricao as aula_descricao,
-                      a.conteudo as aula_conteudo, a.duracao_minutos, a.ordem as aula_ordem, a.tipo
-              FROM modulos m
-              LEFT JOIN aulas a ON a.modulo_id = m.id AND a.modulo_id IN (
-                  SELECT modulo_id FROM aulas WHERE modulo_id IN (SELECT id FROM modulos WHERE curso_id = ?)
-              )
-              WHERE m.curso_id = ?
-              ORDER BY m.ordem, a.ordem");
-        $stmt->execute([$curso_id, $curso_id]);
-        $modulos = $stmt->fetchAll();
+        $stmt = $db->prepare("SELECT 
+                                m.id as modulo_id, 
+                                m.titulo as modulo_titulo, 
+                                m.ordem as modulo_ordem,
+                                a.id as aula_id, 
+                                a.titulo as aula_titulo, 
+                                a.descricao as aula_descricao,
+                                a.conteudo as aula_conteudo, 
+                                a.duracao_minutos, 
+                                a.ordem as aula_ordem, 
+                                a.tipo,
+                                a.arquivo_path, 
+                                a.video_url, 
+                                a.imagem_path
+                          FROM modulos m
+                          LEFT JOIN aulas a ON a.modulo_id = m.id
+                          WHERE m.curso_id = ?
+                          ORDER BY m.ordem, a.ordem");
+        $stmt->execute([$curso_id]);
+        $linhas = $stmt->fetchAll();
         
         // Estrutura: agrupar aulas por módulo
         $modulos_completos = [];
-        foreach ($modulos as $linha) {
+        foreach ($linhas as $linha) {
             $mod_id = $linha['modulo_id'];
             if (!isset($modulos_completos[$mod_id])) {
-                // Buscar dados do módulo
-                $stmtMod = $db->prepare("SELECT id, titulo, descricao, ordem FROM modulos WHERE id = ?");
-                $stmtMod->execute([$mod_id]);
-                $modInfo = $stmtMod->fetch();
+                // Dados do módulo já vêm na query principal
                 $modulos_completos[$mod_id] = [
                     'modulo_id' => $mod_id,
-                    'modulo_titulo' => $modInfo['titulo'] ?? 'Módulo ' . $mod_id,
-                    'modulo_ordem' => $modInfo['ordem'] ?? 0,
+                    'modulo_titulo' => $linha['modulo_titulo'] ?? 'Módulo ' . $mod_id,
+                    'modulo_ordem' => $linha['modulo_ordem'] ?? 0,
                     'aulas' => []
                 ];
             }
-            $modulos_completos[$mod_id]['aulas'][] = [
-                'aula_id' => $linha['aula_id'],
-                'aula_titulo' => $linha['aula_titulo'] ?? 'Aula ' . $linha['aula_id'],
-                'aula_descricao' => $linha['aula_descricao'] ?? '',
-                'aula_conteudo' => $linha['aula_conteudo'] ?? '',
-                'duracao_minutos' => $linha['duracao_minutos'] ?? 5,
-                'aula_ordem' => $linha['aula_ordem'] ?? 0,
-                'tipo' => $linha['tipo'] ?? 'texto'
-            ];
+            // Só adiciona aula se existir (LEFT JOIN pode trazer NULL)
+            if ($linha['aula_id'] !== null) {
+                $modulos_completos[$mod_id]['aulas'][] = [
+                    'aula_id' => $linha['aula_id'],
+                    'aula_titulo' => $linha['aula_titulo'] ?? 'Aula ' . $linha['aula_id'],
+                    'aula_descricao' => $linha['aula_descricao'] ?? '',
+                    'aula_conteudo' => $linha['aula_conteudo'] ?? '',
+                    'duracao_minutos' => $linha['duracao_minutos'] ?? 5,
+                    'aula_ordem' => $linha['aula_ordem'] ?? 0,
+                    'tipo' => $linha['tipo'] ?? 'texto',
+                    'arquivo_path' => $linha['arquivo_path'] ?? null,
+                    'video_url' => $linha['video_url'] ?? null,
+                    'imagem_path' => $linha['imagem_path'] ?? null
+                ];
+            }
         }
         
-        // Ordenar módulos por ordem
-        $modulos_ordenados = [];
-        foreach (array_keys($modulos_completos) as $key) {
-            $modulos_ordenados[] = $modulos_completos[$key];
-        }
-        usort($modulos_ordenados, function($a, $b) {
-            return $a['modulo_ordem'] <=> $b['modulo_ordem'];
-        });
+        // Os módulos já vêm ordenados pelo SQL (ORDER BY m.ordem, a.ordem)
+        // array_values preserva a ordem de inserção = ordem do SQL
+        $modulos_ordenados = array_values($modulos_completos);
         
         echo json_encode(['sucesso' => true, 'modulos' => $modulos_ordenados]);
         break;
 
     // ---- ATUALIZAR PROGRESSO ----
     case 'atualizar_progresso':
+        // Reabrir sessão para escrita (se necessário)
+        if (session_status() === PHP_SESSION_NONE) session_start();
+        
         if (!usuarioLogado()) { echo json_encode(['sucesso' => false]); exit; }
         $uid = $_SESSION['usuario_id'];
         $curso_id = (int)($_POST['curso_id'] ?? 0);
@@ -205,6 +322,12 @@ case 'curso_detalhe':
         $stmt = $db->prepare("INSERT INTO progresso (usuario_id, curso_id, percentual, aulas_concluidas, aula_id)
             VALUES (?,?,?,?,?) ON DUPLICATE KEY UPDATE percentual=?, aulas_concluidas=?, aula_id=?, ultima_aula=NOW()");
         $stmt->execute([$uid, $curso_id, $percentual, $aulas_concluidas, $aula_id, $percentual, $aulas_concluidas, $aula_id]);
+
+        // Registrar aula concluída na nova tabela de histórico
+        if ($aula_id > 0) {
+            $db->prepare("INSERT IGNORE INTO progresso_aulas (usuario_id, curso_id, aula_id) VALUES (?,?,?)")
+               ->execute([$uid, $curso_id, $aula_id]);
+        }
 
         // Registrar dia de estudo
         $db->prepare("INSERT IGNORE INTO sequencia_estudos (usuario_id, data_estudo) VALUES (?, CURDATE())")
@@ -224,6 +347,9 @@ case 'curso_detalhe':
 
     // ---- ATUALIZAR PERFIL ----
     case 'atualizar_perfil':
+        // Reabrir sessão para escrita (se necessário)
+        if (session_status() === PHP_SESSION_NONE) session_start();
+        
         if (!usuarioLogado()) { echo json_encode(['sucesso' => false]); exit; }
         $uid = $_SESSION['usuario_id'];
         $nome = trim($_POST['nome'] ?? '');
@@ -422,6 +548,15 @@ case 'curso_detalhe':
         $video_url = trim($_POST['video_url'] ?? '');
         $imagem_path = trim($_POST['imagem_path'] ?? '');
         if ($modulo_id <= 0 || empty($titulo)) { echo json_encode(['sucesso' => false, 'mensagem' => 'Módulo e título obrigatórios.']); exit; }
+
+        // Processar uploads se enviados
+        $upImagem = processarUploadAula($_FILES, 'upload_imagem', 'imagem');
+        $upDocumento = processarUploadAula($_FILES, 'upload_documento', 'documento');
+        $upVideo = processarUploadAula($_FILES, 'upload_video', 'video');
+        if ($upImagem) $imagem_path = $upImagem;
+        if ($upDocumento) $arquivo_path = $upDocumento;
+        if ($upVideo) $video_url = $upVideo;
+
         $stmt = $db->prepare("INSERT INTO aulas (modulo_id, titulo, descricao, conteudo, duracao_minutos, ordem, tipo, arquivo_path, video_url, imagem_path) VALUES (?,?,?,?,?,?,?,?,?,?)");
         $stmt->execute([$modulo_id, $titulo, $descricao, $conteudo, $duracao_minutos, $ordem, $tipo, $arquivo_path ?: null, $video_url ?: null, $imagem_path ?: null]);
         echo json_encode(['sucesso' => true, 'mensagem' => 'Aula criada.', 'id' => $db->lastInsertId()]);
@@ -441,6 +576,15 @@ case 'curso_detalhe':
         $video_url = trim($_POST['video_url'] ?? '');
         $imagem_path = trim($_POST['imagem_path'] ?? '');
         if ($id <= 0 || empty($titulo)) { echo json_encode(['sucesso' => false, 'mensagem' => 'Dados inválidos.']); exit; }
+
+        // Processar uploads se enviados (sobrescreve campos se houver upload)
+        $upImagem = processarUploadAula($_FILES, 'upload_imagem', 'imagem');
+        $upDocumento = processarUploadAula($_FILES, 'upload_documento', 'documento');
+        $upVideo = processarUploadAula($_FILES, 'upload_video', 'video');
+        if ($upImagem) $imagem_path = $upImagem;
+        if ($upDocumento) $arquivo_path = $upDocumento;
+        if ($upVideo) $video_url = $upVideo;
+
         $db->prepare("UPDATE aulas SET titulo=?, descricao=?, conteudo=?, duracao_minutos=?, ordem=?, tipo=?, arquivo_path=?, video_url=?, imagem_path=? WHERE id=?")
             ->execute([$titulo, $descricao, $conteudo, $duracao_minutos, $ordem, $tipo, $arquivo_path ?: null, $video_url ?: null, $imagem_path ?: null, $id]);
         echo json_encode(['sucesso' => true, 'mensagem' => 'Aula atualizada.']);

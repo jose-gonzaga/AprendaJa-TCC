@@ -278,8 +278,8 @@
 <div id="footer-placeholder"></div>
 
 <script src="../js/app.js"></script>
-<script src="../js/componentes.js"></script>
-<script>
+    <script src="../js/componentes.js"></script>
+    <script>
     injetarNavbar();
     injetarFooter();
     injetarModais();
@@ -290,38 +290,60 @@
     let aulasPorModulo = {};
     let modulares = [];
     let aulasConcluidas = new Set();
+    let authVerificado = false;
 
     document.addEventListener('DOMContentLoaded', () => {
         const urlParams = new URLSearchParams(window.location.search);
         cursoId = parseInt(urlParams.get('id') || '1', 10);
 
-        fetch(`${BASE_URL}php/auth.php?acao=verificar`, { credentials: 'same-origin' })
-            .then(resp => resp.json())
-            .then(data => {
-                if (data.logado) {
-                    carregarProgressoSalvo();
-                    carregarModulosEAulas();
-                    atualizarNavbar();
-                    window.usuarioAtual = data.usuario;
-                }
-            })
-            .catch(err => console.error('Erro ao verificar sessão:', err));
+        // Iniciar todas as requisições em paralelo
+        const authPromise = verificarSessao().then(logado => {
+            authVerificado = true;
+            if (logado) {
+                carregarProgressoSalvo();
+                carregarModulosEAulas();
+            }
+        }).catch(err => {
+            authVerificado = true;
+            console.error('Erro ao verificar sessão:', err);
+        });
 
-        fetch(`${BASE_URL}php/api.php?acao=curso_detalhe&id=${cursoId}`)
-            .then(resp => resp.json())
-            .then(data => {
-                if (data.sucesso && data.curso) {
-                    totalAulas = data.curso.total_aulas;
+        const cursoPromise = fetch(`${BASE_URL}php/api.php?acao=curso_detalhe&id=${cursoId}`)
+            .then(r => r.json())
+            .then(cursoData => {
+                if (cursoData.sucesso && cursoData.curso) {
+                    totalAulas = cursoData.curso.total_aulas;
                     const elBreadcrumb = document.getElementById('titulo-breadcrumb');
                     const elTitulo = document.getElementById('titulo-curso');
                     const elTotalAulas = document.getElementById('total-aulas');
-                    if (elBreadcrumb) elBreadcrumb.textContent = data.curso.titulo;
-                    if (elTitulo) elTitulo.textContent = data.curso.titulo;
-                    if (elTotalAulas) elTotalAulas.textContent = data.curso.total_aulas + ' aulas';
+                    if (elBreadcrumb) elBreadcrumb.textContent = cursoData.curso.titulo;
+                    if (elTitulo) elTitulo.textContent = cursoData.curso.titulo;
+                    if (elTotalAulas) elTotalAulas.textContent = cursoData.curso.total_aulas + ' aulas';
                 }
             })
             .catch(err => console.error('Erro ao carregar detalhes do curso:', err));
+
+        // Se já logado (cache), iniciar carregamento de módulos imediatamente
+        if (window.usuarioAtual) {
+            authVerificado = true;
+            carregarProgressoSalvo();
+            carregarModulosEAulas();
+        }
     });
+
+    function aguardarAuthECallback(callback) {
+        if (authVerificado) {
+            callback();
+        } else {
+            // Polling rápido até authVerificado ser true
+            const check = setInterval(() => {
+                if (authVerificado) {
+                    clearInterval(check);
+                    callback();
+                }
+            }, 50);
+        }
+    }
 
     function carregarModulosEAulas() {
         fetch(`${BASE_URL}php/api.php?acao=listar_aulas&curso_id=${cursoId}`)
@@ -379,48 +401,26 @@
     }
 
     function abrirModulo(moduloId) {
-        moduloAtual = moduloId;
-        const aulasModulo = aulasPorModulo[moduloId] || [];
-
-        if (aulasModulo.length === 0) {
-            mostrarToast('Aulas para este módulo estarão disponíveis em breve.', 'info');
+    aguardarAuthECallback(() => {
+        if (!window.usuarioAtual) {
+            mostrarToast('Faça login para acessar as aulas.', 'aviso');
+            abrirModal('modal-login');
             return;
         }
 
-        mostrarAulaNaModal(aulasModulo[0]);
-    }
+        const aulasModulo = aulasPorModulo[moduloId] || [];
 
-    function mostrarAulaNaModal(aula) {
-        document.getElementById('modal-aula-titulo').textContent = `Aula: ${aula.titulo}`;
-        
-        let mediaHtml = '';
-        if (aula.video_url) {
-            if (aula.video_url.includes('youtube.com') || aula.video_url.includes('youtu.be')) {
-                let videoId = '';
-                const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
-                const match = aula.video_url.match(regExp);
-                if (match && match[2].length === 11) videoId = match[2];
-                if (videoId) {
-                    mediaHtml = `<div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;margin-bottom:1rem;border-radius:8px;"><iframe src="https://www.youtube.com/embed/${videoId}" style="position:absolute;top:0;left:0;width:100%;height:100%;border:none;" allowfullscreen></iframe></div>`;
-                }
-            }
+        if (aulasModulo.length === 0) {
+            mostrarToast('Nenhuma aula disponível neste módulo.', 'aviso');
+            return;
         }
 
-        document.getElementById('modal-aula-corpo').innerHTML = `
-            <div style="line-height:1.6; color:#334155;">
-                ${mediaHtml}
-                <p style="font-size:0.95rem; margin-bottom:1.2rem;">${aula.conteudo || 'Acompanhe as orientações fornecidas nesta aula.'}</p>
-                
-                <div style="text-align:center; margin-top:2rem; padding-top:1rem; border-top:1px solid #e2e8f0;">
-                    <button type="button" class="btn btn-primary" onclick="marcarAulaConcluida(${aula.id}); fecharModal('modal-aula')">
-                        Marcar como Concluída
-                    </button>
-                </div>
-            </div>
-        `;
-        
-        abrirModal('modal-aula');
-    }
+        const primeiraAula = aulasModulo[0];
+
+        window.location.href =
+            `sala-de-aula.html?curso=${cursoId}&aula=${primeiraAula.id}`;
+    });
+}
 
     function carregarProgressoSalvo() {
         if (!cursoId) return;
@@ -480,37 +480,57 @@
     function enviarProgresso(percentual, aulaId) {
         if (!window.usuarioAtual || !cursoId) return Promise.resolve();
 
-        const formData = new FormData();
-        formData.append('curso_id', cursoId);
-        formData.append('percentual', percentual);
-        formData.append('aulas_concluidas', aulasConcluidas.size);
-        formData.append('aula_id', aulaId);
-
-        return fetch(`${BASE_URL}php/api.php?acao=atualizar_progresso`, {
-            method: 'POST',
-            credentials: 'same-origin',
-            body: formData
+        return chamarAPI('api.php', 'atualizar_progresso', {
+            curso_id: cursoId,
+            percentual: percentual,
+            aulas_concluidas: aulasConcluidas.size,
+            aula_id: aulaId
         })
-        .then(resp => resp.json())
+        .then(data => {
+            if (data.sucesso) {
+                aulasConcluidas.add(aulaId);
+
+                const pctEl = document.getElementById('progresso-container');
+                const barraFill = document.getElementById('barra-fill');
+                const pctLabel = document.getElementById('pct-progresso');
+
+                if (pctEl) pctEl.style.display = 'block';
+                if (barraFill) barraFill.style.width = percentual + '%';
+                if (pctLabel) pctLabel.textContent = percentual + '%';
+
+                mostrarToast('Aula concluída com sucesso!', 'sucesso');
+            } else {
+                throw new Error(data.mensagem || 'Erro ao salvar progresso.');
+            }
+        })
         .catch(err => {
-            console.error('Erro ao registrar progresso:', err);
-            return { sucesso: false, mensagem: 'Erro de conexão com o servidor.' };
+            mostrarToast(err.message || 'Erro ao salvar progresso. Tente novamente.', 'erro');
         });
     }
 
     function comecarCurso() {
+    aguardarAuthECallback(() => {
         if (!window.usuarioAtual) {
             mostrarToast('Faça login para iniciar as aulas do curso.', 'aviso');
             abrirModal('modal-login');
             return;
         }
         if (modulares && modulares.length > 0) {
-            abrirModulo(modulares[0].modulo_id);
+            const primeiroModulo = modulares[0];
+            const aulasPrimeiroModulo = aulasPorModulo[primeiroModulo.modulo_id];
+            if (aulasPrimeiroModulo && aulasPrimeiroModulo.length > 0) {
+                const primeiraAula = aulasPrimeiroModulo[0];
+                window.location.href = `sala-de-aula.html?curso=${cursoId}&aula=${primeiraAula.id}`;
+            } else {
+                mostrarToast('Nenhuma aula disponível neste módulo.', 'aviso');
+            }
         } else {
-            mostrarToast('A abertura de aulas foi liberada.', 'sucesso');
+            mostrarToast('Curso sem módulos cadastrados.', 'aviso');
         }
-    }
-</script>
+    });
+}
+
+    </script>
 
 </body>
 </html>

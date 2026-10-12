@@ -48,13 +48,22 @@ switch ($acao) {
 
         $_SESSION['usuario_id'] = $id;
         $_SESSION['usuario_nome'] = $nome;
+        $_SESSION['usuario_is_admin'] = 0;
 
         echo json_encode(['sucesso' => true, 'mensagem' => 'Cadastro realizado com sucesso!', 'nome' => $nome]);
         break;
 
     // ---- LOGIN ----
     case 'login':
+        // Rate limiting
         $email = trim($_POST['email'] ?? '');
+        $rateLimit = checkLoginRateLimit($email);
+        if (!$rateLimit['allowed']) {
+            $waitMin = ceil($rateLimit['wait'] / 60);
+            echo json_encode(['sucesso' => false, 'mensagem' => "Muitas tentativas. Aguarde {$waitMin} minutos."]);
+            exit;
+        }
+        
         $senha = $_POST['senha'] ?? '';
 
         if (empty($email) || empty($senha)) {
@@ -67,18 +76,21 @@ switch ($acao) {
         $stmt->execute([$email]);
         $usuario = $stmt->fetch();
 
-        if (!$usuario || !password_verify($senha, $usuario['senha'])) {
-            echo json_encode(['sucesso' => false, 'mensagem' => 'E-mail ou senha incorretos.']);
-            exit;
+        $success = false;
+        if ($usuario && password_verify($senha, $usuario['senha'])) {
+            $_SESSION['usuario_id'] = $usuario['id'];
+            $_SESSION['usuario_nome'] = $usuario['nome'];
+            $_SESSION['usuario_is_admin'] = (int)$usuario['is_admin'];
+            $success = true;
         }
-
-        $_SESSION['usuario_id'] = $usuario['id'];
-        $_SESSION['usuario_nome'] = $usuario['nome'];
-        $_SESSION['usuario_is_admin'] = (int)$usuario['is_admin'];
-
-        session_write_close();
-
-        echo json_encode(['sucesso' => true, 'mensagem' => 'Login realizado!', 'nome' => $usuario['nome'], 'is_admin' => (int)$usuario['is_admin']]);
+        
+        recordLoginAttempt($email, $success);
+        
+        if ($success) {
+            echo json_encode(['sucesso' => true, 'mensagem' => 'Login realizado!', 'nome' => $usuario['nome'], 'is_admin' => (int)$usuario['is_admin']]);
+        } else {
+            echo json_encode(['sucesso' => false, 'mensagem' => 'E-mail ou senha incorretos.']);
+        }
         break;
 
     // ---- LOGOUT ----

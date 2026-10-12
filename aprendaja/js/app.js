@@ -35,6 +35,13 @@ async function chamarAPI(arquivo, acao, dados = {}, metodo = 'POST') {
             const form = new FormData();
             form.append('acao', acao);
             Object.entries(dados).forEach(([k, v]) => form.append(k, v));
+            
+            // Adicionar token CSRF se disponível
+            const csrfToken = await getCsrfToken();
+            if (csrfToken) {
+                form.append('csrf_token', csrfToken);
+            }
+            
             opcoes.body = form;
         }
 
@@ -46,34 +53,157 @@ async function chamarAPI(arquivo, acao, dados = {}, metodo = 'POST') {
     }
 }
 
+// Obter token CSRF do servidor (via meta tag, cache ou fetch on-demand)
+let csrfTokenCache = null;
+
+async function getCsrfToken() {
+    // Tentar obter do meta tag
+    const meta = document.querySelector('meta[name="csrf-token"]');
+    if (meta) return meta.getAttribute('content');
+    
+    // Tentar obter do cache em memória
+    if (csrfTokenCache) return csrfTokenCache;
+    
+    // Tentar obter do cookie (fallback)
+    const match = document.cookie.match(/(?:^|; )csrf_token=([^;]+)/);
+    if (match) return decodeURIComponent(match[1]);
+    
+    // Fetch on-demand se não houver token disponível
+    try {
+        const resp = await fetch(`${BASE_URL}php/api.php?acao=csrf_token`, { credentials: 'same-origin' });
+        const data = await resp.json();
+        if (data.sucesso && data.token) {
+            csrfTokenCache = data.token;
+            // Atualizar meta tag para uso futuro
+            let meta = document.querySelector('meta[name="csrf-token"]');
+            if (!meta) {
+                meta = document.createElement('meta');
+                meta.name = 'csrf-token';
+                document.head.appendChild(meta);
+            }
+            meta.setAttribute('content', data.token);
+            return data.token;
+        }
+    } catch (e) {
+        console.warn('Não foi possível obter token CSRF:', e);
+    }
+    
+    return null;
+}
+
 // ---- GESTÃO DE SESSÃO DO USUÁRIO ----
 let usuarioAtual = null;
-    window.usuarioAtual = null;
+window.usuarioAtual = null;
 
-function verificarSessaoInicial() {
-    try {
-        const resp = fetch(`${BASE_URL}php/auth.php?acao=verificar`, { credentials: 'same-origin' });
-        resp.then(r => r.json()).then(data => {
-            usuarioAtual = data.logado ? data.usuario : null;
-            window.usuarioAtual = data.logado ? data.usuario : null;
-            atualizarNavbar();
-        });
-    } catch (e) {
-        console.error('Erro ao verificar sessão inicial:', e);
+// Cache simples para evitar requisições duplicadas de auth
+let authCache = null;
+let authCacheTime = 0;
+const AUTH_CACHE_DURATION = 30000; // 30 segundos
+
+// Canal para sincronização entre abas
+let authChannel = null;
+try {
+    authChannel = new BroadcastChannel('aprendaja-auth');
+} catch (e) {
+    // BroadcastChannel não suportado (ex: Safari antigo), usar storage event como fallback
+    authChannel = null;
+}
+
+function invalidateAuthCache() {
+    authCache = null;
+    authCacheTime = 0;
+    usuarioAtual = null;
+    window.usuarioAtual = null;
+    atualizarNavbar();
+    
+    // Notificar outras abas
+    if (authChannel) {
+        authChannel.postMessage({ type: 'auth-changed', loggedIn: false });
+    } else {
+        // Fallback: storage event
+        localStorage.setItem('aprendaja-auth-sync', Date.now().toString());
     }
 }
 
-async function verificarSessao() {
+function updateAuthCache(user) {
+    const now = Date.now();
+    if (user) {
+        authCache = user;
+        authCacheTime = now;
+        usuarioAtual = user;
+        window.usuarioAtual = user;
+    } else {
+        authCache = null;
+        authCacheTime = 0;
+        usuarioAtual = null;
+        window.usuarioAtual = null;
+    }
+    atualizarNavbar();
+    
+    // Notificar outras abas
+    if (authChannel) {
+        authChannel.postMessage({ type: 'auth-changed', loggedIn: !!user, user });
+    } else {
+        localStorage.setItem('aprendaja-auth-sync', Date.now().toString());
+    }
+}
+
+// Escutar mudanças de outras abas
+if (authChannel) {
+    authChannel.onmessage = (event) => {
+        if (event.data?.type === 'auth-changed') {
+            if (event.data.loggedIn) {
+                authCache = event.data.user;
+                authCacheTime = Date.now();
+                usuarioAtual = event.data.user;
+                window.usuarioAtual = event.data.user;
+            } else {
+                authCache = null;
+                authCacheTime = 0;
+                usuarioAtual = null;
+                window.usuarioAtual = null;
+            }
+            atualizarNavbar();
+        }
+    };
+} else {
+    // Fallback: storage event
+    window.addEventListener('storage', (event) => {
+        if (event.key === 'aprendaja-auth-sync') {
+            // Forçar verificação na próxima chamada
+            authCache = null;
+            authCacheTime = 0;
+        }
+    });
+}
+
+async function verificarSessao(force = false) {
+    const now = Date.now();
+    if (!force && authCache && (now - authCacheTime) < AUTH_CACHE_DURATION) {
+        usuarioAtual = authCache;
+        window.usuarioAtual = authCache;
+        atualizarNavbar();
+        return !!authCache;
+    }
+    
     try {
         const resp = await fetch(`${BASE_URL}php/auth.php?acao=verificar`, { credentials: 'same-origin' });
         const data = await resp.json();
         usuarioAtual = data.logado ? data.usuario : null;
-    window.usuarioAtual = data.logado ? data.usuario : null;
+        window.usuarioAtual = data.logado ? data.usuario : null;
+        authCache = usuarioAtual;
+        authCacheTime = now;
         atualizarNavbar();
         return data.logado;
     } catch (e) {
+        console.error('Erro ao verificar sessão:', e);
         return false;
     }
+}
+
+// Função legada mantida para compatibilidade
+function verificarSessaoInicial() {
+    return verificarSessao();
 }
 
 function atualizarNavbar() {
@@ -143,13 +273,12 @@ async function fazerLogin(event) {
     const resp = await chamarAPI('auth.php', 'login', dados);
 
     if (resp.sucesso) {
-        usuarioAtual = { nome: resp.nome, is_admin: resp.is_admin || 0 };
-    window.usuarioAtual = { nome: resp.nome, is_admin: resp.is_admin || 0 };
+        const user = { nome: resp.nome, is_admin: resp.is_admin || 0 };
+        updateAuthCache(user);
         mostrarToast(`Bem-vindo(a), ${resp.nome}!`, 'sucesso');
         fecharModal('modal-login');
-        atualizarNavbar();
 
-        const destino = usuarioAtual.is_admin ? `${BASE_URL}html/admin.html` : `${BASE_URL}html/cursos.html`;
+        const destino = user.is_admin ? `${BASE_URL}html/admin.html` : `${BASE_URL}html/cursos.html`;
         setTimeout(() => { window.location.href = destino; }, 800);
     } else {
         mostrarToast(resp.mensagem || 'E-mail ou senha incorretos.', 'erro');
@@ -189,10 +318,12 @@ async function fazerCadastro(event) {
     const resp = await chamarAPI('auth.php', 'cadastrar', dados);
 
     if (resp.sucesso) {
+        const user = { nome: resp.nome, is_admin: 0 };
+        updateAuthCache(user);
         mostrarToast(`Conta criada com sucesso! Seja bem-vindo(a), ${resp.nome}.`, 'sucesso');
         fecharModal('modal-cadastro');
-        atualizarNavbar();
-        setTimeout(() => location.reload(), 1000);
+        const destino = `${BASE_URL}html/cursos.html`;
+        setTimeout(() => { window.location.href = destino; }, 800);
     } else {
         mostrarToast(resp.mensagem || 'Erro ao realizar cadastro.', 'erro');
         btn.innerHTML = textoOriginal;
@@ -203,8 +334,7 @@ async function fazerCadastro(event) {
 // ---- LOGOUT DA SESSÃO ----
 async function fazerLogout() {
     await chamarAPI('auth.php', 'logout', {});
-usuarioAtual = null;
-    window.usuarioAtual = null;
+    invalidateAuthCache();
     mostrarToast('Sessão encerrada.', 'info');
     setTimeout(() => { window.location.href = `${BASE_URL}index.html`; }, 800);
 }
@@ -228,12 +358,15 @@ async function favoritar(tipo, id, btn) {
 }
 
 // ---- MENU DROPDOWN DE USUÁRIO ----
-function toggleDropdown() {
+function toggleDropdownUsuario() {
     const menu = document.getElementById('dropdown-usuario');
     if (menu) {
         menu.style.display = (menu.style.display === 'block') ? 'none' : 'block';
     }
 }
+
+// Alias para compatibilidade
+window.toggleDropdown = toggleDropdownUsuario;
 
 document.addEventListener('click', (e) => {
     const menu = document.getElementById('dropdown-usuario');

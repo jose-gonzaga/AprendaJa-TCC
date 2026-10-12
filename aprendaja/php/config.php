@@ -4,7 +4,7 @@
 // Arquivo: php/config.php
 // =============================================
 
-define('DB_HOST', getenv('DB_HOST') ?: 'localhost');
+define('DB_HOST', getenv('DB_HOST') ?: '127.0.0.1');
 define('DB_NAME', getenv('DB_NAME') ?: 'aprendaja');
 define('DB_USER', getenv('DB_USER') ?: 'root');
 define('DB_PASS', getenv('DB_PASS') ?: '');
@@ -32,7 +32,11 @@ function getDB() {
     return $pdo;
 }
 
-// Iniciar sessão
+// Iniciar sessão com configurações de cookie seguras
+ini_set('session.cookie_samesite', 'Lax');
+ini_set('session.cookie_secure', isset($_SERVER['HTTPS']));
+ini_set('session.cookie_httponly', true);
+ini_set('session.use_strict_mode', true);
 session_start();
 
 // Verificar se usuário está logado
@@ -67,6 +71,82 @@ function requireAdmin() {
     if (!usuarioEhAdmin()) {
         header('Location: ' . BASE_URL . '/');
         exit;
+    }
+}
+
+// =============================================
+// CSRF PROTECTION
+// =============================================
+
+// Gerar/obter token CSRF para a sessão atual
+function getCsrfToken() {
+    global $session_usuario_id;
+    if (!usuarioLogado()) return null;
+    
+    if (empty($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['csrf_token'];
+}
+
+// Validar token CSRF
+function validateCsrfToken($token) {
+    global $session_usuario_id;
+    if (!usuarioLogado()) return false;
+    if (empty($token) || empty($_SESSION['csrf_token'])) return false;
+    return hash_equals($_SESSION['csrf_token'], $token);
+}
+
+// Middleware para endpoints que alteram estado (POST/PUT/DELETE)
+function requireCsrf() {
+    if (!usuarioLogado()) return false;
+    
+    // Obter token do header ou body
+    $token = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? $_POST['csrf_token'] ?? '';
+    
+    if (!validateCsrfToken($token)) {
+        header('Content-Type: application/json');
+        http_response_code(403);
+        echo json_encode(['sucesso' => false, 'mensagem' => 'Token CSRF inválido.']);
+        exit;
+    }
+    return true;
+}
+
+// Rate limiting para login
+function checkLoginRateLimit($email) {
+    $key = 'login_attempts_' . md5(strtolower($email));
+    $now = time();
+    
+    if (!isset($_SESSION[$key])) {
+        $_SESSION[$key] = ['count' => 0, 'first_attempt' => $now];
+    }
+    
+    $attempts = $_SESSION[$key];
+    
+    // Reset se passou mais de 15 minutos
+    if ($now - $attempts['first_attempt'] > 900) {
+        $_SESSION[$key] = ['count' => 0, 'first_attempt' => $now];
+        $attempts = $_SESSION[$key];
+    }
+    
+    // Máximo 5 tentativas por 15 minutos
+    if ($attempts['count'] >= 5) {
+        $waitTime = 900 - ($now - $attempts['first_attempt']);
+        return ['allowed' => false, 'wait' => $waitTime];
+    }
+    
+    return ['allowed' => true];
+}
+
+function recordLoginAttempt($email, $success) {
+    $key = 'login_attempts_' . md5(strtolower($email));
+    if (isset($_SESSION[$key])) {
+        if ($success) {
+            unset($_SESSION[$key]); // Reset on success
+        } else {
+            $_SESSION[$key]['count']++;
+        }
     }
 }
 ?>
