@@ -108,7 +108,7 @@
                 <iframe id="video-iframe" allowfullscreen></iframe>
             </div>
             <div id="aula-imagem" style="display:none; margin-bottom:1.5rem; border-radius:8px; overflow:hidden;">
-                <img id="aula-imagem-img" src="" alt="Imagem da aula" style="width:100%; height:auto; display:block;">
+                <img id="aula-imagem-img" class="imagem-aula" src="" alt="Imagem da aula" style="width:100%; height:auto; display:block;">
             </div>
             <div id="aula-arquivo" style="display:none; margin-bottom:1.5rem; padding:1rem; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px;">
                 <div style="display:flex; align-items:center; gap:0.75rem;">
@@ -165,12 +165,48 @@
                 return;
             }
 
+            // Validar se o curso e aula existem no banco
+            // Reúne os IDs das aulas retornadas para aquele curso específico
+            try {
+                const resp = await fetch(`${BASE_URL}php/api.php?acao=listar_aulas&curso_id=${cursoId}`);
+                const data = await resp.json();
+                const aulasExistenteNoCurso = [];
+                if (data.sucesso && data.modulos) {
+                    data.modulos.forEach(mod => {
+                        (mod.aulas || []).forEach(a => {
+                            if (a.aula_id !== null) {
+                                aulasExistenteNoCurso.push(Number(a.aula_id));
+                            }
+                        });
+                    });
+                }
+                // Normaliza o ID solicitado para comparação
+                const aulaSolicitada = Number(aulaId);
+                // Verifica se o ID existe exatamente na lista de aulas deste curso
+                const aulaExisteEsteCurso = aulasExistenteNoCurso.includes(aulaSolicitada);
+                if (!aulaExisteEsteCurso) {
+                    document.getElementById('carregando').textContent = `Aula ID ${aulaId} não pertence ao curso ${cursoId}. Verifique se o ID da aula está correto para este curso. Volte à página do curso.`;
+                    return;
+                }
+            } catch (err) {
+                // Se a API falhar, informe o erro e não tente carregar a aula
+                console.error('Erro ao validar acesso à aula:', err);
+                document.getElementById('carregando').textContent = 'Erro ao validar acesso à aula. Tente recarregar a página ou contate suporte.';
+                return;
+            }
+
             // Paralelizar verificação de sessão (com cache) + progresso + módulos/aulas
             try {
                 const [logado, progresso, modulosData] = await Promise.all([
                     verificarSessao(),
-                    fetch(`${BASE_URL}php/api.php?acao=meu_progresso`, { credentials: 'same-origin' }).then(r => r.json()),
-                    fetch(`${BASE_URL}php/api.php?acao=listar_aulas&curso_id=${cursoId}`).then(r => r.json())
+                    fetch(`${BASE_URL}php/api.php?acao=meu_progresso`, { credentials: 'same-origin' })
+                        .then(r => r.json())
+                        .then(d => d.sucesso !== undefined ? d : { sucesso: true, dados: d })
+                        .catch(() => ({ sucesso: false })),
+                    fetch(`${BASE_URL}php/api.php?acao=listar_aulas&curso_id=${cursoId}`)
+                        .then(r => r.json())
+                        .then(d => d.sucesso !== undefined ? d : { sucesso: true, modulos: d })
+                        .catch(() => ({ sucesso: false }))
                 ]);
 
                 if (!logado) {
@@ -182,17 +218,18 @@
 
                 // Processar progresso
                 if (progresso.sucesso) {
+                    const cursoIdNum = Number(cursoId);
                     if (progresso.aulas_concluidas) {
-                        const cursoProgresso = progresso.aulas_concluidas.find(p => p.curso_id == cursoId);
+                        const cursoProgresso = progresso.aulas_concluidas.find(p => Number(p.curso_id) === cursoIdNum);
                         if (cursoProgresso && cursoProgresso.aulas_concluidas_ids) {
-                            const ids = cursoProgresso.aulas_concluidas_ids.split(',').map(id => parseInt(id.trim(), 10));
+                            const ids = cursoProgresso.aulas_concluidas_ids.split(',').map(id => Number(id.trim()));
                             ids.forEach(id => aulasConcluidas.add(id));
                         }
                     }
                     if (progresso.progressos) {
-                        const prog = progresso.progressos.find(p => p.curso_id == cursoId);
+                        const prog = progresso.progressos.find(p => Number(p.curso_id) === cursoIdNum);
                         if (prog && prog.aula_id) {
-                            aulasConcluidas.add(prog.aula_id);
+                            aulasConcluidas.add(Number(prog.aula_id));
                         }
                     }
                 }
@@ -328,9 +365,18 @@
             .replace(/✅/g, '<span class="emoji-check">✅</span>')
             .replace(/🔒/g, '<span class="emoji-lock">🔒</span>')
             .replace(/→/g, '<span class="emoji-arrow">→</span>');
-        document.getElementById('conteudo-texto').innerHTML = conteudoVisual
-            ? conteudoVisual.replace(/\n/g, '<br>')
-            : '<p style="color:#64748b;">Esta aula não possui conteúdo textual adicional.</p>';
+        // Substituir marcadores de tópico por emojis visuais
+let conteudoFormatado = conteudoVisual
+    .replace(/\? Exemplo pr?tico/g, '<span class="marker-exemplo">💡 Exemplo prático</span>')
+    .replace(/\? Atividade/g, '<span class="marker-atividade">✏️ Atividade</span>')
+    .replace(/\? Dica/g, '<span class="marker-dica">⭐ Dica</span>');
+
+// Se não houver conteúdo, exibir mensagem explícita
+if (!conteudo || conteudo.trim().length === 0) {
+    document.getElementById('conteudo-texto').innerHTML = '<p style="color:#64748b;">Esta aula não possui conteúdo textual adicional.</p>';
+} else {
+    document.getElementById('conteudo-texto').innerHTML = conteudoFormatado.replace(/\n/g, '<br>');
+}
 
         // Barra de progresso baseada na posição atual
         const pctPos = aulasOrdenadas.length > 0 ? Math.round(((indiceAtual + 1) / aulasOrdenadas.length) * 100) : 0;

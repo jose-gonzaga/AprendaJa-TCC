@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="base-path" content="../">
+    <title>Sala de Aula | Simples EAD</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/estilo.css">
+    <style>
+        .sala-container {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 1.5rem;
+            padding: 1.5rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .sala-lateral {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 1rem;
+            height: fit-content;
+            position: sticky;
+            top: 100px;
+            max-height: calc(100vh - 120px);
+            overflow-y: auto;
+        }
+        .sala-lateral h3 { font-size: 1rem; color: #0f172a; margin-bottom: 0.75rem; padding-bottom: 0.5rem; border-bottom: 1px solid #e2e8f0; }
+        .aula-lista-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            padding: 0.6rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.15s;
+            font-size: 0.85rem;
+        }
+        .aula-lista-item:hover { background: #f1f5f9; }
+        .aula-lista-item.atual { background: #dbeafe; }
+        .aula-lista-item.concluida .aula-titulo { color: #16a34a; }
+        .aula-icone { width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; flex-shrink: 0; }
+        .aula-info { flex: 1; min-width: 0; }
+        .aula-titulo { font-weight: 600; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .aula-meta { font-size: 0.75rem; color: #64748b; margin-top: 2px; }
+        .aula-check { color: #16a34a; font-size: 1rem; flex-shrink: 0; }
+        .sala-principal { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.5rem; }
+        .sala-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; gap: 1rem; flex-wrap: wrap; }
+        .sala-header h1 { font-size: 1.4rem; color: #0f172a; }
+        .sala-badge { background: #dbeafe; color: #1d4ed8; padding: 4px 10px; border-radius: 4px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; }
+        .video-wrapper { position: relative; width: 100%; padding-bottom: 56.25%; border-radius: 8px; overflow: hidden; background: #0f172a; margin-bottom: 1.5rem; }
+        .video-wrapper iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
+        .conteudo-aula { line-height: 1.7; color: #334155; font-size: 1rem; }
+        .conteudo-aula h3 { color: #0f172a; margin: 1.5rem 0 0.75rem; font-size: 1.1rem; }
+        .conteudo-aula p { margin-bottom: 1rem; }
+        .conteudo-aula ul { margin: 1rem 0 1rem 1.5rem; }
+        .conteudo-aula li { margin-bottom: 0.5rem; }
+        .navegacao-aula { display: flex; justify-content: space-between; align-items: center; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid #e2e8f0; }
+        .btn-nav { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.7rem 1.2rem; border-radius: 8px; font-weight: 700; font-size: 0.9rem; cursor: pointer; border: none; transition: all 0.2s; }
+        .btn-nav:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-nav-primary { background: #2563eb; color: #fff; }
+        .btn-nav-primary:hover:not(:disabled) { background: #1d4ed8; }
+        .btn-nav-secondary { background: #f1f5f9; color: #0f172a; border: 1px solid #e2e8f0; }
+        .btn-nav-secondary:hover:not(:disabled) { background: #e2e8f0; }
+        .progresso-barra { height: 6px; background: #e2e8f0; border-radius: 3px; overflow: hidden; margin: 1rem 0; }
+        .progresso-fill { height: 100%; background: #2563eb; transition: width 0.3s; }
+        @media (max-width: 900px) {
+            .sala-container { grid-template-columns: 1fr; }
+            .sala-lateral { position: static; max-height: none; }
+            .sala-lateral.aberta { display: block; }
+            .sala-lateral:not(.aberta) { display: none; }
+            .toggle-lateral { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.6rem 1rem; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 8px; font-weight: 600; font-size: 0.85rem; cursor: pointer; margin-bottom: 1rem; }
+        }
+        .toggle-lateral { display: none; }
+        .emoji-section { font-weight: 600; font-size: 1.1em; margin-right: 0.3em; }
+        .emoji-tip { font-style: normal; opacity: 0.8; margin-right: 0.3em; }
+        .emoji-check { font-weight: 600; color: #16a34a; margin-right: 0.3em; }
+        .emoji-lock { opacity: 0.7; margin-right: 0.3em; }
+        .emoji-arrow { opacity: 0.6; margin: 0 0.2em; }
+    </style>
+</head>
+<body>
+<div id="navbar-placeholder"></div>
+
+<div class="sala-container" id="sala-container">
+    <button class="toggle-lateral" id="toggle-lateral" onclick="toggleLateral()">
+        ☰ Lista de Aulas
+    </button>
+    
+    <aside class="sala-lateral" id="sala-lateral">
+        <h3>Conteúdo do Curso</h3>
+        <div id="lista-aulas"></div>
+    </aside>
+
+    <main class="sala-principal" id="sala-principal">
+        <div id="carregando" style="text-align:center;padding:3rem;color:#64748b;">Carregando aula...</div>
+        <div id="conteudo-aula" style="display:none;">
+            <div class="sala-header">
+                <div>
+                    <span class="sala-badge" id="tipo-aula">Vídeo</span>
+                    <h1 id="titulo-aula"></h1>
+                </div>
+            </div>
+            <div class="video-wrapper" id="video-wrapper" style="display:none;">
+                <iframe id="video-iframe" allowfullscreen></iframe>
+            </div>
+            <div id="aula-imagem" style="display:none; margin-bottom:1.5rem; border-radius:8px; overflow:hidden;">
+                <img id="aula-imagem-img" src="" alt="Imagem da aula" style="width:100%; height:auto; display:block;">
+            </div>
+            <div id="aula-arquivo" style="display:none; margin-bottom:1.5rem; padding:1rem; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px;">
+                <div style="display:flex; align-items:center; gap:0.75rem;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" style="flex-shrink:0;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                    <div style="flex:1; min-width:0;">
+                        <div id="aula-arquivo-nome" style="font-weight:600; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></div>
+                        <div id="aula-arquivo-tipo" style="font-size:0.85rem; color:#64748b;"></div>
+                    </div>
+                    <a id="aula-arquivo-link" target="_blank" rel="noopener" class="btn btn-primary" style="padding:0.5rem 1rem; font-size:0.85rem;">Abrir</a>
+                </div>
+            </div>
+            <div class="conteudo-aula" id="conteudo-texto"></div>
+            <div class="progresso-barra" id="progresso-aula" style="display:none;">
+                <div class="progresso-fill" id="progresso-fill" style="width:0%"></div>
+            </div>
+            <nav class="navegacao-aula">
+                <button class="btn-nav btn-nav-secondary" id="btn-anterior" onclick="navegarAula(-1)" disabled>
+                    ← Anterior
+                </button>
+                <button class="btn-nav btn-nav-primary" id="btn-concluir" onclick="marcarConcluida()">
+                    Marcar como Concluída
+                </button>
+                <button class="btn-nav btn-nav-primary" id="btn-proxima" onclick="navegarAula(1)" disabled>
+                    Próxima →
+                </button>
+            </nav>
+        </div>
+    </main>
+</div>
+
+<div id="footer-placeholder"></div>
+
+<script src="../js/app.js"></script>
+    <script src="../js/componentes.js"></script>
+    <script>
+        injetarNavbar();
+        injetarFooter();
+        injetarModais();
+
+        let cursoId = 0;
+        let aulaId = 0;
+        let modulos = [];
+        let aulasOrdenadas = [];
+        let indiceAtual = -1;
+        let aulasConcluidas = new Set(); // Set de IDs de aulas concluídas
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const params = new URLSearchParams(window.location.search);
+            cursoId = parseInt(params.get('curso') || '0', 10);
+            aulaId = parseInt(params.get('aula') || '0', 10);
+
+            if (!cursoId || !aulaId) {
+                document.getElementById('carregando').textContent = 'Parâmetros inválidos. Volte à página do curso.';
+                return;
+            }
+
+            // Paralelizar verificação de sessão (com cache) + progresso + módulos/aulas
+            try {
+                const [logado, progresso, modulosData] = await Promise.all([
+                    verificarSessao(),
+                    fetch(`${BASE_URL}php/api.php?acao=meu_progresso`, { credentials: 'same-origin' }).then(r => r.json()),
+                    fetch(`${BASE_URL}php/api.php?acao=listar_aulas&curso_id=${cursoId}`).then(r => r.json())
+                ]);
+
+                if (!logado) {
+                    mostrarToast('Faça login para acessar as aulas.', 'aviso');
+                    abrirModal('modal-login');
+                    return;
+                }
+                atualizarNavbar();
+
+                // Processar progresso
+                if (progresso.sucesso) {
+                    if (progresso.aulas_concluidas) {
+                        const cursoProgresso = progresso.aulas_concluidas.find(p => p.curso_id == cursoId);
+                        if (cursoProgresso && cursoProgresso.aulas_concluidas_ids) {
+                            const ids = cursoProgresso.aulas_concluidas_ids.split(',').map(id => parseInt(id.trim(), 10));
+                            ids.forEach(id => aulasConcluidas.add(id));
+                        }
+                    }
+                    if (progresso.progressos) {
+                        const prog = progresso.progressos.find(p => p.curso_id == cursoId);
+                        if (prog && prog.aula_id) {
+                            aulasConcluidas.add(prog.aula_id);
+                        }
+                    }
+                }
+
+                // Processar módulos e aulas
+                if (modulosData.sucesso && modulosData.modulos) {
+                    modulos = modulosData.modulos;
+                    aulasOrdenadas = [];
+                    modulos.forEach(m => {
+                        (m.aulas || []).forEach(a => {
+                            aulasOrdenadas.push({
+                                ...a,
+                                modulo_titulo: m.modulo_titulo,
+                                modulo_id: m.modulo_id
+                            });
+                        });
+                    });
+                }
+
+                encontrarIndiceAtual();
+                renderizarListaAulas();
+                carregarAulaAtual();
+            } catch (err) {
+                console.error('Erro ao carregar sala de aula:', err);
+                document.getElementById('carregando').textContent = 'Erro ao carregar aula. Tente recarregar a página.';
+            }
+        });
+
+    function encontrarIndiceAtual() {
+        indiceAtual = aulasOrdenadas.findIndex(a => a.aula_id == aulaId);
+        if (indiceAtual === -1 && aulasOrdenadas.length > 0) {
+            indiceAtual = 0;
+            aulaId = aulasOrdenadas[0].aula_id;
+            window.history.replaceState({}, '', `?curso=${cursoId}&aula=${aulaId}`);
+        }
+    }
+
+    function renderizarListaAulas() {
+        const container = document.getElementById('lista-aulas');
+        container.innerHTML = modulos.map(m => {
+            const aulasModulo = aulasOrdenadas.filter(a => a.modulo_id == m.modulo_id);
+            return `
+                <div style="margin-bottom:1rem;">
+                    <div style="font-size:0.75rem;text-transform:uppercase;color:#64748b;font-weight:700;margin-bottom:0.5rem;padding:0 0.25rem;">
+                        ${m.modulo_titulo}
+                    </div>
+                    ${aulasModulo.map((a, idx) => {
+                        const globalIdx = aulasOrdenadas.indexOf(a);
+                        const concluida = aulasConcluidas.has(a.aula_id);
+                        const isAtual = globalIdx === indiceAtual;
+                        const iconeCor = concluida ? '#16a34a' : (isAtual ? '#2563eb' : '#94a3b8');
+                        const iconeBg = concluida ? '#dcfce7' : (isAtual ? '#dbeafe' : '#f1f5f9');
+                        const iconeTxt = concluida ? '✓' : (a.tipo === 'video' ? '▶' : '📄');
+                        return `
+                            <div class="aula-lista-item ${isAtual ? 'atual' : ''} ${concluida ? 'concluida' : ''}" 
+                                 onclick="irParaAula(${globalIdx})" data-idx="${globalIdx}">
+                                <div class="aula-icone" style="background:${iconeBg};color:${iconeCor}">${iconeTxt}</div>
+                                <div class="aula-info">
+                                    <div class="aula-titulo">${a.aula_titulo || 'Aula ' + a.aula_id}</div>
+                                    <div class="aula-meta">${a.duracao_minutos || 5} min • ${a.tipo || 'texto'}</div>
+                                </div>
+                                ${concluida ? '<span class="aula-check">✓</span>' : ''}
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }).join('');
+    }
+
+    function carregarAulaAtual() {
+        const aula = aulasOrdenadas[indiceAtual];
+        if (!aula) return;
+
+        document.getElementById('carregando').style.display = 'none';
+        document.getElementById('conteudo-aula').style.display = 'block';
+
+        document.getElementById('titulo-aula').textContent = aula.aula_titulo || 'Aula';
+        document.getElementById('tipo-aula').textContent = (aula.tipo || 'texto').toUpperCase();
+
+        // Vídeo (YouTube embed)
+        const videoWrap = document.getElementById('video-wrapper');
+        const iframe = document.getElementById('video-iframe');
+        if (aula.video_url && (aula.video_url.includes('youtube.com') || aula.video_url.includes('youtu.be'))) {
+            let videoId = '';
+            const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
+            const match = aula.video_url.match(regExp);
+            if (match && match[2].length === 11) videoId = match[2];
+            if (videoId) {
+                iframe.src = `https://www.youtube.com/embed/${videoId}`;
+                videoWrap.style.display = 'block';
+            } else {
+                videoWrap.style.display = 'none';
+            }
+        } else {
+            videoWrap.style.display = 'none';
+        }
+
+        // Imagem da aula
+        const imgWrap = document.getElementById('aula-imagem');
+        const imgEl = document.getElementById('aula-imagem-img');
+        if (aula.imagem_path) {
+            imgEl.src = aula.imagem_path;
+            imgWrap.style.display = 'block';
+        } else {
+            imgWrap.style.display = 'none';
+        }
+
+        // Arquivo/PDF da aula
+        const arquivoWrap = document.getElementById('aula-arquivo');
+        const arquivoNome = document.getElementById('aula-arquivo-nome');
+        const arquivoTipo = document.getElementById('aula-arquivo-tipo');
+        const arquivoLink = document.getElementById('aula-arquivo-link');
+        if (aula.arquivo_path) {
+            const url = aula.arquivo_path;
+            const nome = url.split('/').pop().split('?')[0] || 'Arquivo';
+            const ext = nome.split('.').pop().toLowerCase();
+            const tipoMap = { pdf: 'PDF', doc: 'Documento Word', docx: 'Documento Word', mp4: 'Vídeo', webm: 'Vídeo' };
+            arquivoNome.textContent = nome;
+            arquivoTipo.textContent = tipoMap[ext] || 'Arquivo';
+            arquivoLink.href = url;
+            arquivoWrap.style.display = 'block';
+        } else {
+            arquivoWrap.style.display = 'none';
+        }
+
+        // Conteúdo HTML (o admin permite HTML no campo conteúdo)
+        const conteudo = aula.aula_conteudo || '';
+        // Aplica estilo semântico aos emojis para reduzir ruído visual
+        let conteudoVisual = conteudo
+            .replace(/📚/g, '<span class="emoji-section">📚</span>')
+            .replace(/💡/g, '<span class="emoji-tip">💡</span>')
+            .replace(/✅/g, '<span class="emoji-check">✅</span>')
+            .replace(/🔒/g, '<span class="emoji-lock">🔒</span>')
+            .replace(/→/g, '<span class="emoji-arrow">→</span>');
+        document.getElementById('conteudo-texto').innerHTML = conteudoVisual
+            ? conteudoVisual.replace(/\n/g, '<br>')
+            : '<p style="color:#64748b;">Esta aula não possui conteúdo textual adicional.</p>';
+
+        // Barra de progresso baseada na posição atual
+        const pctPos = aulasOrdenadas.length > 0 ? Math.round(((indiceAtual + 1) / aulasOrdenadas.length) * 100) : 0;
+        const progressoFill = document.getElementById('progresso-fill');
+        const progressoBarra = document.getElementById('progresso-aula');
+        if (progressoFill) progressoFill.style.width = pctPos + '%';
+        if (progressoBarra) progressoBarra.style.display = 'block';
+
+        // Navegação
+        document.getElementById('btn-anterior').disabled = indiceAtual === 0;
+        document.getElementById('btn-proxima').disabled = indiceAtual >= aulasOrdenadas.length - 1;
+
+        // Botão concluir
+        const btnConcluir = document.getElementById('btn-concluir');
+        const jaConcluida = aulasConcluidas.has(aula.aula_id);
+        if (jaConcluida) {
+            btnConcluir.textContent = 'Concluída ✓';
+            btnConcluir.disabled = true;
+            btnConcluir.style.background = '#16a34a';
+        } else {
+            btnConcluir.textContent = 'Marcar como Concluída';
+            btnConcluir.disabled = false;
+            btnConcluir.style.background = '#2563eb';
+        }
+
+        // Scroll topo
+        window.scrollTo(0, 0);
+    }
+
+    function irParaAula(idx) {
+        if (idx < 0 || idx >= aulasOrdenadas.length) return;
+        indiceAtual = idx;
+        aulaId = aulasOrdenadas[idx].aula_id;
+        window.history.replaceState({}, '', `?curso=${cursoId}&aula=${aulaId}`);
+        renderizarListaAulas();
+        carregarAulaAtual();
+    }
+
+    function navegarAula(dir) {
+        const novoIdx = indiceAtual + dir;
+        if (novoIdx >= 0 && novoIdx < aulasOrdenadas.length) {
+            irParaAula(novoIdx);
+        }
+    }
+
+    async function marcarConcluida() {
+        const aula = aulasOrdenadas[indiceAtual];
+        if (!aula) return;
+
+        // Progresso baseado na posição atual (próxima aula = posição atual + 1)
+        const pct = aulasOrdenadas.length > 0 ? Math.min(Math.round(((indiceAtual + 1) / aulasOrdenadas.length) * 100), 100) : 0;
+
+        try {
+            const data = await chamarAPI('api.php', 'atualizar_progresso', {
+                curso_id: cursoId,
+                percentual: pct,
+                aulas_concluidas: aulasConcluidas.size + 1,
+                aula_id: aula.aula_id
+            });
+            if (data.sucesso) {
+                aulasConcluidas.add(aula.aula_id);
+                mostrarToast('Aula concluída com sucesso!', 'sucesso');
+                renderizarListaAulas();
+                carregarAulaAtual();
+            } else {
+                mostrarToast(data.mensagem || 'Erro ao salvar progresso.', 'erro');
+            }
+        } catch (e) {
+            mostrarToast('Erro de conexão.', 'erro');
+        }
+    }
+
+    function toggleLateral() {
+        document.getElementById('sala-lateral').classList.toggle('aberta');
+    }
+</script>
+</body>
+</html>

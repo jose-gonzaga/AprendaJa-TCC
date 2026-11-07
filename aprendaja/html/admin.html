@@ -98,8 +98,12 @@
             font-weight: 700;
             color: var(--texto-escuro);
         }
+        .admin-table td {
+            color: var(--texto-escuro);
+        }
         .admin-table tr:hover td {
             background: var(--azul-claro);
+            color: var(--texto-escuro);
         }
         .btn-action {
             padding: 6px 12px;
@@ -144,6 +148,13 @@
             border-radius: 8px;
             font-family: 'Nunito', sans-serif;
             font-size: 1rem;
+            color: var(--texto-escuro);
+            background: var(--bg-input);
+        }
+        .form-group input::placeholder,
+        .form-group select::placeholder,
+        .form-group textarea::placeholder {
+            color: var(--text-muted);
         }
         .form-group input:focus,
         .form-group select:focus,
@@ -195,7 +206,12 @@
             border: none;
             font-size: 1.5rem;
             cursor: pointer;
-            color: var(--texto-claro);
+            color: var(--texto-escuro);
+            opacity: 0.6;
+            transition: opacity 0.2s;
+        }
+        .btn-fechar:hover {
+            opacity: 1;
         }
         .form-actions {
             display: flex;
@@ -568,7 +584,7 @@
             // Aguardar navbar carregar
             await new Promise(r => setTimeout(r, 100));
             
-            // Verificar se é admin usando a ação 'verificar' do auth.php
+            // Verificar se é admin
             const resp = await fetch('/aprendaja/php/auth.php?acao=verificar', {
                 credentials: 'same-origin'
             });
@@ -580,13 +596,15 @@
                 return;
             }
             
-            // Carregar dashboard e categorias
-            carregarDashboard();
-            carregarCategorias();
-            carregarCursosParaSelect();
-            carregarUsuarios();
-            carregarCursosAdmin();
-            carregarTutoriais();
+            // Paralelizar carregamentos independentes
+            await Promise.all([
+                carregarDashboard(),
+                carregarCategorias(),
+                carregarCursosParaSelect(),
+                carregarUsuarios(),
+                carregarCursosAdmin(),
+                carregarTutoriais()
+            ]);
         });
 
         // --- NAVEGAÇÃO ENTRE ABAS ---
@@ -748,9 +766,14 @@
             const acao = id ? 'admin_cursos_editar' : 'admin_cursos_criar';
             formData.append('acao', acao);
             
+            const csrfToken = await getCsrfToken();
+            if (csrfToken) {
+                formData.append('csrf_token', csrfToken);
+            }
+            
             const resp = await fetch('/aprendaja/php/api.php', {
                 method: 'POST',
-                body: new URLSearchParams(formData),
+                body: formData,
                 credentials: 'same-origin'
             });
             const data = await resp.json();
@@ -770,10 +793,12 @@
 
         async function excluirCurso(id) {
             if (!confirm('Tem certeza? Isso excluirá o curso permanentemente.')) return;
+            const csrfToken = await getCsrfToken();
+            const body = csrfToken ? 'id=' + id + '&csrf_token=' + csrfToken : 'id=' + id;
             const resp = await fetch('/aprendaja/php/api.php?acao=admin_cursos_excluir', {
                 method: 'POST',
                 headers: {'Content-Type': 'application/x-www-form-urlencoded'},
-                body: 'id=' + id,
+                body: body,
                 credentials: 'same-origin'
             });
             const data = await resp.json();
@@ -919,10 +944,12 @@
 
         async function excluirModulo(id) {
             if (!confirm('Tem certeza? Isso excluirá o módulo e suas aulas.')) return;
+            const csrfToken = await getCsrfToken();
+            const body = csrfToken ? 'id=' + id + '&csrf_token=' + csrfToken : 'id=' + id;
             const resp = await fetch('/aprendaja/php/api.php?acao=admin_modulos_excluir', {
                 method: 'POST',
                 headers: {'Content-Type': 'application/x-www-form-urlencoded'},
-                body: 'id=' + id,
+                body: body,
                 credentials: 'same-origin'
             });
             const data = await resp.json();
@@ -1019,7 +1046,7 @@
             
             const resp = await fetch('/aprendaja/php/api.php', {
                 method: 'POST',
-                body: new URLSearchParams(formData),
+                body: formData,
                 credentials: 'same-origin'
             });
             const data = await resp.json();
@@ -1099,10 +1126,12 @@
 
         async function excluirAula(id) {
             if (!confirm('Tem certeza?')) return;
+            const csrfToken = await getCsrfToken();
+            const body = csrfToken ? 'id=' + id + '&csrf_token=' + csrfToken : 'id=' + id;
             const resp = await fetch('/aprendaja/php/api.php?acao=admin_aulas_excluir', {
                 method: 'POST',
                 headers: {'Content-Type': 'application/x-www-form-urlencoded'},
-                body: 'id=' + id,
+                body: body,
                 credentials: 'same-origin'
             });
             const data = await resp.json();
@@ -1176,7 +1205,7 @@
             
             const resp = await fetch('/aprendaja/php/api.php', {
                 method: 'POST',
-                body: new URLSearchParams(formData),
+                body: formData,
                 credentials: 'same-origin'
             });
             const data = await resp.json();

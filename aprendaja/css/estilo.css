@@ -32,6 +32,16 @@
   --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
   
   --transition: all 0.2s ease-in-out;
+
+  /* Aliases para painel administrativo (compatibilidade com admin.html) */
+  --azul: var(--primary-color);
+  --azul-escuro: var(--primary-hover);
+  --azul-claro: #dbeafe;
+  --cinza: #64748b;
+  --cinza-claro: var(--bg-page);
+  --borda: var(--border-color);
+  --texto-escuro: var(--text-primary);
+  --texto-claro: var(--text-light);
 }
 
 /* 2. RESET E ESTILOS BASE */
@@ -613,8 +623,42 @@ footer {
     max-width: 100%;
   }
 }
+/* Estilos para marcadores de tópico nas aulas */
+.marker-exemplo {
+  color: var(--primary-color);
+  font-weight: 700;
+  font-size: 0.9rem;
+  margin-right: 0.5rem;
+  display: inline-block;
+}
+
+.marker-atividade {
+  color: var(--accent-color);
+  font-weight: 700;
+  font-size: 0.9rem;
+  margin-right: 0.5rem;
+  display: inline-block;
+}
+
+.marker-dica {
+  color: var(--primary-hover);
+  font-weight: 700;
+  font-size: 0.9rem;
+  margin-right: 0.5rem;
+  display: inline-block;
+}
+
+.imagem-aula {
+  display: block;
+  width: 100%;
+  max-width: 500px;
+  height: auto;
+  margin: 16px auto;
+  object-fit: contain;
+}
+
 /* ==========================================================================
-   ESTILIZAÇÃO DE MODAIS E FORMULÁRIOS (LOGIN E CADASTRO)
+   ESTILIZAÇÃO DOS MODAIS E FORMULÁRIOS (LOGIN E CADASTRO)
    ========================================================================== */
 
 /* Overlay de Fundo */
@@ -1078,3 +1122,107 @@ body {
         flex-wrap: wrap;
     }
 }
+
+/* Acabamento da navbar do AprendaJá */
+.top-header {
+    background: #ffffff;
+    padding: 12px 24px;
+    box-shadow: 0 2px 12px rgba(22, 52, 92, 0.09);
+}
+
+.header-container {
+    max-width: 1450px;
+    margin: 0 auto;
+    gap: 22px;
+}
+
+.logo-area {
+    flex-shrink: 0;
+}
+
+.logo-area img {
+    display: block;
+    width: auto;
+    height: 54px;
+    object-fit: contain;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    flex-shrink: 0;
+}
+
+.nav-links a {
+    color: #102b57;
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.nav-links a:hover {
+    color: #2563eb;
+}
+
+.search-box {
+    flex: 1;
+    min-width: 180px;
+    max-width: 360px;
+}
+
+.header-actions {
+    flex-shrink: 0;
+}
+
+@media (max-width: 1100px) {
+    .header-container {
+        flex-wrap: wrap;
+    }
+
+    .search-box {
+        flex-basis: 280px;
+    }
+}
+
+@media (max-width: 768px) {
+    .top-header {
+        padding: 14px 16px;
+    }
+
+    .logo-area img {
+        height: 48px;
+        max-width: 220px;
+    }
+
+    .nav-links {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px 18px;
+    }
+
+    .search-box {
+        flex-basis: 100%;
+        max-width: none;
+    }
+}
+/* Navbar — cores alinhadas à identidade visual */
+.top-header {
+    background: #ffffff;
+    color: #102b57;
+    border-bottom: 1px solid #e5edf7;
+}
+
+.nav-links a {
+    color: #102b57;
+}
+
+.nav-links a:hover {
+    color: #0866e8;
+}
+
+#area-deslogado > button:first-child {
+    color: #102b57;
+}
+

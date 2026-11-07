@@ -3,164 +3,115 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="base-path" content="..">
-    <title>Cursos Online com Certificado | Simples EAD</title>
+    <meta name="base-path" content="../">
+    <title>Cursos Online com Certificado | AprendaJá</title>
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../css/estilo.css">
 </head>
+
 <body>
 
-<!-- CABEÇALHO COMPLETO -->
-<header class="top-header">
-    <div class="header-container">
-        <a href="../index.html" class="logo-area" title="Voltar para a Página Inicial">
-            <img src="../img/logo.jpeg" alt="Simples EAD">
-        </a>
+<div id="navbar-placeholder"></div>
 
-        <div class="nav-links">
-            <div class="dropdown">
-                <a href="cursos.html">Categorias</a>
-                <div class="dropdown-menu">
-                    <a href="javascript:void(0)" onclick="filtrarCategoria(1, this)">Celular</a>
-                    <a href="javascript:void(0)" onclick="filtrarCategoria(2, this)">WhatsApp</a>
-                    <a href="javascript:void(0)" onclick="filtrarCategoria(3, this)">Internet</a>
-                    <a href="javascript:void(0)" onclick="filtrarCategoria(4, this)">E-mail</a>
-                    <a href="javascript:void(0)" onclick="filtrarCategoria(5, this)">Segurança</a>
-                    <a href="javascript:void(0)" onclick="filtrarCategoria(6, this)">Office</a>
-                </div>
-            </div>
-            <a href="cursos.html" class="active">Cursos Online</a>
-        </div>
-
-        <div class="search-box">
-            <input type="text" id="busca-input" placeholder="Qual curso você está procurando?" oninput="filtrarCursos()">
-            <button type="button">Buscar</button>
-        </div>
-
-        <div class="header-actions">
-            <a href="login.html" class="nav-links">Área do Aluno</a>
-            <a href="cadastro.html" class="btn btn-white">Cadastre-se</a>
-            <a href="sobre.html" class="btn btn-accent">Para Empresas</a>
-        </div>
-    </div>
-</header>
+<!-- Barra de navegação será injetada pelo JS -->
+<script src="../js/app.js"></script>
+<script src="../js/componentes.js"></script>
 
 <!-- HERO / BANNER PRINCIPAL DA PÁGINA DE CURSOS -->
 <section class="categories-banner">
-    <h2>Cursos Online com Certificado</h2>
-    <p>Cursos online em diversas áreas com foco em atualização do seu currículo.</p>
-
-    <!-- FILTROS ESTILIZADOS EM PILLS -->
-    <div class="pills-container">
-        <button class="pill-item active" onclick="filtrarCategoria(0, this)">Mais procurados</button>
-        <button class="pill-item" onclick="filtrarCategoria(1, this)">Celular</button>
-        <button class="pill-item" onclick="filtrarCategoria(2, this)">WhatsApp</button>
-        <button class="pill-item" onclick="filtrarCategoria(3, this)">Internet</button>
-        <button class="pill-item" onclick="filtrarCategoria(4, this)">E-mail</button>
-        <button class="pill-item" onclick="filtrarCategoria(5, this)">Segurança</button>
-        <button class="pill-item" onclick="filtrarCategoria(6, this)">Office</button>
+    <div class="container">
+        <h2>Cursos Online com Certificado</h2>
+        <p>Cursos online em diversas áreas com foco em atualização do seu currículo.</p>
     </div>
 </section>
 
-<!-- SEÇÃO DE CURSOS EM GRELHA -->
-<main class="main-container">
-    <h2 id="titulo-secao" style="font-size: 1.5rem; color: #0f172a; margin-bottom: 1.5rem;">Escolha sua área de interesse</h2>
+<!-- BARRA DE BUSCA E FILTROS -->
+<div class="container">
+    <div class="search-and-filters">
+        <div class="search-box" style="max-width: 550px; margin: 1rem auto 1.5rem;">
+            <input type="text" id="busca-input" placeholder="Qual curso você está procurando?" oninput="filtrarCursos()">
+            <button type="button" onclick="filtrarCursos()">Buscar</button>
+        </div>
 
-    <div class="courses-grid" id="cursos-grid">
-
-        <!-- CARD 1 -->
-<div class="course-card" onclick="window.location.href='curso-detalhe.html?id=1'" data-cat="6" data-titulo="pacote office básico word excel powerpoint">
-    <img src="../img/excel.png" alt="Pacote Office">
-    <div class="course-card-body">
-        <span class="badge-hours"></span>
-        <h3 class="course-title">Pacote Office Básico</h3>
-        <p style="color: #64748b; font-size: 0.85rem; margin-bottom: 1rem;">Aprenda a usar Word, Excel e PowerPoint de forma simples e prática.</p>
-        <div class="course-info">
-            <a href="curso-detalhe.html?id=1" class="btn btn-primary" style="width: 100%;">Ver Detalhes</a>
+        <!-- FILTROS ESTILIZADOS EM PILLS -->
+        <div class="pills-container">
+            <button class="pill-item active" onclick="filtrarCategoria(0, this)">Todos</button>
+            <button class="pill-item" onclick="filtrarCategoria(1, this)">Informática</button>
+            <button class="pill-item" onclick="filtrarCategoria(2, this)">WhatsApp</button>
+            <button class="pill-item" onclick="filtrarCategoria(3, this)">Internet</button>
+            <button class="pill-item" onclick="filtrarCategoria(4, this)">E-mail</button>
+            <button class="pill-item" onclick="filtrarCategoria(5, this)">Segurança</button>
+            <button class="pill-item" onclick="filtrarCategoria(6, this)">Office</button>
         </div>
     </div>
 </div>
 
-        <!-- CARD 2 -->
-        <div class="course-card" onclick="window.location.href='curso-detalhe.html?id=2'" data-cat="2" data-titulo="whatsapp básico avançado mensagens chamadas grupos fotos">
-            <img src="../img/inicio.jpeg" alt="WhatsApp">
-            <div class="course-card-body">
-                <span class="badge-hours">20 a 80 horas</span>
-                <h3 class="course-title">WhatsApp do Básico ao Avançado</h3>
-                <p style="color: #64748b; font-size: 0.85rem; margin-bottom: 1rem;">Domine o WhatsApp: mensagens, fotos, vídeos, chamadas e grupos.</p>
-                <div class="course-info">
-                    <a href="curso-detalhe.html?id=2" class="btn btn-primary" style="width: 100%;">Ver Detalhes</a>
-                </div>
-            </div>
-        </div>
+<!-- SEÇÃO DE CURSOS EM GRELHA -->
+<main class="main-container">
+    <h2 id="titulo-secao" style="font-size: 1.5rem; color: var(--azul); margin-bottom: 1.5rem;">Escolha sua área de interesse</h2>
 
-        <!-- CARD 3 -->
-        <div class="course-card" onclick="window.location.href='curso-detalhe.html?id=3'" data-cat="3" data-titulo="internet navegar google segurança site pesquisar">
-            <img src="../img/curso.jpeg" alt="Internet">
-            <div class="course-card-body">
-                <span class="badge-hours">80 a 120 horas</span>
-                <h3 class="course-title">Navegando na Internet com Segurança</h3>
-                <p style="color: #64748b; font-size: 0.85rem; margin-bottom: 1rem;">Aprenda a navegar na web e pesquisar no Google com segurança.</p>
-                <div class="course-info">
-                    <a href="curso-detalhe.html?id=3" class="btn btn-primary" style="width: 100%;">Ver Detalhes</a>
-                </div>
-            </div>
-        </div>
-
-        <!-- CARD 4 -->
-        <div class="course-card" onclick="window.location.href='curso-detalhe.html?id=4'" data-cat="5" data-titulo="segurança digital golpes fraudes senhas proteção">
-            <img src="../img/desempenho aluno.jpeg" alt="Segurança Digital">
-            <div class="course-card-body">
-                <span class="badge-hours">20 a 50 horas</span>
-                <h3 class="course-title">Segurança Digital e Proteção de Dados</h3>
-                <p style="color: #64748b; font-size: 0.85rem; margin-bottom: 1rem;">Proteja-se de golpes online e aprenda a criar senhas seguras.</p>
-                <div class="course-info">
-                    <a href="curso-detalhe.html?id=4" class="btn btn-primary" style="width: 100%;">Ver Detalhes</a>
-                </div>
-            </div>
-        </div>
-
+    <div class="courses-grid" id="cursos-grid">
+        <!-- Cursos serão carregados dinamicamente da API -->
     </div>
 
-    <!-- MENSAGEM QUANDO NÃO ACHAR MENSAGENS -->
-    <div id="sem-resultados" style="display:none; text-align:center; padding: 60px 20px;">
-        <h3 style="font-size: 1.3rem; color: #0f172a; margin-bottom: 0.5rem;">Nenhum curso encontrado</h3>
-        <p style="color: #64748b;">Tente buscar com outras palavras ou selecionar outra categoria.</p>
+    <!-- MENSAGEM QUANDO NÃO ACHAR CURSOS -->
+    <div id="sem-resultados" style="display:none; text-align:center; padding: 40px 20px;">
+        <h3 style="font-size: 1.2rem; color: var(--texto-escuro); margin-bottom: 0.5rem;">Nenhum curso encontrado</h3>
+        <p style="color: var(--text-secondary);">Tente buscar com outras palavras ou selecionar outra categoria.</p>
     </div>
 </main>
+</div>
 
-<!-- RODAPÉ COMPLETO -->
-<footer>
-    <div class="footer-container">
-        <div class="footer-col">
-            <img src="../img/logo.jpeg" alt="Simples EAD" style="height: 38px; margin-bottom: 1rem;">
-            <p style="font-size: 0.85rem; color: #64748b;">Certificados emitidos e válidos em todo o território nacional.</p>
-        </div>
-        <div class="footer-col">
-            <h4>Para Você</h4>
-            <ul>
-                <li><a href="login.html">Ambiente do Aluno</a></li>
-                <li><a href="cadastro.html">Cadastre-se</a></li>
-                <li><a href="tutoriais.html">Autenticar Certificado</a></li>
-            </ul>
-        </div>
-        <div class="footer-col">
-            <h4>Sobre Nós</h4>
-            <ul>
-                <li><a href="sobre.html">Quem Somos</a></li>
-                <li><a href="ajuda.html">Central de Atendimento</a></li>
-            </ul>
-        </div>
-    </div>
-    <div class="footer-bottom">
-        &copy; 2026 Simples EAD - TCC João Cursino. Todos os direitos reservados.
-    </div>
-</footer>
+<div id="footer-placeholder"></div>
 
 <script>
+function escaparHTML(texto) {
+    return ('' + texto)
+        .replace(/&/g, '&#38;')
+        .replace(/</g, '&#60;')
+        .replace(/>/g, '&#62;')
+        .replace(/"/g, '&#34;')
+        .replace(/'/g, '&#039;');
+}
+
+    injetarNavbar();
+    injetarFooter();
+    injetarModais();
+
+    verificarSessao();
+
     let catAtiva = 0;
+    let todosCursos = [];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+        await carregarCursos();
+    });
+
+    async function carregarCursos() {
+        try {
+            const resp = await fetch('../php/api.php?acao=cursos');
+            if (!resp.ok) {
+                throw new Error('HTTP ' + resp.status);
+            }
+            const contentType = resp.headers.get('content-type');
+            if (!contentType || !contentType.includes('application/json')) {
+                const text = await resp.text();
+                throw new Error('Resposta não é JSON. Recebido: ' + text.substring(0, 100));
+            }
+            const data = await resp.json();
+            if (data.sucesso && data.dados) {
+                todosCursos = data.dados;
+                filtrarCursos();
+            } else {
+                document.getElementById('sem-resultados').style.display = 'block';
+            }
+        } catch (e) {
+            console.error('Erro ao carregar cursos:', e);
+            document.getElementById('sem-resultados').style.display = 'block';
+        }
+    }
 
     function filtrarCategoria(cat, btn) {
         catAtiva = cat;
@@ -171,24 +122,58 @@
 
     function filtrarCursos() {
         const busca = document.getElementById('busca-input').value.toLowerCase();
-        const cards = document.querySelectorAll('.course-card');
+        const grid = document.getElementById('cursos-grid');
+        const semResultados = document.getElementById('sem-resultados');
+        
         let visiveis = 0;
+        let html = '';
 
-        cards.forEach(card => {
-            const titulo = card.dataset.titulo || '';
-            const cat = parseInt(card.dataset.cat || '0');
+        todosCursos.forEach(curso => {
+            const titulo = curso.titulo || '';
+            const cat = curso.categoria_id || 0;
             const matchCat = catAtiva === 0 || cat === catAtiva;
-            const matchBusca = !busca || titulo.includes(busca);
+            const matchBusca = !busca || titulo.toLowerCase().includes(busca);
 
             if (matchCat && matchBusca) {
-                card.style.display = '';
                 visiveis++;
-            } else {
-                card.style.display = 'none';
+                const imgMap = {
+                    1: '../img/inicio.jpeg',
+                    2: '../img/inicio.jpeg',
+                    3: '../img/curso.jpeg',
+                    4: '../img/desempenho aluno.jpeg',
+                    5: '../img/desempenho aluno.jpeg',
+                    6: '../img/excel.png'
+                };
+                const imgSrc = imgMap[cat] || '../img/curso.jpeg';
+                const badgeHoras = curso.tempo_estimado || '';
+                
+                html += `
+                        <div class="course-card" data-curso-id="${Number(curso.id)}" data-cat="${cat}" style="cursor:pointer;">                        <div class="course-card-img">
+                            <img src="${imgSrc}" alt="${escaparHTML(titulo)}" loading="lazy">
+                        </div>
+                        <div class="course-card-body">
+                            <span class="badge-hours">${badgeHoras}</span>
+                            <h3 class="course-title">${escaparHTML(titulo)}</h3>
+                            <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 0.75rem; line-height: 1.4;">${escaparHTML(curso.descricao || '')}</p>
+                            <div class="course-info">
+                                <span class="btn btn-primary" style="width: 100%; display:block; text-align:center;">Ver Detalhes</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
             }
         });
 
-        document.getElementById('sem-resultados').style.display = visiveis === 0 ? 'block' : 'none';
+        grid.innerHTML = html;
+
+    grid.querySelectorAll('.course-card[data-curso-id]').forEach(card => {
+        card.addEventListener('click', () => {
+            const cursoId = card.dataset.cursoId;
+            window.location.href = `curso-detalhe.html?id=${cursoId}`;
+        });
+    });
+    
+    semResultados.style.display = visiveis === 0 ? 'block' : 'none';
     }
 </script>
 

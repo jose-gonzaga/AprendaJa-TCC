@@ -32,7 +32,7 @@ function injetarNavbar() {
 
                 <div class="header-actions">
                     <div id="area-deslogado">
-                        <button type="button" class="nav-links">Área do Aluno</button>
+                        <button type="button" class="nav-links" onclick="abrirModal('modal-login')">Área do Aluno</button>
                         <button type="button" class="btn btn-white" onclick="abrirModal('modal-cadastro')">Cadastre-se</button>
                         <a href="${prefixo}html/sobre.html" class="btn btn-accent">Para Empresas</a>
                     </div>
@@ -51,6 +51,19 @@ function injetarNavbar() {
             </div>
         </header>
     `;
+
+    // Injetar CSRF token como meta tag se usuário logado
+    fetch(`${prefixo}php/api.php?acao=csrf_token`, { credentials: 'same-origin' })
+        .then(r => r.json())
+        .then(data => {
+            if (data.sucesso && data.token) {
+                const meta = document.createElement('meta');
+                meta.name = 'csrf-token';
+                meta.content = data.token;
+                document.head.appendChild(meta);
+            }
+        })
+        .catch(() => {});
 }
 
 // Injeta o Rodapé (Footer)
@@ -97,7 +110,7 @@ function injetarFooter() {
     }
 }
 
-// Injeta os Modais de Login e Cadastro (Sem emojis, totalmente estilizados e com botão X funcional)
+// Injeta os Modais de Login, Cadastro e Recuperação de Senha (Sem emojis, totalmente estilizados e com botão X funcional)
 function injetarModais() {
     // Evita duplicar o modal caso já exista no DOM
     if (document.getElementById('modal-login')) return;
@@ -132,6 +145,7 @@ function injetarModais() {
                     <button type="button" class="btn-secondary-link" style="border:none; cursor:pointer;" onclick="fecharModal('modal-login'); abrirModal('modal-cadastro')">
                         Criar minha conta grátis
                     </button>
+                    <a href="javascript:void(0)" onclick="abrirModal('modal-recuperar-senha')" style="margin-left:1rem; color:#3b82f6; text-decoration:underline;">Esqueceu sua senha?</a>
                 </div>
             </div>
         </div>
@@ -179,41 +193,43 @@ function injetarModais() {
         </div>
     </div>
 
+    <!-- MODAL RECUPERAR SENHA -->
+    <div class="modal-overlay" id="modal-recuperar-senha" style="display:none;">
+        <div class="modal-box">
+            <div class="modal-left">
+                <h2>Recuperar senha</h2>
+                <p>Informe seu e-mail para receber um link de redefinição de senha.</p>
+            </div>
+            <div class="modal-right">
+                <button type="button" class="modal-close" onclick="fecharModal('modal-recuperar-senha')" title="Fechar">&times;</button>
+                <h3>Recuperar senha</h3>
+                <p class="modal-subtitle" style="font-size:0.85rem; color:#64748b; margin-bottom:1.2rem;">Digite seu e-mail</p>
+                
+                <form onsubmit="fazerRecuperarSenha(event)">
+                    <div class="form-group">
+                        <label for="email-recuperar">E-mail</label>
+                        <input type="email" id="email-recuperar" name="email" placeholder="seu@email.com" required>
+                    </div>
+                    <button type="submit" class="btn-submit">Enviar link de redefinição</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <div id="toast-container" class="toast-container"></div>`;
 
     document.body.insertAdjacentHTML('beforeend', modaisHTML);
 }
 
 // ==========================================================================
-// FUNÇÕES AUXILIARES DOS MODAIS E NAVEGAÇÃO
+// FUNÇÕES AUXILIARES DE NAVEGAÇÃO
 // ==========================================================================
-
-function abrirModal(idModal) {
-    const modal = document.getElementById(idModal);
-    if (modal) {
-        modal.style.display = 'flex';
-    }
-}
-
-function fecharModal(idModal) {
-    const modal = document.getElementById(idModal);
-    if (modal) {
-        modal.style.display = 'none';
-    }
-}
-
-function toggleDropdownUsuario() {
-    const menu = document.getElementById('dropdown-usuario');
-    if (menu) {
-        menu.style.display = (menu.style.display === 'block') ? 'none' : 'block';
-    }
-}
 
 function executarBuscaNav() {
     const input = document.getElementById('input-busca-nav');
     if (input && input.value.trim() !== '') {
-const metaTag = document.querySelector('meta[name=base-path]');
-    const prefixo = metaTag ? metaTag.content : '../';
+        const metaTag = document.querySelector('meta[name=base-path]');
+        const prefixo = metaTag ? metaTag.content : '../';
         window.location.href = `${prefixo}html/cursos.html?q=` + encodeURIComponent(input.value.trim());
     }
 }

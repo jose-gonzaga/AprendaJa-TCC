@@ -3,29 +3,31 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="base-path" content="../">
   <title>Criar Conta | Simples EAD</title>
   <link rel="stylesheet" href="../css/estilo.css">
 </head>
-
 <body>
+  <div id="navbar-placeholder"></div>
 
-  <div class="modal-overlay">
-    <div class="modal-box">
-      <!-- Painel Esquerdo -->
-      <div class="modal-left">
-        <h2>Criar minha conta</h2>
-        <p>É grátis e rápido! Comece a aprender hoje mesmo na nossa plataforma.</p>
-      </div>
+  <div class="login-page-container" style="min-height: calc(100vh - 200px); display: flex; align-items: center; justify-content: center; padding: 2rem;">
+    <div class="modal-overlay" style="display: flex; position: static; background: none;">
+      <div class="modal-box">
+        <!-- Painel Esquerdo -->
+        <div class="modal-left">
+          <h2>Criar minha conta</h2>
+          <p>É grátis e rápido! Comece a aprender hoje mesmo na nossa plataforma.</p>
+        </div>
 
-      <!-- Painel Direito - Formulário -->
-      <div class="modal-right">
-        <!-- BOTÃO X PARA VOLTAR Á PAGINA INICIAL -->
-        <a href="../index.html" class="modal-close" title="Voltar para a página inicial">&times;</a>
+        <!-- Painel Direito - Formulário -->
+        <div class="modal-right">
+          <!-- BOTÃO X PARA VOLTAR Á PAGINA INICIAL -->
+          <a href="../index.html" class="modal-close" title="Voltar para a página inicial">&times;</a>
 
-        <h3 style="font-size: 1.3rem; margin-bottom: 0.3rem;">Criar minha conta</h3>
-        <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 1.2rem;">Preencha seus dados para se cadastrar</p>
+          <h3 style="font-size: 1.3rem; margin-bottom: 0.3rem;">Criar minha conta</h3>
+          <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 1.2rem;">Preencha seus dados para se cadastrar</p>
 
-<form action="../php/auth.php" method="POST" onsubmit="fazerCadastro(event)">
+<form onsubmit="fazerCadastro(event)">
   <div class="form-group">
     <label for="nome">Seu Nome Completo *</label>
     <input type="text" id="nome" name="nome" placeholder="Ex: Maria Silva" required>
@@ -59,16 +61,23 @@
   <button type="submit" class="btn-submit">Criar minha conta</button>
 </form>
 
-        <div style="margin-top: 1rem; text-align: center; font-size: 0.85rem; color: #64748b;">
-          <span>Já tem conta?</span>
-          <a href="login.html" class="btn-secondary-link">Entrar agora</a>
+          <div style="margin-top: 1rem; text-align: center; font-size: 0.85rem; color: #64748b;">
+            <span>Já tem conta?</span>
+            <a href="login.html" class="btn-secondary-link">Entrar agora</a>
+          </div>
         </div>
       </div>
     </div>
   </div>
 
+  <div id="footer-placeholder"></div>
+
 <script src="../js/app.js"></script>
 <script src="../js/componentes.js"></script>
-
+<script>
+    injetarNavbar();
+    injetarFooter();
+    injetarModais();
+</script>
 </body>
 </html>

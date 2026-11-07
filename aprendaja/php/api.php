@@ -6,7 +6,7 @@
 
 require_once __DIR__ . '/config.php';
 
-header('Content-Type: application/json');
+header('Content-Type: application/json; charset=utf-8');
 
 // Helper: processa upload de arquivos (imagem, documento, video)
 function processarUploadAula($files, $campo, $tipo) {

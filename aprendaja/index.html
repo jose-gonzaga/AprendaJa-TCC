@@ -8,6 +8,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/estilo.css">
+
+
     <style>
         
     /* HOME — visual do AprendaJá */
@@ -585,6 +587,411 @@
     }
 }
 
+/* ===== APRNDAJÁ — ACABAMENTO VISUAL DA HOME ===== */
+
+/* Largura e alinhamento das seções */
+.secao > .container,
+.hero-inner {
+    width: calc(100% - 64px);
+    max-width: 1400px;
+    margin-left: auto;
+    margin-right: auto;
+    box-sizing: border-box;
+}
+
+/* Banner principal */
+.hero {
+    padding: 44px 0 36px;
+    overflow: hidden;
+}
+
+.hero-inner {
+    gap: 40px;
+}
+
+.hero-texto {
+    min-width: 0;
+}
+
+.hero-texto h1 {
+    max-width: 680px;
+    font-size: clamp(2rem, 3.2vw, 3rem);
+    line-height: 1.18;
+    letter-spacing: -0.6px;
+    overflow-wrap: break-word;
+}
+
+.hero-texto p {
+    max-width: 600px;
+    font-size: 1.08rem;
+    line-height: 1.7;
+}
+
+.hero-img img {
+    max-width: 430px;
+    max-height: 340px;
+}
+
+/* Busca */
+.hero-busca {
+    width: 100%;
+    margin-top: 22px;
+}
+
+.hero-busca input {
+    min-height: 50px;
+}
+
+.hero-busca button {
+    min-height: 50px;
+    white-space: nowrap;
+}
+
+/* Benefícios dentro do banner */
+.hero-beneficios {
+    padding-top: 24px;
+}
+
+.hero-beneficios .row {
+    gap: 16px;
+}
+
+.beneficio-item {
+    border-radius: 14px;
+    box-shadow: 0 3px 12px rgba(22, 52, 92, 0.05);
+}
+
+/* Títulos das seções */
+.secao-titulo {
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.secao-titulo h2,
+.secao > .container > h2 {
+    margin: 0;
+    line-height: 1.3;
+    letter-spacing: -0.3px;
+}
+
+/* Cartões de categorias */
+.cat-card {
+    position: relative;
+    min-height: 150px;
+    border-radius: 15px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cat-card:focus-visible,
+.tut-card:focus-visible,
+.grid-3 > .card a:focus-visible {
+    outline: 3px solid #2563eb;
+    outline-offset: 3px;
+}
+
+.cat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(22, 52, 92, 0.09);
+}
+
+/* Cartões de tutoriais e cursos */
+.tut-card,
+.grid-3 > .card {
+    border-radius: 15px;
+    overflow: hidden;
+}
+
+.tut-corpo,
+.card-corpo {
+    padding: 20px;
+}
+
+.tut-corpo h4,
+.card-corpo h3 {
+    line-height: 1.4;
+}
+
+.tut-corpo p,
+.card-corpo p {
+    line-height: 1.65;
+}
+
+/* Imagens dos cartões */
+.grid-3 > .card img {
+    max-width: 100%;
+    object-fit: cover;
+}
+
+/* Telas médias */
+@media (max-width: 1024px) {
+    .secao > .container,
+    .hero-inner {
+        width: calc(100% - 40px);
+    }
+
+    .hero-inner {
+        gap: 24px;
+    }
+
+    .cat-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+/* Celulares */
+@media (max-width: 768px) {
+    .secao > .container,
+    .hero-inner {
+        width: calc(100% - 32px);
+    }
+
+    .hero {
+        padding: 30px 0;
+    }
+
+    .hero-texto h1 {
+        font-size: clamp(1.9rem, 7vw, 2.4rem);
+    }
+
+    .hero-img img {
+        max-width: 240px;
+        max-height: 220px;
+    }
+
+    .cat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .secao {
+        padding: 36px 0;
+    }
+}
+
+/* ===== HOME: CARTÕES DE CURSOS ===== */
+
+.grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    align-items: stretch;
+}
+
+.grid-3 > .card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    height: 100%;
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid #dce7f3;
+    border-radius: 16px;
+    box-shadow: 0 4px 16px rgba(22, 52, 92, 0.06);
+}
+
+.grid-3 > .card > img {
+    display: block;
+    width: 100%;
+    height: 190px;
+    object-fit: cover;
+}
+
+.grid-3 > .card .card-corpo {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 22px;
+}
+
+.grid-3 > .card .card-corpo h3 {
+    margin: 0;
+    color: #102b57;
+    font-size: 1.2rem;
+    line-height: 1.4;
+}
+
+.grid-3 > .card .card-corpo p {
+    margin: 0;
+    color: #475569;
+    font-size: 1rem;
+    line-height: 1.65;
+}
+
+.grid-3 > .card .card-corpo a,
+.grid-3 > .card .card-corpo button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    margin-top: auto;
+    padding: 10px 18px;
+    border-radius: 9px;
+    font-weight: 700;
+}
+
+/* Celular */
+@media (max-width: 768px) {
+    .grid-3 {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .grid-3 > .card > img {
+        height: 200px;
+    }
+}
+/* ===== PALETA UNIFICADA — APRENDAJÁ ===== */
+
+:root {
+    --home-azul: #0866e8;
+    --home-azul-escuro: #102b57;
+    --home-texto: #243b5a;
+    --home-texto-suave: #536985;
+    --home-amarelo: #ffb900;
+    --home-fundo: #ffffff;
+    --home-fundo-suave: #f5f9ff;
+    --home-borda: #dce8f7;
+}
+
+/* Fundo e textos */
+body {
+    color: var(--home-texto);
+    background: var(--home-fundo);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.secao {
+    background: var(--home-fundo);
+}
+
+.secao:nth-of-type(even) {
+    background: var(--home-fundo-suave);
+}
+
+/* Banner */
+.hero {
+    background: linear-gradient(110deg, #eaf5ff 0%, #f5faff 52%, #fffaf0 100%);
+}
+
+.hero-texto h1 {
+    color: var(--home-azul-escuro);
+    font-weight: 800;
+}
+
+.hero-texto h1 .destaque {
+    color: var(--home-azul);
+}
+
+.hero-texto p {
+    color: var(--home-texto);
+}
+
+/* Botões de busca */
+.hero-busca button,
+.search-box button {
+    background: var(--home-azul);
+    color: #ffffff;
+    border: 0;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.hero-busca button:hover,
+.search-box button:hover {
+    background: #0754bd;
+}
+
+/* Títulos das seções */
+.secao-titulo h2,
+.secao > .container > h2 {
+    color: var(--home-azul-escuro);
+}
+
+/* Categorias */
+.cat-card {
+    background: #ffffff;
+    border-color: var(--home-borda);
+}
+
+.cat-card h4 {
+    color: var(--home-azul-escuro);
+}
+
+.cat-card p {
+    color: var(--home-texto-suave);
+}
+
+/* Tutoriais e cursos */
+.tut-card,
+.grid-3 > .card {
+    background: #ffffff;
+    border-color: var(--home-borda);
+}
+
+.tut-corpo h4,
+.card-corpo h3 {
+    color: var(--home-azul-escuro);
+}
+
+.tut-corpo p,
+.card-corpo p,
+.tut-tempo {
+    color: var(--home-texto-suave);
+}
+
+/* Etiquetas e links */
+.tut-cat {
+    color: #0754bd;
+    background: #eaf3ff;
+}
+
+.secao a:not(.cat-card):not(.tut-card) {
+    color: var(--home-azul);
+}
+
+/* Benefícios */
+.beneficio-item {
+    background: #ffffff;
+    border-color: var(--home-borda);
+}
+
+.beneficio-item h5 {
+    color: var(--home-azul-escuro);
+}
+
+.beneficio-item p {
+    color: var(--home-texto-suave);
+}
+
+/* Campos */
+.hero-busca input,
+.search-box input {
+    color: var(--home-texto);
+    background: #ffffff;
+    border-color: #cbdcf0;
+}
+
+.hero-busca input:focus,
+.search-box input:focus {
+    outline: 2px solid #93c5fd;
+    outline-offset: 1px;
+}
+
+/* Contraste e leitura */
+.cat-card h4,
+.tut-corpo h4,
+.card-corpo h3 {
+    font-weight: 700;
+    line-height: 1.45;
+}
+
+.cat-card p,
+.tut-corpo p,
+.card-corpo p {
+    font-size: 1rem;
+    line-height: 1.6;
+}
         </style>
 </head>
 <body>
@@ -739,53 +1146,15 @@
         </div>
     </section>
 
-    <!-- CURSOS EM DESTAQUE -->
+<!-- CURSOS EM DESTAQUE -->
     <section class="secao" style="padding-top:0; background: white; padding-bottom:60px;">
         <div class="container">
             <div class="secao-titulo">
                 <h2>🎓 Cursos em destaque</h2>
                 <a href="html/cursos.html" class="ver-todos">Ver todos →</a>
             </div>
-            <div class="grid-3">
-<div class="card" onclick="window.location.href='html/curso-detalhe.html?id=1'" style="cursor:pointer">
-    <img src="img/curso.jpeg" alt="Pacote Office" style="width:100%;height:200px;object-fit:cover;">
-    <div class="card-corpo">
-        <span class="tag">📁 Pacote Office</span>
-        <h3>Pacote Office Básico</h3>
-        <p style="color:var(--texto-claro); margin:8px 0;">Aprenda Word, Excel e PowerPoint de forma simples.</p>
-        <div style="display:flex; justify-content:space-between; margin-top:16px; color:var(--texto-claro); font-size:0.95rem;">
-            <span>🎓 Iniciante</span>
-            <span>📚 </span>
-            <span>⏱️ 7h</span>
-        </div>
-    </div>
-</div>
-<div class="card" onclick="window.location.href='html/curso-detalhe.html?id=2'" style="cursor:pointer">
-    <div style="height:200px; background:linear-gradient(135deg,#E8F8F0,#D4F1DE); display:flex; align-items:center; justify-content:center; font-size:5rem;">💬</div>
-    <div class="card-corpo">
-        <span class="tag" style="background:#E8F8F0; color:#27AE60;">💬 WhatsApp</span>
-        <h3>WhatsApp do Básico ao Avançado</h3>
-        <p style="color:var(--texto-claro); margin:8px 0;">Domine o WhatsApp e fique conectado com quem você ama.</p>
-        <div style="display:flex; justify-content:space-between; margin-top:16px; color:var(--texto-claro); font-size:0.95rem;">
-            <span>🎓 Iniciante</span>
-            <span>📚 </span>
-            <span>⏱️ 5h</span>
-        </div>
-    </div>
-</div>
-<div class="card" onclick="window.location.href='html/curso-detalhe.html?id=3'" style="cursor:pointer">
-    <div style="height:200px; background:linear-gradient(135deg,#EDE8F8,#D8D4F1); display:flex; align-items:center; justify-content:center; font-size:5rem;">🌐</div>
-    <div class="card-corpo">
-        <span class="tag" style="background:#EDE8F8; color:#7B68EE;">🌐 Internet</span>
-        <h3>Navegando na Internet</h3>
-        <p style="color:var(--texto-claro); margin:8px 0;">Aprenda a usar a internet com segurança e confiança.</p>
-        <div style="display:flex; justify-content:space-between; margin-top:16px; color:var(--texto-claro); font-size:0.95rem;">
-            <span>🎓 Iniciante</span>
-            <span>📚 </span>
-            <span>⏱️ 4h</span>
-        </div>
-    </div>
-</div>
+            <div class="grid-3" id="cursos-destaque">
+                <!-- Cursos carregados dinamicamente da API -->
             </div>
         </div>
     </section>
@@ -818,12 +1187,58 @@
     injetarFooter();
     injetarModais();
 
-    try {
-        verificarSessaoInicial();
-    } catch (erro) {
-        console.error('Erro ao verificar a sessão:', erro);
-    }
-    
+    verificarSessao();
+
+    // Carregar cursos em destaque na home
+    (async () => {
+        try {
+            const resp = await fetch('php/api.php?acao=cursos');
+            const data = await resp.json();
+            if (data.sucesso && data.dados && data.dados.length > 0) {
+                const container = document.getElementById('cursos-destaque');
+                const cursos = data.dados.slice(0, 3); // Primeiros 3 cursos
+                const imgMap = {
+                    1: 'img/inicio.jpeg',
+                    2: 'img/inicio.jpeg',
+                    3: 'img/curso.jpeg',
+                    4: 'img/desempenho aluno.jpeg',
+                    5: 'img/desempenho aluno.jpeg',
+                    6: 'img/excel.png'
+                };
+                const tagMap = {
+                    1: { emoji: '📱', label: 'Celular' },
+                    2: { emoji: '💬', label: 'WhatsApp' },
+                    3: { emoji: '🌐', label: 'Internet' },
+                    4: { emoji: '📧', label: 'E-mail' },
+                    5: { emoji: '🛡️', label: 'Segurança' },
+                    6: { emoji: '📁', label: 'Pacote Office' }
+                };
+                
+                container.innerHTML = cursos.map(curso => {
+                    const cat = curso.categoria_id || 6;
+                    const tag = tagMap[cat] || tagMap[6];
+                    const imgSrc = imgMap[cat] || imgMap[6];
+                    return `
+                        <div class="card" onclick="window.location.href='html/curso-detalhe.html?id=${curso.id}'" style="cursor:pointer">
+                            <img src="${imgSrc}" alt="${curso.titulo}" style="width:100%;height:200px;object-fit:cover;">
+                            <div class="card-corpo">
+                                <span class="tag">${tag.emoji} ${tag.label}</span>
+                                <h3>${curso.titulo}</h3>
+                                <p style="color:var(--texto-claro); margin:8px 0;">${curso.descricao || ''}</p>
+                                <div style="display:flex; justify-content:space-between; margin-top:16px; color:var(--texto-claro); font-size:0.95rem;">
+                                    <span>🎓 ${curso.nivel || 'Iniciante'}</span>
+                                    <span>📚 ${curso.total_aulas || 0} aulas</span>
+                                    <span>⏱️ ${curso.tempo_estimado || ''}</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        } catch (e) {
+            console.error('Erro ao carregar cursos em destaque:', e);
+        }
+    })();
 </script>
 </body>
 </html>

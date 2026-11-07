@@ -331,6 +331,34 @@ async function fazerCadastro(event) {
     }
 }
 
+// ---- AUTENTICAÇÃO: RECUPERAR SENHA ----
+async function fazerRecuperarSenha(event) {
+    event.preventDefault();
+    const form = event.target;
+    const btn = form.querySelector('button[type=submit]');
+    const textoOriginal = btn.innerHTML;
+
+    btn.innerHTML = 'Enviando...';
+    btn.disabled = true;
+
+    const email = form.querySelector('[name=email]').value;
+    const resp = await chamarAPI('auth.php', 'recuperar_senha', { email });
+
+    btn.innerHTML = textoOriginal;
+    btn.disabled = false;
+
+    if (resp.sucesso) {
+        mostrarToast(resp.mensagem || 'Link de redefinição enviado.', 'sucesso');
+        fecharModal('modal-recuperar-senha');
+        // Mostrar o link de redefinição para o usuário
+        if (resp.resetUrl) {
+            mostrarToast(`Link: ${resp.resetUrl}`, 'info');
+        }
+    } else {
+        mostrarToast(resp.mensagem || 'Erro ao solicitar recuperação.', 'erro');
+    }
+}
+
 // ---- LOGOUT DA SESSÃO ----
 async function fazerLogout() {
     await chamarAPI('auth.php', 'logout', {});

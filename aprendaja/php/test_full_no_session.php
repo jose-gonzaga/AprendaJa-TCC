@@ -1,0 +1,113 @@
+<?php
+declare(strict_types=1);
+ob_start();
+
+define('PMA_NO_SESSION', true);
+
+$GLOBALS['PMA_PHP_SELF'] = '/phpmyadmin/index.php';
+
+define('ROOT_PATH', 'C:\xampp\phpMyAdmin\\');
+define('PHPMYADMIN', true);
+define('PMA_PHP_SELF', '/phpmyadmin/index.php');
+
+require_once 'C:\xampp\phpMyAdmin\libraries\constants.php';
+
+if (! @is_readable(AUTOLOAD_FILE)) {
+    die('<p>File <samp>' . AUTOLOAD_FILE . '</samp> missing or not readable.</p>');
+}
+
+require AUTOLOAD_FILE;
+
+global $route, $containerBuilder, $request;
+
+use PhpMyAdmin\Common;
+use PhpMyAdmin\Routing;
+
+echo "1. Starting...\n"; ob_flush(); flush();
+
+$request = \PhpMyAdmin\Http\Factory\ServerRequestFactory::createFromGlobals();
+echo "1. Request created\n"; ob_flush(); flush();
+
+$route = \PhpMyAdmin\Routing::getCurrentRoute();
+echo "2. Route: $route\n"; ob_flush(); flush();
+
+$containerBuilder = \PhpMyAdmin\Core::getContainerBuilder();
+echo "3. Container builder\n"; ob_flush(); flush();
+
+$errorHandler = $containerBuilder->get('error_handler');
+echo "4. Error handler\n"; ob_flush(); flush();
+
+\PhpMyAdmin\Common::cleanupPathInfo();
+echo "5. cleanupPathInfo\n"; ob_flush(); flush();
+
+register_shutdown_function(["PhpMyAdmin\\Config", "fatalErrorHandler"]);
+echo "6. Shutdown function registered\n"; ob_flush(); flush();
+
+$config = $containerBuilder->get('config');
+echo "7. Config loaded\n"; ob_flush(); flush();
+
+echo "Before Session::setUp\n"; ob_flush(); flush();
+
+if (! defined('PMA_NO_SESSION')) {
+    \PhpMyAdmin\Session::setUp($config, $errorHandler);
+    echo "Session setup done\n"; ob_flush(); flush();
+} else {
+    echo "PMA_NO_SESSION defined, skipping Session::setUp\n"; ob_flush(); flush();
+}
+
+$config->checkPermissions();
+echo "checkPermissions done\n"; ob_flush(); flush();
+
+$config->checkErrors();
+echo "checkErrors done\n"; ob_flush(); flush();
+
+$config->checkServers();
+echo "checkServers done\n"; ob_flush(); flush();
+
+$server = $config->selectServer();
+echo "selectServer: $server\n"; ob_flush(); flush();
+
+$cfg = $config->settings;
+echo "cfg loaded\n"; ob_flush(); flush();
+
+$theme = \PhpMyAdmin\ThemeManager::initializeTheme();
+echo "Theme initialized\n"; ob_flush(); flush();
+
+$dbi = \PhpMyAdmin\DatabaseInterface::load();
+echo "DatabaseInterface loaded\n"; ob_flush(); flush();
+
+$containerBuilder->set(\PhpMyAdmin\DatabaseInterface::class, $dbi);
+$containerBuilder->setAlias('dbi', \PhpMyAdmin\DatabaseInterface::class);
+echo "dbi set in container\n"; ob_flush(); flush();
+
+if (! empty($cfg['Server'])) {
+    echo "Server config not empty\n"; ob_flush(); flush();
+
+    $config->getLoginCookieValidityFromCache($server);
+    echo "getLoginCookieValidityFromCache\n"; ob_flush(); flush();
+
+    $auth_plugin = \PhpMyAdmin\Plugins::getAuthPlugin();
+    echo "Auth plugin obtained\n"; ob_flush(); flush();
+
+    // Use reflection to call private method
+    $reflection = new ReflectionClass('PhpMyAdmin\Common');
+    $method = $reflection->getMethod('connectToDatabaseServer');
+    $method->setAccessible(true);
+    $method->invoke(null, $dbi, $auth_plugin);
+    echo "connectToDatabaseServer done\n"; ob_flush(); flush();
+}
+
+echo "Before ResponseRenderer::getInstance()\n"; ob_flush(); flush();
+$response = \PhpMyAdmin\ResponseRenderer::getInstance();
+echo "ResponseRenderer::getInstance() done\n"; ob_flush(); flush();
+
+$response->setRequestStatus(true);
+echo "setRequestStatus done\n"; ob_flush(); flush();
+
+echo "Before Common::run()\n"; ob_flush(); flush();
+
+\PhpMyAdmin\Common::run();
+echo "Common::run() completed\n"; ob_flush(); flush();
+
+echo "Done up to here\n";
+ob_end_flush();
