@@ -1,111 +1,90 @@
 <?php
-// =============================================
-// CONFIGURAÇÃO DO BANCO DE DADOS
-// Arquivo: php/config.php
-// =============================================
+/**
+ * Configuração do AprendaJá
+ * XAMPP padrão: usuário root sem senha, banco AprendaJaDB
+ */
 
-define('DB_HOST', getenv('DB_HOST') ?: '127.0.0.1');
-define('DB_NAME', getenv('DB_NAME') ?: 'AprendaJaDB');
-define('DB_USER', getenv('DB_USER') ?: 'root');
-define('DB_PASS', getenv('DB_PASS') ?: '');
+if (session_status() === PHP_SESSION_NONE) {
+    $sessionSecure = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || $_SERVER['SERVER_PORT'] === '443';
+    session_set_cookie_params([
+        'lifetime' => 0,
+        'path' => '/',
+        'secure' => $sessionSecure,
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
+    session_start();
+}
+
+define('DB_HOST', '127.0.0.1');
+define('DB_NAME', 'AprendaJaDB');
+define('DB_USER', 'root');
+define('DB_PASS', '');
 define('DB_CHARSET', 'utf8mb4');
 
 define('BASE_URL', 'http://localhost/aprendaja/');
-define('SITE_NAME', 'Aprenda Já');
+define('SITE_NAME', 'AprendaJá');
 
-// Conexão PDO
 function getDB() {
     static $pdo = null;
     if ($pdo === null) {
+        $dsn = 'mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=' . DB_CHARSET;
+        $options = [
+            PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            PDO::ATTR_EMULATE_PREPARES   => false,
+        ];
         try {
-            $dsn = "mysql:host=" . DB_HOST . ";dbname=" . DB_NAME . ";charset=" . DB_CHARSET;
-            $options = [
-                PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
-                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-                PDO::ATTR_EMULATE_PREPARES   => false,
-            ];
             $pdo = new PDO($dsn, DB_USER, DB_PASS, $options);
         } catch (PDOException $e) {
-            die(json_encode(['erro' => 'Erro de conexão com o banco de dados: ' . $e->getMessage()]));
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode([
+                'sucesso' => false,
+                'mensagem' => 'Erro de conexão com o banco de dados. Verifique se o MySQL está ativo e se o banco AprendaJaDB foi importado.'
+            ]);
+            exit;
         }
     }
     return $pdo;
 }
 
-// Iniciar sessão com configurações de cookie seguras
-ini_set('session.cookie_samesite', 'Lax');
-ini_set('session.cookie_secure', isset($_SERVER['HTTPS']));
-ini_set('session.cookie_httponly', true);
-ini_set('session.use_strict_mode', true);
-session_start();
-
-// Verificar se usuário está logado
 function usuarioLogado() {
-    return isset($_SESSION['usuario_id']) && !empty($_SESSION['usuario_id']);
+    return !empty($_SESSION['usuario_id']);
 }
 
-// Redirecionar se não estiver logado
-function requireLogin() {
-    if (!usuarioLogado()) {
-        header('Location: ' . BASE_URL . 'html/login.html');
-        exit;
-    }
+function usuarioId() {
+    return isset($_SESSION['usuario_id']) ? (int)$_SESSION['usuario_id'] : 0;
 }
 
-// Dados do usuário logado
-function getUsuarioLogado() {
-    if (!usuarioLogado()) return null;
-    $db = getDB();
-    $stmt = $db->prepare("SELECT id, nome, email, foto_perfil, is_admin FROM usuarios WHERE id = ?");
-    $stmt->execute([$_SESSION['usuario_id']]);
-    return $stmt->fetch();
-}
-
-// Verificar se usuário é administrador
 function usuarioEhAdmin() {
-    return usuarioLogado() && isset($_SESSION['usuario_is_admin']) && $_SESSION['usuario_is_admin'] == 1;
+    return !empty($_SESSION['usuario_is_admin']);
 }
 
-// Requerer perfil de administrador
-function requireAdmin() {
-    if (!usuarioEhAdmin()) {
-        header('Location: ' . BASE_URL . '/');
+function exigirLogin() {
+    if (!usuarioLogado()) {
+        echo json_encode(['sucesso' => false, 'mensagem' => 'Faça login para continuar.']);
         exit;
     }
 }
 
-// =============================================
-// CSRF PROTECTION
-// =============================================
+function exigirAdmin() {
+    exigirLogin();
+    if (!usuarioEhAdmin()) {
+        echo json_encode(['sucesso' => false, 'mensagem' => 'Acesso negado. Apenas administradores.']);
+        exit;
+    }
+}
 
-// Gerar/obter token CSRF para a sessão atual
-function getCsrfToken() {
-    global $session_usuario_id;
-    if (!usuarioLogado()) return null;
-    
+function getCsrfTokenValue() {
     if (empty($_SESSION['csrf_token'])) {
         $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
     }
     return $_SESSION['csrf_token'];
 }
 
-// Validar token CSRF
-function validateCsrfToken($token) {
-    global $session_usuario_id;
-    if (!usuarioLogado()) return false;
-    if (empty($token) || empty($_SESSION['csrf_token'])) return false;
-    return hash_equals($_SESSION['csrf_token'], $token);
-}
-
-// Middleware para endpoints que alteram estado (POST/PUT/DELETE)
-function requireCsrf() {
-    if (!usuarioLogado()) return false;
-    
-    // Obter token do header ou body
-    $token = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? $_POST['csrf_token'] ?? '';
-    
-    if (!validateCsrfToken($token)) {
-        header('Content-Type: application/json');
+function validarCsrf() {
+    $token = $_POST['csrf_token'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
+    if ($token === '' || empty($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $token)) {
         http_response_code(403);
         echo json_encode(['sucesso' => false, 'mensagem' => 'Token CSRF inválido.']);
         exit;
@@ -113,40 +92,69 @@ function requireCsrf() {
     return true;
 }
 
-// Rate limiting para login
+/**
+ * Rate limit simples de login (por e-mail + IP)
+ */
 function checkLoginRateLimit($email) {
-    $key = 'login_attempts_' . md5(strtolower($email));
-    $now = time();
-    
+    $key = 'login_attempts_' . md5(strtolower($email) . '_' . ($_SERVER['REMOTE_ADDR'] ?? ''));
     if (!isset($_SESSION[$key])) {
-        $_SESSION[$key] = ['count' => 0, 'first_attempt' => $now];
+        $_SESSION[$key] = ['count' => 0, 'first' => time()];
     }
-    
-    $attempts = $_SESSION[$key];
-    
-    // Reset se passou mais de 15 minutos
-    if ($now - $attempts['first_attempt'] > 900) {
-        $_SESSION[$key] = ['count' => 0, 'first_attempt' => $now];
-        $attempts = $_SESSION[$key];
+    $data = &$_SESSION[$key];
+    // reseta após 15 minutos
+    if (time() - $data['first'] > 900) {
+        $data = ['count' => 0, 'first' => time()];
     }
-    
-    // Máximo 5 tentativas por 15 minutos
-    if ($attempts['count'] >= 5) {
-        $waitTime = 900 - ($now - $attempts['first_attempt']);
-        return ['allowed' => false, 'wait' => $waitTime];
+    if ($data['count'] >= 8) {
+        $wait = 900 - (time() - $data['first']);
+        return ['allowed' => false, 'wait' => max(0, $wait)];
     }
-    
-    return ['allowed' => true];
+    $data['count']++;
+    return ['allowed' => true, 'wait' => 0];
+}
+
+function getUsuarioLogado() {
+    if (!usuarioLogado()) {
+        return null;
+    }
+    static $usuario = null;
+    if ($usuario !== null) {
+        return $usuario;
+    }
+    try {
+        $db = getDB();
+        $stmt = $db->prepare("SELECT id, nome, email, foto_perfil, is_admin FROM usuarios WHERE id = ?");
+        $stmt->execute([usuarioId()]);
+        $usuario = $stmt->fetch() ?: null;
+    } catch (Exception $e) {
+        $usuario = null;
+    }
+    return $usuario;
 }
 
 function recordLoginAttempt($email, $success) {
-    $key = 'login_attempts_' . md5(strtolower($email));
-    if (isset($_SESSION[$key])) {
-        if ($success) {
-            unset($_SESSION[$key]); // Reset on success
-        } else {
-            $_SESSION[$key]['count']++;
-        }
+    if (!$success) {
+        return;
+    }
+    $key = 'login_attempts_' . md5(strtolower($email) . '_' . ($_SERVER['REMOTE_ADDR'] ?? ''));
+    unset($_SESSION[$key]);
+}
+
+function jsonOk($extra = []) {
+    echo json_encode(array_merge(['sucesso' => true], $extra));
+    exit;
+}
+
+function jsonErro($mensagem, $extra = []) {
+    echo json_encode(array_merge(['sucesso' => false, 'mensagem' => $mensagem], $extra));
+    exit;
+}
+
+function sendNoCacheHeaders() {
+    if (!headers_sent()) {
+        header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+        header('Pragma: no-cache');
+        header('Expires: 0');
     }
 }
-?>
+

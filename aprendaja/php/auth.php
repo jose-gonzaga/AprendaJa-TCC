@@ -1,10 +1,7 @@
 <?php
-// =============================================
-// AUTENTICAÇÃO - auth.php
-// Gerencia login, cadastro e logout
-// =============================================
 
 require_once __DIR__ . '/config.php';
+sendNoCacheHeaders();
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -12,12 +9,13 @@ $acao = $_POST['acao'] ?? $_GET['acao'] ?? '';
 
 switch ($acao) {
 
-    // ---- CADASTRO ----
     case 'cadastrar':
+        validarCsrf();
         $nome  = trim($_POST['nome'] ?? '');
         $email = trim($_POST['email'] ?? '');
         $senha = $_POST['senha'] ?? '';
-        $data_nascimento = $_POST['data_nascimento'] ?? null;
+        $data_nascimento = $_POST['data_nascimento'] ?? $_POST['nascimento'] ?? null;
+        if ($data_nascimento === '') $data_nascimento = null;
         $telefone = trim($_POST['telefone'] ?? '');
 
         if (empty($nome) || empty($email) || empty($senha)) {
@@ -49,13 +47,13 @@ switch ($acao) {
         $_SESSION['usuario_id'] = $id;
         $_SESSION['usuario_nome'] = $nome;
         $_SESSION['usuario_is_admin'] = 0;
+        session_write_close();
 
         echo json_encode(['sucesso' => true, 'mensagem' => 'Cadastro realizado com sucesso!', 'nome' => $nome]);
         break;
 
-    // ---- LOGIN ----
     case 'login':
-        // Rate limiting
+        validarCsrf();
         $email = trim($_POST['email'] ?? '');
         $rateLimit = checkLoginRateLimit($email);
         if (!$rateLimit['allowed']) {
@@ -63,7 +61,7 @@ switch ($acao) {
             echo json_encode(['sucesso' => false, 'mensagem' => "Muitas tentativas. Aguarde {$waitMin} minutos."]);
             exit;
         }
-        
+
         $senha = $_POST['senha'] ?? '';
 
         if (empty($email) || empty($senha)) {
@@ -83,9 +81,10 @@ switch ($acao) {
             $_SESSION['usuario_is_admin'] = (int)$usuario['is_admin'];
             $success = true;
         }
-        
+
         recordLoginAttempt($email, $success);
-        
+        session_write_close();
+
         if ($success) {
             echo json_encode(['sucesso' => true, 'mensagem' => 'Login realizado!', 'nome' => $usuario['nome'], 'is_admin' => (int)$usuario['is_admin']]);
         } else {
@@ -93,13 +92,15 @@ switch ($acao) {
         }
         break;
 
-    // ---- LOGOUT ----
     case 'logout':
-        session_destroy();
+        validarCsrf();
+        // Limpar apenas as variáveis de sessão de autenticação, não destruir a sessão inteira
+unset($_SESSION['usuario_id']);
+unset($_SESSION['usuario_nome']);
+unset($_SESSION['usuario_is_admin']);
         echo json_encode(['sucesso' => true]);
         break;
 
-    // ---- VERIFICAR SESSÃO ----
     case 'verificar':
         if (usuarioLogado()) {
             $usuario = getUsuarioLogado();
@@ -109,34 +110,59 @@ switch ($acao) {
         }
         break;
 
-    // ---- RECUPERAR SENHA ----
     case 'recuperar_senha':
+        validarCsrf();
         $email = trim($_POST['email'] ?? '');
+        $emailHash = md5(strtolower(trim($email)));
+        $tmpDir = sys_get_temp_dir();
+        $limitFile = $tmpDir . 'recover_' . $emailHash . '.txt';
+        $maxAttempts = 3;
+        $windowMin = 10;
+
+        if (file_exists($limitFile)) {
+            $content = file_get_contents($limitFile);
+            $lastAttempt = isset($content) ? (int)$content : 0;
+            $now = time();
+            if ($now - $lastAttempt < $windowMin * 60) {
+                $attempts = isset($content) ? explode('|', $content) : [];
+                $count = count($attempts);
+                if ($count >= $maxAttempts) {
+                    $waitSec = ($windowMin * 60) - ($now - $lastAttempt);
+                    echo json_encode(['sucesso' => false, 'mensagem' => "Aguardar {$waitSec} segundos antes de tentar novamente."]);
+                    exit;
+                }
+            }
+        }
+        file_put_contents($limitFile, time());
+
         if (empty($email)) {
-            echo json_encode(['sucesso' => false, 'mensagem' => 'Preencha e-mail.']);
+            echo json_encode(['sucesso' => true, 'mensagem' => 'Se o e-mail estiver cadastrado, as instruções para recuperação estarão disponíveis.']);
             exit;
         }
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            echo json_encode(['sucesso' => false, 'mensagem' => 'E-mail inválido.']);
+            echo json_encode(['sucesso' => true, 'mensagem' => 'Se o e-mail estiver cadastrado, as instruções para recuperação estarão disponíveis.']);
             exit;
         }
         $db = getDB();
         $stmt = $db->prepare("SELECT id, nome FROM usuarios WHERE email = ?");
         $stmt->execute([$email]);
         $usuario = $stmt->fetch();
-        if (!$usuario) {
-            echo json_encode(['sucesso' => false, 'mensagem' => 'E-mail não cadastrado.']);
-            exit;
-        }
+
         $token = bin2hex(random_bytes(32));
-        $stmt = $db->prepare("INSERT INTO password_resets (email, token) VALUES (?, ?)");
-        $stmt->execute([$email, $token]);
-        $resetUrl = BASE_URL . 'html/reset_senha.html?email=' . urlencode($email) . '&token=' . $token;
-        echo json_encode(['sucesso' => true, 'mensagem' => 'Um link de recuperação foi enviado para o seu e-mail.', 'resetUrl' => $resetUrl]);
+        if ($usuario) {
+            $stmt = $db->prepare("DELETE FROM password_resets WHERE email = ?");
+            $stmt->execute([$email]);
+            $stmt = $db->prepare("INSERT INTO password_resets (email, token) VALUES (?, ?)");
+            $stmt->execute([$email, $token]);
+            $resetUrl = BASE_URL . 'html/reset_senha.html?email=' . urlencode($email) . '&token=' . $token;
+            echo json_encode(['sucesso' => true, 'mensagem' => 'Se o e-mail estiver cadastrado, as instruções para recuperação estarão disponíveis.', 'resetUrl' => $resetUrl]);
+        } else {
+            echo json_encode(['sucesso' => true, 'mensagem' => 'Se o e-mail estiver cadastrado, as instruções para recuperação estarão disponíveis.']);
+        }
         break;
 
-    // ---- RESETAR SENHA ----
     case 'resetar_senha':
+        validarCsrf();
         $token = $_POST['token'] ?? '';
         $nova_senha = $_POST['nova_senha'] ?? '';
         if (empty($token) || empty($nova_senha)) {
@@ -148,7 +174,6 @@ switch ($acao) {
             exit;
         }
         $db = getDB();
-        $now = time();
         $stmt = $db->prepare("SELECT email FROM password_resets WHERE token = ? AND created_at > DATE_SUB(NOW(), INTERVAL 24 HOUR)");
         $stmt->execute([$token]);
         $reset = $stmt->fetch();
@@ -160,16 +185,25 @@ switch ($acao) {
         $stmt = $db->prepare("UPDATE usuarios SET senha = ? WHERE email = ?");
         $nova_senhaHash = password_hash($nova_senha, PASSWORD_DEFAULT);
         $stmt->execute([$nova_senhaHash, $email]);
-        $stmt = $db->prepare("DELETE FROM password_resets WHERE token = ?");
-        $stmt->execute([$token]);
-        // Logar o usuário após reset da senha
-        $stmt = $db->prepare("SELECT id, nome FROM usuarios WHERE email = ?");
+        $stmt = $db->prepare("DELETE FROM password_resets WHERE email = ?");
+        $stmt->execute([$email]);
+        $stmt = $db->prepare("SELECT id, nome, is_admin FROM usuarios WHERE email = ?");
         $stmt->execute([$email]);
         $user = $stmt->fetch();
-        $_SESSION['usuario_id'] = $user['id'];
-        $_SESSION['usuario_nome'] = $user['nome'];
-        $_SESSION['usuario_is_admin'] = 0;
-        echo json_encode(['sucesso' => true, 'mensagem' => 'Senha redefinida com sucesso!']);
+        if ($user) {
+            $_SESSION['usuario_id'] = $user['id'];
+            $_SESSION['usuario_nome'] = $user['nome'];
+            $_SESSION['usuario_is_admin'] = (int)$user['is_admin'];
+            if (function_exists('session_write_close')) {
+                session_write_close();
+            }
+        }
+        echo json_encode([
+            'sucesso' => true,
+            'mensagem' => 'Senha redefinida com sucesso!',
+            'nome' => $user['nome'] ?? '',
+            'is_admin' => isset($user['is_admin']) ? (int)$user['is_admin'] : 0
+        ]);
         break;
 
     default:

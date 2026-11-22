@@ -1,105 +1,90 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="base-path" content="../">
-  <title>Redefinir Senha | Simples EAD</title>
-  <link rel="stylesheet" href="../css/estilo.css">
-</head>
-<body>
-  <div id="navbar-placeholder"></div>
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="base-path" content="../"><title>Redefinir Senha | AprendaJá</title><link rel="stylesheet" href="../css/estilo.css?v=20261121b"></head><body><div id="navbar-placeholder"></div><div class="login-page-container" style="min-height: calc(100vh - 200px); display: flex; align-items: center; justify-content: center; padding: 2rem;"><div class="modal-overlay" style="display: flex; position: static; background: none;"><div class="modal-box"><div class="modal-left"><h2>Redefinir senha</h2><p>Defina uma nova senha para acessar sua conta.</p></div><div class="modal-right"><button type="button" class="modal-close" onclick="fecharModal('modal-reset-senha')" title="Fechar">&times;</button><h3>Nova senha</h3><form onsubmit="fazerRedefinirSenha(event)"><div class="form-group"><label for="nova_senha">Nova senha</label><input type="password" id="nova_senha" name="nova_senha" placeholder="Mínimo 6 caracteres" required minlength="6" autocomplete="new-password"></div><div class="form-group"><label for="confirmar_senha">Confirmar senha</label><input type="password" id="confirmar_senha" name="confirmar_senha" placeholder="Digite a senha novamente" required minlength="6" autocomplete="new-password"></div><input type="hidden" name="token" id="reset-token" value=""><input type="hidden" name="email" id="reset-email" value=""><button type="submit" class="btn-submit" id="btn-reset-submit">Definir nova senha</button></form></div></div></div></div><div id="footer-placeholder"></div><script src="../js/app.js?v=20261121b"></script><script src="../js/componentes.js?v=20261121b"></script><script>const urlParams = new URLSearchParams(window.location.search);
+ const token = urlParams.get('token') || '';
+ const email = urlParams.get('email') || '';
 
-  <div class="login-page-container" style="min-height: calc(100vh - 200px); display: flex; align-items: center; justify-content: center; padding: 2rem;">
-    <div class="modal-overlay" style="display: flex; position: static; background: none;">
-      <div class="modal-box">
-        <div class="modal-left">
-          <h2>Redefinir senha</h2>
-          <p>Defina uma nova senha para acessar sua conta.</p>
-        </div>
-        <div class="modal-right">
-          <button type="button" class="modal-close" onclick="fecharModal('modal-reset-senha')" title="Fechar">&times;</button>
-          <h3>Nova senha</h3>
+ document.addEventListener('DOMContentLoaded', () =>{
+ if (typeof injetarNavbar === 'function') injetarNavbar();
+ if (typeof injetarFooter === 'function') injetarFooter();
 
-          <form onsubmit="fazerRedefinirSenha(event)">
-            <div class="form-group">
-              <label>Nova senha</label>
-              <input type="password" name="nova_senha" placeholder="Mínimo 6 caracteres" required minlength="6">
-            </div>
-            <div class="form-group">
-              <label>Confirmar senha</label>
-              <input type="password" name="confirmar_senha" placeholder="Digite a senha novamente" required minlength="6">
-            </div>
+ const tokenInput = document.getElementById('reset-token');
+ const emailInput = document.getElementById('reset-email');
+ if (tokenInput) tokenInput.value = token;
+ if (emailInput) emailInput.value = email;
 
-            <input type="hidden" name="token" value="">
-            <input type="hidden" name="email" value="">
+ if (!token) {
+ if (typeof mostrarToast === 'function') {
+ mostrarToast('Link de redefinição inválido. Solicite um novo.', 'erro');
+ }
+ setTimeout(() =>{ window.location.href = 'login.html'; }, 1200);
+ }
+ });
 
-            <button type="submit" class="btn-submit">Definir nova senha</button>
-          </form>
-        </div>
-      </div>
-    </div>
-  </div>
+ async function fazerRedefinirSenha(event) {
+ event.preventDefault();
+ const form = event.target;
+ const btn = document.getElementById('btn-reset-submit');
+ const nova_senha = form.querySelector('[name=nova_senha]').value;
+ const confirmar = form.querySelector('[name=confirmar_senha]').value;
+ const tokenVal = form.querySelector('[name="token"]').value;
 
-  <div id="footer-placeholder"></div>
+ if (!tokenVal) {
+ mostrarToast('Token ausente. Solicite um novo link de redefinição.', 'erro');
+ return;
+ }
+ if (nova_senha !== confirmar) {
+ mostrarToast('As senhas digitadas não coincidem.', 'erro');
+ return;
+ }
+ if (nova_senha.length < 6) {
+ mostrarToast('A senha deve ter pelo menos 6 caracteres.', 'erro');
+ return;
+ }
 
-  <script src="../js/app.js"></script>
-  <script src="../js/componentes.js"></script>
-  <script>
-    // Parse token and email from query string
-    const urlParams = new URLSearchParams(window.location.search);
-    const token = urlParams.get('token') || '';
-    const email = urlParams.get('email') || '';
+ const textoOriginal = btn ? btn.innerHTML : '';
+ if (btn) {
+ btn.disabled = true;
+ btn.innerHTML = 'Aguarde...';
+ }
 
-    // Preencher campos ocultos
-    document.querySelector('input[name="token"]').value = token;
-    document.querySelector('input[name="email"]').value = email;
+ try {
+ // Endpoint correto: auth.php com FormData (PHP lê $_POST)
+ const csrfToken = await getCsrfToken();
+ const formData = new FormData();
+ formData.append('acao', 'resetar_senha');
+ formData.append('token', tokenVal);
+ formData.append('nova_senha', nova_senha);
+ formData.append('csrf_token', csrfToken || '');
 
-    // Verificar se token é válido ao carregar
-    document.addEventListener('DOMContentLoaded', () => {
-        // Se não houver token, redirecionar para login
-        if (!token) {
-            window.location.href = '../index.html';
-        }
-    });
+ const resp = await fetch('../php/auth.php', {
+ method: 'POST',
+ body: formData,
+ credentials: 'same-origin'
+ });
+ const data = await resp.json();
 
-    function fazerRedefinirSenha(event) {
-        event.preventDefault();
-        const form = event.target;
-        const nova_senha = form.querySelector('[name=nova_senha]').value;
-        const confirmar = form.querySelector('[name=confirmar_senha]').value || nova_senha;
-        const token = form.querySelector('[name="token"]').value;
-
-        if (nova_senha !== confirmar) {
-            mostrarToast('As senhas digitadas não coincidem.', 'erro');
-            return;
-        }
-
-        // Enviar requisição para resetar senha
-        fetch('php/api.php', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                acao: 'resetar_senha',
-                token: token,
-                nova_senha: nova_senha
-            }),
-            credentials: 'same-origin'
-        })
-        .then(async resp => {
-            const data = await resp.json();
-            if (data.sucesso) {
-                mostrarToast('Senha redefinida com sucesso! Você pode fazer login agora.', 'sucesso');
-                setTimeout(() => { window.location.href = '../html/login.html'; }, 800);
-            } else {
-                mostrarToast(data.mensagem || 'Erro ao redefinir senha.', 'erro');
-            }
-        })
-        .catch(e => {
-            console.error('Erro:', e);
-            mostrarToast('Erro de conexão com o servidor.', 'erro');
-        });
-    }
-  </script>
-</body>
-</html>
+ if (data.sucesso) {
+ mostrarToast('Senha redefinida com sucesso!', 'sucesso');
+ const destino = (data.is_admin == 1)
+ ? 'admin.html'
+ : 'cursos.html';
+ setTimeout(() =>{ window.location.href = destino; }, 900);
+ } else {
+ mostrarToast(data.mensagem || 'Erro ao redefinir senha.', 'erro');
+ if (btn) {
+ btn.disabled = false;
+ btn.innerHTML = textoOriginal;
+ }
+ }
+ } catch (e) {
+ console.error('Erro:', e);
+ mostrarToast('Erro de conexão com o servidor.', 'erro');
+ if (btn) {
+ btn.disabled = false;
+ btn.innerHTML = textoOriginal;
+ }
+ }
+ }
+ </script></body></html>

@@ -1,83 +1,16 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="base-path" content="../">
-  <title>Criar Conta | Simples EAD</title>
-  <link rel="stylesheet" href="../css/estilo.css">
-</head>
-<body>
-  <div id="navbar-placeholder"></div>
-
-  <div class="login-page-container" style="min-height: calc(100vh - 200px); display: flex; align-items: center; justify-content: center; padding: 2rem;">
-    <div class="modal-overlay" style="display: flex; position: static; background: none;">
-      <div class="modal-box">
-        <!-- Painel Esquerdo -->
-        <div class="modal-left">
-          <h2>Criar minha conta</h2>
-          <p>É grátis e rápido! Comece a aprender hoje mesmo na nossa plataforma.</p>
-        </div>
-
-        <!-- Painel Direito - Formulário -->
-        <div class="modal-right">
-          <!-- BOTÃO X PARA VOLTAR Á PAGINA INICIAL -->
-          <a href="../index.html" class="modal-close" title="Voltar para a página inicial">&times;</a>
-
-          <h3 style="font-size: 1.3rem; margin-bottom: 0.3rem;">Criar minha conta</h3>
-          <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 1.2rem;">Preencha seus dados para se cadastrar</p>
-
-<form onsubmit="fazerCadastro(event)">
-  <div class="form-group">
-    <label for="nome">Seu Nome Completo *</label>
-    <input type="text" id="nome" name="nome" placeholder="Ex: Maria Silva" required>
-  </div>
-
-  <div class="form-group">
-    <label for="email">Seu E-mail *</label>
-    <input type="email" id="email" name="email" placeholder="seu@email.com" required>
-  </div>
-
-  <div class="form-group">
-    <label for="telefone">Telefone / WhatsApp (Opcional)</label>
-    <input type="tel" id="telefone" name="telefone" placeholder="(11) 99999-9999">
-  </div>
-
-  <div class="form-group">
-    <label for="nascimento">Data de Nascimento</label>
-    <input type="date" id="nascimento" name="nascimento">
-  </div>
-
-  <div class="form-group">
-    <label for="senha">Crie uma Senha *</label>
-    <input type="password" id="senha" name="senha" placeholder="Mínimo 6 caracteres" required minlength="6">
-  </div>
-
-  <div class="form-group">
-    <label for="confirma_senha">Confirme a Senha *</label>
-    <input type="password" id="confirma_senha" name="confirma_senha" placeholder="Digite a senha novamente" required>
-  </div>
-
-  <button type="submit" class="btn-submit">Criar minha conta</button>
-</form>
-
-          <div style="margin-top: 1rem; text-align: center; font-size: 0.85rem; color: #64748b;">
-            <span>Já tem conta?</span>
-            <a href="login.html" class="btn-secondary-link">Entrar agora</a>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div id="footer-placeholder"></div>
-
-<script src="../js/app.js"></script>
-<script src="../js/componentes.js"></script>
-<script>
-    injetarNavbar();
-    injetarFooter();
-    injetarModais();
-</script>
-</body>
-</html>
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="base-path" content="../"><title>Criar Conta | AprendaJá</title><link rel="stylesheet" href="../css/estilo.css?v=20261121b"><style>
+  .cadastro-images { display:flex; flex-direction:column; gap:0.75rem; align-items:center; padding-top:0.5rem; }
+  .cadastro-images img { width:100%; max-width:260px; height:180px; object-fit:cover; object-position:center; border-radius:10px; box-shadow:0 4px 12px rgba(0,0,0,0.15); }
+  .cadastro-left-text { text-align:center; margin-bottom:1rem; }
+  .cadastro-left-text h2 { font-size:1.5rem; margin-bottom:0.5rem; color:var(--text-primary); }
+  .cadastro-left-text p { font-size:0.95rem; color:var(--text-secondary); line-height:1.5; margin:0; }
+  @media (max-width: 640px) {
+    .cadastro-images img { max-width:220px; height:140px; }
+  }
+  </style></head><body><div id="navbar-placeholder"></div><div class="login-page-container" style="min-height: calc(100vh - 200px); display: flex; align-items: center; justify-content: center; padding: 2rem;"><div class="modal-overlay" style="display: flex; position: static; background: none;"><div class="modal-box"><!-- Painel Esquerdo - Imagens de inclusão digital --><div class="modal-left"><div class="cadastro-left-text"><h2>Criar minha conta</h2><p>É grátis e rápido! Comece a aprender hoje mesmo na nossa plataforma.</p></div><div class="cadastro-images"><img src="../css/imagens/WhatsApp Image 2026-11-16 at 19.19.55.jpeg" alt="Pessoa aprendendo tecnologia na AprendaJá" loading="lazy"><img src="../css/imagens/WhatsApp Image 2026-11-16 at 19.20.08.jpeg" alt="Inclusão digital e tecnologia" loading="lazy"><img src="../css/imagens/WhatsApp Image 2026-11-16 at 19.20.20.jpeg" alt="Educação e tecnologia para todas as idades" loading="lazy"></div></div><!-- Painel Direito - Formulário --><div class="modal-right"><!-- BOTÃO X PARA VOLTAR À PÁGINA INICIAL --><a href="index.html" class="modal-close" title="Voltar para a página inicial">&times;</a><h3 style="font-size: 1.3rem; margin-bottom: 0.3rem;">Criar minha conta</h3><p style="font-size: 0.85rem; color: #64748b; margin-bottom: 1.2rem;">Preencha seus dados para se cadastrar</p><form onsubmit="fazerCadastro(event)"><div class="form-group"><label for="nome">Seu Nome Completo *</label><input type="text" id="nome" name="nome" placeholder="Ex: Maria Silva" required></div><div class="form-group"><label for="email">Seu E-mail *</label><input type="email" id="email" name="email" placeholder="seu@email.com" required></div><div class="form-group"><label for="telefone">Telefone / WhatsApp (Opcional)</label><input type="tel" id="telefone" name="telefone" placeholder="(11) 99999-9999"></div><div class="form-group"><label for="nascimento">Data de Nascimento</label><input type="date" id="nascimento" name="nascimento"></div><div class="form-group"><label for="senha">Crie uma Senha *</label><input type="password" id="senha" name="senha" placeholder="Mínimo 6 caracteres" required minlength="6"></div><div class="form-group"><label for="confirma_senha">Confirme a Senha *</label><input type="password" id="confirma_senha" name="confirma_senha" placeholder="Digite a senha novamente" required></div><button type="submit" class="btn-submit">Criar minha conta</button></form><div style="margin-top: 1rem; text-align: center; font-size: 0.85rem; color: #64748b;"><span>Já tem conta?</span><a href="login.html" class="btn-secondary-link">Entrar agora</a></div></div></div></div></div><div id="footer-placeholder"></div><script src="../js/app.js?v=20261121b"></script><script src="../js/componentes.js?v=20261121b"></script><script>injetarNavbar();
+ injetarFooter();
+ injetarModais();
+</script></body></html>
