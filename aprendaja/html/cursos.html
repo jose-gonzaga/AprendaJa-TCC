@@ -1,181 +1,115 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="base-path" content="../">
-    <title>Cursos Online com Certificado | AprendaJá</title>
-    
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../css/estilo.css">
-</head>
-
-<body>
-
-<div id="navbar-placeholder"></div>
-
-<!-- Barra de navegação será injetada pelo JS -->
-<script src="../js/app.js"></script>
-<script src="../js/componentes.js"></script>
-
-<!-- HERO / BANNER PRINCIPAL DA PÁGINA DE CURSOS -->
-<section class="categories-banner">
-    <div class="container">
-        <h2>Cursos Online com Certificado</h2>
-        <p>Cursos online em diversas áreas com foco em atualização do seu currículo.</p>
-    </div>
-</section>
-
-<!-- BARRA DE BUSCA E FILTROS -->
-<div class="container">
-    <div class="search-and-filters">
-        <div class="search-box" style="max-width: 550px; margin: 1rem auto 1.5rem;">
-            <input type="text" id="busca-input" placeholder="Qual curso você está procurando?" oninput="filtrarCursos()">
-            <button type="button" onclick="filtrarCursos()">Buscar</button>
-        </div>
-
-        <!-- FILTROS ESTILIZADOS EM PILLS -->
-        <div class="pills-container">
-            <button class="pill-item active" onclick="filtrarCategoria(0, this)">Todos</button>
-            <button class="pill-item" onclick="filtrarCategoria(1, this)">Informática</button>
-            <button class="pill-item" onclick="filtrarCategoria(2, this)">WhatsApp</button>
-            <button class="pill-item" onclick="filtrarCategoria(3, this)">Internet</button>
-            <button class="pill-item" onclick="filtrarCategoria(4, this)">E-mail</button>
-            <button class="pill-item" onclick="filtrarCategoria(5, this)">Segurança</button>
-            <button class="pill-item" onclick="filtrarCategoria(6, this)">Office</button>
-        </div>
-    </div>
-</div>
-
-<!-- SEÇÃO DE CURSOS EM GRELHA -->
-<main class="main-container">
-    <h2 id="titulo-secao" style="font-size: 1.5rem; color: var(--azul); margin-bottom: 1.5rem;">Escolha sua área de interesse</h2>
-
-    <div class="courses-grid" id="cursos-grid">
-        <!-- Cursos serão carregados dinamicamente da API -->
-    </div>
-
-    <!-- MENSAGEM QUANDO NÃO ACHAR CURSOS -->
-    <div id="sem-resultados" style="display:none; text-align:center; padding: 40px 20px;">
-        <h3 style="font-size: 1.2rem; color: var(--texto-escuro); margin-bottom: 0.5rem;">Nenhum curso encontrado</h3>
-        <p style="color: var(--text-secondary);">Tente buscar com outras palavras ou selecionar outra categoria.</p>
-    </div>
-</main>
-</div>
-
-<div id="footer-placeholder"></div>
-
-<script>
-function escaparHTML(texto) {
-    return ('' + texto)
-        .replace(/&/g, '&#38;')
-        .replace(/</g, '&#60;')
-        .replace(/>/g, '&#62;')
-        .replace(/"/g, '&#34;')
-        .replace(/'/g, '&#039;');
+﻿<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="base-path" content="../"><title>Cursos Online com Certificado | AprendaJá</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="../css/estilo.css?v=20261120b"></head><body><div id="navbar-placeholder"></div><!-- Barra de navegação será injetada pelo JS --><script src="../js/app.js?v=20261121b"></script><script src="../js/componentes.js?v=20261121b"></script><!-- HERO / BANNER PRINCIPAL DA PÁGINA DE CURSOS --><section class="categories-banner" style="background-color: var(--azul-claro); color: var(--texto-escuro);"><div class="container"><h2>Cursos Online com Certificado</h2><p>Cursos online em diversas áreas com foco em atualização do seu currículo.</p></div></section><!-- BARRA DE BUSCA E FILTROS --><div class="container"><div class="search-and-filters"><div class="search-box" style="max-width: 550px; margin: 1rem auto 1.5rem;"><input type="text" id="busca-input" placeholder="Qual curso você está procurando?" oninput="filtrarCursos()"><button type="button" onclick="filtrarCursos()">Buscar</button></div><!-- FILTROS ESTILIZADOS EM PILLS --><div class="pills-container"><button class="pill-item active" onclick="filtrarCategoria(0, this)">Todos</button><button class="pill-item" onclick="filtrarCategoria(1, this)">Informática</button><button class="pill-item" onclick="filtrarCategoria(2, this)">WhatsApp</button><button class="pill-item" onclick="filtrarCategoria(3, this)">Internet</button><button class="pill-item" onclick="filtrarCategoria(4, this)">E-mail</button><button class="pill-item" onclick="filtrarCategoria(5, this)">Segurança</button><button class="pill-item" onclick="filtrarCategoria(6, this)">Office</button></div></div></div><!-- SEÇÃO DE CURSOS EM GRELHA --><main class="main-container"><h2 id="titulo-secao" style="font-size: 1.5rem; color: var(--azul); margin-bottom: 1.5rem;">Escolha sua área de interesse</h2><div id="carregando-cursos" style="display:none; text-align:center; padding: 40px 20px; color: var(--text-secondary, #64748b);">Carregando cursos...</div><div id="erro-carga" style="display:none; text-align:center; padding: 20px; color: #dc2626;">Não foi possível carregar os cursos. Tente novamente.</div><div class="courses-grid" id="cursos-grid"><!-- Cursos serão carregados dinamicamente da API --></div><!-- MENSAGEM QUANDO NÃO ACHAR CURSOS --><div id="sem-resultados" style="display:none; text-align:center; padding: 40px 20px;"><h3 style="font-size: 1.2rem; color: var(--texto-escuro); margin-bottom: 0.5rem;">Nenhum curso encontrado</h3><p style="color: var(--text-secondary);">Tente buscar com outras palavras ou selecionar outra categoria.</p></div></main></div><div id="footer-placeholder"></div><script>function escaparHTML(texto) {
+ return ('' + texto)
+ .replace(/&/g, '&#38;')
+ .replace(/</g, '&#60;')
+ .replace(/>/g, '&#62;')
+ .replace(/"/g, '&#34;')
+ .replace(/'/g, '&#039;');
 }
 
-    injetarNavbar();
-    injetarFooter();
-    injetarModais();
+ injetarNavbar();
+ injetarFooter();
+ injetarModais();
 
-    verificarSessao();
+ verificarSessao();
 
-    let catAtiva = 0;
-    let todosCursos = [];
+ let catAtiva = 0;
+ let todosCursos = [];
 
-    document.addEventListener('DOMContentLoaded', async () => {
-        await carregarCursos();
-    });
+ document.addEventListener('DOMContentLoaded', async () =>{
+ await carregarCursos();
+ });
 
-    async function carregarCursos() {
-        try {
-            const resp = await fetch('../php/api.php?acao=cursos');
-            if (!resp.ok) {
-                throw new Error('HTTP ' + resp.status);
-            }
-            const contentType = resp.headers.get('content-type');
-            if (!contentType || !contentType.includes('application/json')) {
-                const text = await resp.text();
-                throw new Error('Resposta não é JSON. Recebido: ' + text.substring(0, 100));
-            }
-            const data = await resp.json();
-            if (data.sucesso && data.dados) {
-                todosCursos = data.dados;
-                filtrarCursos();
-            } else {
-                document.getElementById('sem-resultados').style.display = 'block';
-            }
-        } catch (e) {
-            console.error('Erro ao carregar cursos:', e);
-            document.getElementById('sem-resultados').style.display = 'block';
-        }
-    }
+ async function carregarCursos() {
+ const carregando = document.getElementById('carregando-cursos');
+ const semResultados = document.getElementById('sem-resultados');
+ const erroCarga = document.getElementById('erro-carga');
+ try {
+ if (carregando) carregando.style.display = 'block';
+ if (semResultados) semResultados.style.display = 'none';
+ if (erroCarga) erroCarga.style.display = 'none';
+ const resp = await fetch('../php/api.php?acao=cursos');
+ if (!resp.ok) {
+ throw new Error('HTTP ' + resp.status);
+ }
+ const contentType = resp.headers.get('content-type');
+ if (!contentType || !contentType.includes('application/json')) {
+ const text = await resp.text();
+ throw new Error('Resposta não é JSON. Recebido: ' + text.substring(0, 100));
+ }
+ const data = await resp.json();
+ if (data.sucesso && data.dados) {
+ todosCursos = data.dados;
+ filtrarCursos();
+ } else if (data.sucesso && Array.isArray(data.dados) && data.dados.length === 0) {
+ if (semResultados) semResultados.style.display = 'block';
+ } else {
+ if (erroCarga) erroCarga.style.display = 'block';
+ }
+ } catch (e) {
+ console.error('Erro ao carregar cursos:', e);
+ if (erroCarga) erroCarga.style.display = 'block';
+ } finally {
+ if (carregando) carregando.style.display = 'none';
+ }
+ }
 
-    function filtrarCategoria(cat, btn) {
-        catAtiva = cat;
-        document.querySelectorAll('.pill-item').forEach(b => b.classList.remove('active'));
-        if (btn) btn.classList.add('active');
-        filtrarCursos();
-    }
+ function filtrarCategoria(cat, btn) {
+ catAtiva = cat;
+ document.querySelectorAll('.pill-item').forEach(b =>b.classList.remove('active'));
+ if (btn) btn.classList.add('active');
+ filtrarCursos();
+ }
 
-    function filtrarCursos() {
-        const busca = document.getElementById('busca-input').value.toLowerCase();
-        const grid = document.getElementById('cursos-grid');
-        const semResultados = document.getElementById('sem-resultados');
-        
-        let visiveis = 0;
-        let html = '';
+ function filtrarCursos() {
+ const busca = document.getElementById('busca-input').value.toLowerCase();
+ const grid = document.getElementById('cursos-grid');
+ const semResultados = document.getElementById('sem-resultados');
+ 
+ let visiveis = 0;
+ let html = '';
 
-        todosCursos.forEach(curso => {
-            const titulo = curso.titulo || '';
-            const cat = curso.categoria_id || 0;
-            const matchCat = catAtiva === 0 || cat === catAtiva;
-            const matchBusca = !busca || titulo.toLowerCase().includes(busca);
+ todosCursos.forEach(curso =>{
+ const titulo = curso.titulo || '';
+ const cat = curso.categoria_id || 0;
+ const matchCat = catAtiva === 0 || cat === catAtiva;
+ const matchBusca = !busca || titulo.toLowerCase().includes(busca);
 
-            if (matchCat && matchBusca) {
-                visiveis++;
-                const imgMap = {
-                    1: '../img/inicio.jpeg',
-                    2: '../img/inicio.jpeg',
-                    3: '../img/curso.jpeg',
-                    4: '../img/desempenho aluno.jpeg',
-                    5: '../img/desempenho aluno.jpeg',
-                    6: '../img/excel.png'
-                };
-                const imgSrc = imgMap[cat] || '../img/curso.jpeg';
-                const badgeHoras = curso.tempo_estimado || '';
-                
-                html += `
-                        <div class="course-card" data-curso-id="${Number(curso.id)}" data-cat="${cat}" style="cursor:pointer;">                        <div class="course-card-img">
-                            <img src="${imgSrc}" alt="${escaparHTML(titulo)}" loading="lazy">
-                        </div>
-                        <div class="course-card-body">
-                            <span class="badge-hours">${badgeHoras}</span>
-                            <h3 class="course-title">${escaparHTML(titulo)}</h3>
-                            <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 0.75rem; line-height: 1.4;">${escaparHTML(curso.descricao || '')}</p>
-                            <div class="course-info">
-                                <span class="btn btn-primary" style="width: 100%; display:block; text-align:center;">Ver Detalhes</span>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            }
-        });
+if (matchCat && matchBusca) {
+  visiveis++;
+  const imgFallbackPorCurso = {
+    1: '../img/curso.jpeg',
+    2: '../img/whatsapp_intro_aprendaja.png',
+    3: '../img/inicio.jpeg',
+    4: '../img/curso.jpeg'
+};
+  let imgSrc = '';
+  if (curso.imagem) {
+    imgSrc = `../${curso.imagem}`;
+  } else if (imgFallbackPorCurso[curso.id]) {
+    imgSrc = imgFallbackPorCurso[curso.id];
+  } else {
+    imgSrc = '../img/curso.jpeg';
+  }
+  const badgeHoras = curso.tempo_estimado || '';
+ 
+ html += `
+ <div class="course-card" data-curso-id="${Number(curso.id)}" data-cat="${cat}" style="cursor:pointer;"><div class="course-card-img"><img src="${imgSrc}" alt="${escaparHTML(titulo)}" loading="lazy"></div><div class="course-card-body"><span class="badge-hours">${badgeHoras}</span><h3 class="course-title">${escaparHTML(titulo)}</h3><p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 0.75rem; line-height: 1.4;">${escaparHTML(curso.descricao || '')}</p><div class="course-info"><span class="btn btn-primary" style="width: 100%; display:block; text-align:center;">Ver Detalhes</span></div></div></div>`;
+ }
+ });
 
-        grid.innerHTML = html;
+ grid.innerHTML = html;
 
-    grid.querySelectorAll('.course-card[data-curso-id]').forEach(card => {
-        card.addEventListener('click', () => {
-            const cursoId = card.dataset.cursoId;
-            window.location.href = `curso-detalhe.html?id=${cursoId}`;
-        });
-    });
-    
-    semResultados.style.display = visiveis === 0 ? 'block' : 'none';
-    }
-</script>
-
-</body>
-</html>
+ grid.querySelectorAll('.course-card[data-curso-id]').forEach(card =>{
+ card.addEventListener('click', () =>{
+ const cursoId = card.dataset.cursoId;
+ window.location.href = `curso-detalhe.html?id=${cursoId}`;
+ });
+ });
+ 
+ semResultados.style.display = visiveis === 0 ? 'block' : 'none';
+ }
+</script></body></html>

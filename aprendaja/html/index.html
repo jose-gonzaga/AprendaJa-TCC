@@ -3,47 +3,26 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AprendaJá — Inclusão Digital e Tecnologia</title>
-  <link rel="stylesheet" href="../css/estilo.css">
+  <title>AprendaJá - Tela Inicial</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/estilo.css?v=20261121b">
+  <style>
+    .course-card-img img { height: 180px; object-fit: cover; width: 100%; }
+    .course-card { height: 100%; display: flex; flex-direction: column; }
+    .course-card-body { flex: 1; display: flex; flex-direction: column; }
+    .badge-hours { display: inline-block; padding: 0.25rem 0.6rem; border-radius: 6px; font-size: 0.75rem; font-weight: 700; margin-bottom: 0.75rem; }
+    #area-logado { gap: 0.5rem; }
+    #area-logado .btn { padding: 0.5rem 1rem; font-size: 0.85rem; }
+  </style>
 </head>
 <body>
-
-  <header class="top-header">
-    <div class="header-container">
-      <a href="index.html" class="logo-area" title="Voltar para a Página Inicial">
-        <img src="../img/logo.jpeg" alt="AprendaJá">
-      </a>
-
-      <div class="nav-links">
-        <div class="dropdown">
-          <a href="cursos.html">Categorias</a>
-          <div class="dropdown-menu">
-            <a href="cursos.html">Informática</a>
-            <a href="cursos.html">Gestão e Negócios</a>
-            <a href="cursos.html">Saúde</a>
-          </div>
-        </div>
-        <a href="cursos.html">Cursos Online</a>
-      </div>
-
-      <div class="search-box">
-        <input type="text" placeholder="Qual curso você está procurando?">
-        <button type="button">Pesquisar</button>
-      </div>
-
-      <div class="header-actions">
-        <a href="login.html" class="nav-links">Área do Aluno</a>
-        <a href="cadastro.html" class="btn btn-white">Cadastre-se</a>
-        <a href="sobre.html" class="btn btn-accent">Para Empresas</a>
-      </div>
-    </div>
-  </header>
-
+  <div id="navbar-placeholder"></div>
   <main class="main-container">
     <section class="hero-section">
       <div class="hero-container">
         <div class="hero-content">
-          <h1>AprendaJá — Inclusão Digital e Tecnologia</h1>
+          <h1>AprendaJá - Inclusão Digital e Tecnologia</h1>
           <p>Projeto dedicado ao aprendizado de tecnologia e atualização de conhecimentos para pessoas a partir de 50 anos. Acesso simplificado, conteúdo claro e suporte dedicado.</p>
           <div class="hero-buttons">
             <a href="cursos.html" class="btn btn-accent">Comece Aqui</a>
@@ -51,376 +30,63 @@
           </div>
         </div>
         <div class="hero-image">
-          <img src="../img/inicio.jpeg" alt="Banner Inicial - AprendaJá" loading="lazy">
+          <img src="../css/imagens/WhatsApp Image 2026-11-16 at 19.19.55.jpeg" alt="Banner Inicial - AprendaJá - Inclusão Digital" loading="lazy">
         </div>
       </div>
     </section>
-
     <section style="margin-top: 3rem;">
       <h2 style="color: var(--azul); margin-bottom: 1.5rem;">Cursos Online com Certificado</h2>
       <div class="courses-grid">
         <div class="course-card">
-          <div class="course-card-header">
-            <span class="badge-hours">40 a 100 Horas</span>
-            <h3 class="course-title">Informática: Do Básico ao Avançado</h3>
-          </div>
+          <div class="course-card-img"><img src="../img/curso.jpeg" alt="Pacote Office Básico" loading="lazy"></div>
           <div class="course-card-body">
-            <p style="color: #64748b; font-size: 0.9rem; margin-bottom: 1rem; line-height: 1.5;">
-              Aprenda os fundamentos do computador: arquivos, pastas, internet e segurança. Ideal para quem está começando do zero e quer entender como funciona o equipamento.
-            </p>
+            <span class="badge-hours" style="background:#fde68a; color:#92400e; border:none;">Office</span>
+            <h3 class="course-title">Pacote Office Básico</h3>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1rem; line-height: 1.5;">Aprenda a usar Word, Excel e PowerPoint de forma simples e prática no seu dia a dia profissional.</p>
+            <div style="display:flex; align-items:center; gap:0.5rem; margin-top:auto; padding-top:1rem; border-top:1px solid var(--border-color);"><span style="font-size:0.8rem; color:var(--text-muted);">40 a 100 horas</span></div>
           </div>
-          <div class="course-card-footer">
-            <a href="curso-detalhe.html" class="btn btn-primary" style="width: 100%;">Ver Detalhes</a>
-          </div>
+          <div class="course-card-footer"><a href="curso-detalhe.html?id=1" class="btn btn-primary" style="width: 100%;">Ver Detalhes</a></div>
         </div>
-
         <div class="course-card">
-          <div class="course-card-header">
-            <span class="badge-hours">20 a 40 Horas</span>
-            <h3 class="course-title">WhatsApp do Basico ao Avancado</h3>
-          </div>
+          <div class="course-card-img"><img src="../img/whatsapp_intro_aprendaja.png" alt="WhatsApp do Básico ao Avançado" loading="lazy"></div>
           <div class="course-card-body">
-            <p style="color: #64748b; font-size: 0.9rem; margin-bottom: 1rem; line-height: 1.5;">
-              Domine o WhatsApp: mensagens, fotos, vídeos, chamadas e grupos. Aprenda a se comunicar melhor pelo celular e aproveite todas as funções do aplicativo.
-            </p>
+            <span class="badge-hours" style="background:#fde68a; color:#92400e; border:none;">WhatsApp</span>
+            <h3 class="course-title">WhatsApp do Básico ao Avançado</h3>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1rem; line-height: 1.5;">Domine o WhatsApp: mensagens, fotos, vídeos, chamadas e grupos. Aprenda a se comunicar melhor pelo celular e aproveite todas as funções do aplicativo.</p>
+            <div style="display:flex; align-items:center; gap:0.5rem; margin-top:auto; padding-top:1rem; border-top:1px solid var(--border-color);"><span style="font-size:0.8rem; color:var(--text-muted);">20 a 40 horas</span></div>
           </div>
-          <div class="course-card-footer">
-            <a href="curso-detalhe.html" class="btn btn-primary" style="width: 100%;">Ver Detalhes</a>
-          </div>
+          <div class="course-card-footer"><a href="curso-detalhe.html?id=2" class="btn btn-primary" style="width: 100%;">Ver Detalhes</a></div>
         </div>
-
         <div class="course-card">
-          <div class="course-card-header">
-            <span class="badge-hours">15 a 30 Horas</span>
+          <div class="course-card-img"><img src="../img/inicio.jpeg" alt="Navegando na Internet" loading="lazy"></div>
+          <div class="course-card-body">
+            <span class="badge-hours" style="background:#fde68a; color:#92400e; border:none;">Internet</span>
             <h3 class="course-title">Navegando na Internet</h3>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1rem; line-height: 1.5;">Aprenda a usar a internet com segurança e confiança. Proteja-se de golpes e saiba como navegar com segurança em todas as plataformas.</p>
+            <div style="display:flex; align-items:center; gap:0.5rem; margin-top:auto; padding-top:1rem; border-top:1px solid var(--border-color);"><span style="font-size:0.8rem; color:var(--text-muted);">15 a 30 horas</span></div>
           </div>
-          <div class="course-card-body">
-            <p style="color: #64748b; font-size: 0.9rem; margin-bottom: 1rem; line-height: 1.5;">
-              Aprenda a usar a internet com segurança e confianca. Proteja-se de golpes e saiba como navegar com seguranca em todas as plataformas.
-            </p>
-          </div>
-          <div class="course-card-footer">
-            <a href="curso-detalhe.html" class="btn btn-primary" style="width: 100%;">Ver Detalhes</a>
-          </div>
+          <div class="course-card-footer"><a href="curso-detalhe.html?id=3" class="btn btn-primary" style="width: 100%;">Ver Detalhes</a></div>
         </div>
-
         <div class="course-card">
-          <div class="course-card-header">
-            <span class="badge-hours">5 a 10 Horas</span>
-            <h3 class="course-title">Seguranca Digital</h3>
-          </div>
+          <div class="course-card-img"><img src="../img/curso.jpeg" alt="Segurança Digital" loading="lazy"></div>
           <div class="course-card-body">
-            <p style="color: #64748b; font-size: 0.9rem; margin-bottom: 1rem; line-height: 1.5;">
-              Proteja-se de golpes e saiba como navegar com seguranca. Curso essencial para evitar fraudes online e proteger seus dados pessoais.
-            </p>
+            <span class="badge-hours" style="background:#fde68a; color:#92400e; border:none;">Segurança</span>
+            <h3 class="course-title">Segurança Digital</h3>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1rem; line-height: 1.5;">Proteja-se de golpes e saiba como navegar com segurança. Curso essencial para evitar fraudes online e proteger seus dados pessoais.</p>
+            <div style="display:flex; align-items:center; gap:0.5rem; margin-top:auto; padding-top:1rem; border-top:1px solid var(--border-color);"><span style="font-size:0.8rem; color:var(--text-muted);">5 a 10 horas</span></div>
           </div>
-          <div class="course-card-footer">
-            <a href="curso-detalhe.html" class="btn btn-primary" style="width: 100%;">Ver Detalhes</a>
-          </div>
+          <div class="course-card-footer"><a href="curso-detalhe.html?id=4" class="btn btn-primary" style="width: 100%;">Ver Detalhes</a></div>
         </div>
       </div>
     </section>
   </main>
-
-  <footer>
+<footer>
     <div class="footer-container">
-      <div class="footer-col">
-        <img src="../img/logo.jpeg" alt="Simples EAD" style="height: 40px; margin-bottom: 1rem; object-fit: contain;">
-        <p style="font-size: 0.85rem; color: #64748b; line-height: 1.5;">
-          Capacitação profissional acessível e moderna.<br>
-          Certificados válidos em todo o território nacional.
-        </p>
-      </div>
-      <div class="footer-col">
-        <h4>Para Você</h4>
-        <ul>
-          <li><a href="login.html" style="color: #0f172a;">Ambiente do Aluno</a></li>
-          <li><a href="tutoriais.html" style="color: #0f172a;">Autenticar Certificado</a></li>
-          <li><a href="sobre.html" style="color: #0f172a;">Sobre Nós</a></li>
-        </ul>
-      </div>
-      <div class="footer-col">
-        <h4>Sobre Nós</h4>
-        <ul>
-          <li><a href="sobre.html" style="color: #0f172a;">Quem Somos</a></li>
-          <li><a href="ajuda.html" style="color: #0f172a;">Central de Atendimento</a></li>
-        </ul>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      &copy; 2026 Simples EAD — TCC João Cursino. Todos os direitos reservados.
+      <div class="footer-col"><img src="../img/logo.jpeg" alt="AprendaJá" style="height: 40px; margin-bottom: 1rem; object-fit: contain;"><p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5;">Capacitação profissional acessível e moderna.<br>Certificados válidos em todo o território nacional.</p></div>
+      <div class="footer-col"><h4>Para Voc</h4><ul><li><a href="login.html">Ambiente do Aluno</a></li><li><a href="cadastro.html">Cadastre-se</a></li><li><a href="tutoriais.html">Tutoriais</a></li></ul></div>
+      <div class="footer-col"><h4>Sobre N</h4><ul><li><a href="sobre.html">Quem Somos</a></li><li><a href="ajuda.html">Central de Atendimento</a></li></ul></div>
     </div>
   </footer>
-
-  <script src="../js/app.js"></script>
-    <script src="../js/componentes.js"></script>
-    <script>
-        injetarNavbar();
-        injetarFooter();
-        injetarModais();
-
-        let cursoId = 0;
-        let aulaId = 0;
-        let modulos = [];
-        let aulasOrdenadas = [];
-        let indiceAtual = -1;
-        let aulasConcluidas = new Set();
-
-        document.addEventListener('DOMContentLoaded', async () => {
-            const params = new URLSearchParams(window.location.search);
-            cursoId = parseInt(params.get('curso') || '0', 10);
-            aulaId = parseInt(params.get('aula') || '0', 10);
-
-            if (!cursoId || !aulaId) {
-                document.getElementById('carregando').textContent = 'Parâmetros inválidos. Volte à página do curso.';
-                return;
-            }
-
-            // Paralelizar verificação de sessão (com cache) + progresso + módulos/aulas
-            try {
-                const [logado, progresso, modulosData] = await Promise.all([
-                    verificarSessao(),
-                    fetch(`${BASE_URL}php/api.php?acao=meu_progresso`, { credentials: 'same-origin' })
-                        .then(r => r.json())
-                        .then(d => d.sucesso !== undefined ? d : { sucesso: true, dados: d })
-                        .catch(() => ({ sucesso: false })),
-                    fetch(`${BASE_URL}php/api.php?acao=listar_aulas&curso_id=${cursoId}`)
-                        .then(r => r.json())
-                        .then(d => d.sucesso !== undefined ? d : { sucesso: true, modulos: d })
-                        .catch(() => ({ sucesso: false }))
-                ]);
-
-                if (!logado) {
-                    mostrarToast('Faça login para acessar as aulas.', 'aviso');
-                    abrirModal('modal-login');
-                    return;
-                }
-                atualizarNavbar();
-
-                // Processar progresso
-                if (progresso.sucesso) {
-                    if (progresso.aulas_concluidas) {
-                        const cursoProgresso = progresso.aulas_concluidas.find(p => p.curso_id == cursoId);
-                        if (cursoProgresso && cursoProgresso.aulas_concluidas_ids) {
-                            const ids = cursoProgresso.aulas_concluidas_ids.split(',').map(id => parseInt(id.trim(), 10));
-                            ids.forEach(id => aulasConcluidas.add(id));
-                        }
-                    }
-                    if (progresso.progressos) {
-                        const prog = progresso.progressos.find(p => p.curso_id == cursoId);
-                        if (prog && prog.aula_id) {
-                            aulasConcluidas.add(prog.aula_id);
-                        }
-                    }
-                }
-
-                // Processar módulos e aulas
-                if (modulosData.sucesso && modulosData.modulos) {
-                    modulos = modulosData.modulos;
-                    aulasOrdenadas = [];
-                    modulos.forEach(m => {
-                        (m.aulas || []).forEach(a => {
-                            aulasOrdenadas.push({
-                                ...a,
-                                modulo_titulo: m.modulo_titulo,
-                                modulo_id: m.modulo_id
-                            });
-                        });
-                    });
-                }
-
-                encontrarIndiceAtual();
-                renderizarListaAulas();
-                carregarAulaAtual();
-            } catch (err) {
-                console.error('Erro ao carregar sala de aula:', err);
-                document.getElementById('carregando').textContent = 'Erro ao carregar aula. Tente recarregar a página.';
-            }
-        });
-
-        function encontrarIndiceAtual() {
-            indiceAtual = aulasOrdenadas.findIndex(a => a.aula_id == aulaId);
-            if (indiceAtual === -1 && aulasOrdenadas.length > 0) {
-                indiceAtual = 0;
-                aulaId = aulasOrdenadas[0].aula_id;
-                window.history.replaceState({}, '', `?curso=${cursoId}&aula=${aulaId}`);
-            }
-        }
-
-        function renderizarListaAulas() {
-            const container = document.getElementById('lista-aulas');
-            container.innerHTML = modulos.map(m => {
-                const aulasModulo = aulasOrdenadas.filter(a => a.modulo_id == m.modulo_id);
-                return `
-                    <div style="margin-bottom:1rem;">
-                        <div style="font-size:0.75rem;text-transform:uppercase;color:#64748b;font-weight:700;margin-bottom:0.5rem;padding:0 0.25rem;">
-                            ${m.modulo_titulo}
-                        </div>
-                        ${aulasModulo.map((a, idx) => {
-                            const globalIdx = aulasOrdenadas.indexOf(a);
-                            const concluida = aulasConcluidas.has(a.aula_id);
-                            const isAtual = globalIdx === indiceAtual;
-                            const iconeCor = concluida ? '#16a34a' : (isAtual ? '#2563eb' : '#94a3b8');
-                            const iconeBg = concluida ? '#dcfce7' : (isAtual ? '#dbeafe' : '#f1f5f9');
-                            const iconeTxt = concluida ? '✓' : (a.tipo === 'video' ? '▶' : '📄');
-                            return `
-                                <div class="aula-lista-item ${isAtual ? 'atual' : ''} ${concluida ? 'concluida' : ''}" 
-                                     onclick="irParaAula(${globalIdx})" data-idx="${globalIdx}">
-                                    <div class="aula-icone" style="background:${iconeBg};color:${iconeCor}">${iconeTxt}</div>
-                                    <div class="aula-info">
-                                        <div class="aula-titulo">${a.aula_titulo || 'Aula ' + a.aula_id}</div>
-                                        <div class="aula-meta">${a.duracao_minutos || 5} min • ${a.tipo || 'texto'}</div>
-                                    </div>
-                                    ${concluida ? '<span class="aula-check">✓</span>' : ''}
-                                </div>
-                            `;
-                        }).join('')}
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function carregarAulaAtual() {
-            const aula = aulasOrdenadas[indiceAtual];
-            if (!aula) return;
-
-            document.getElementById('carregando').style.display = 'none';
-            document.getElementById('conteudo-aula').style.display = 'block';
-
-            document.getElementById('titulo-aula').textContent = aula.aula_titulo || 'Aula';
-            document.getElementById('tipo-aula').textContent = (aula.tipo || 'texto').toUpperCase();
-
-            // Vídeo (YouTube embed)
-            const videoWrap = document.getElementById('video-wrapper');
-            const iframe = document.getElementById('video-iframe');
-            if (aula.video_url && (aula.video_url.includes('youtube.com') || aula.video_url.includes('youtu.be'))) {
-                let videoId = '';
-                const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
-                const match = aula.video_url.match(regExp);
-                if (match && match[2].length === 11) videoId = match[2];
-                if (videoId) {
-                    iframe.src = `https://www.youtube.com/embed/${videoId}`;
-                    videoWrap.style.display = 'block';
-                } else {
-                    videoWrap.style.display = 'none';
-                }
-            } else {
-                videoWrap.style.display = 'none';
-            }
-
-            // Imagem da aula
-            const imgWrap = document.getElementById('aula-imagem');
-            const imgEl = document.getElementById('aula-imagem-img');
-            if (aula.imagem_path) {
-                imgEl.src = aula.imagem_path;
-                imgWrap.style.display = 'block';
-            } else {
-                imgWrap.style.display = 'none';
-            }
-
-            // Arquivo/PDF da aula
-            const arquivoWrap = document.getElementById('aula-arquivo');
-            const arquivoNome = document.getElementById('aula-arquivo-nome');
-            const arquivoTipo = document.getElementById('aula-arquivo-tipo');
-            const arquivoLink = document.getElementById('aula-arquivo-link');
-            if (aula.arquivo_path) {
-                const url = aula.arquivo_path;
-                const nome = url.split('/').pop().split('?')[0] || 'Arquivo';
-                const ext = nome.split('.').pop().toLowerCase();
-                const tipoMap = { pdf: 'PDF', doc: 'Documento Word', docx: 'Documento Word', mp4: 'Vídeo', webm: 'Vídeo' };
-                arquivoNome.textContent = nome;
-                arquivoTipo.textContent = tipoMap[ext] || 'Arquivo';
-                arquivoLink.href = url;
-                arquivoWrap.style.display = 'block';
-            } else {
-                arquivoWrap.style.display = 'none';
-            }
-
-            // Conteúdo HTML da aula
-            const conteudo = aula.aula_conteudo || '';
-            let conteudoVisual = conteudo
-                .replace(/📚/g, '<span class="emoji-section">📚</span>')
-                .replace(/💡/g, '<span class="emoji-tip">💡</span>')
-                .replace(/✅/g, '<span class="emoji-check">✅</span>')
-                .replace(/🔒/g, '<span class="emoji-lock">🔒</span>')
-                .replace(/→/g, '<span class="emoji-arrow">→</span>');
-            document.getElementById('conteudo-texto').innerHTML = conteudoVisual
-                ? conteudoVisual.replace(/\n/g, '<br>')
-                : '<p style="color:#64748b;">Esta aula não possui conteúdo textual adicional.</p>';
-
-            // Barra de progresso baseada na posição atual
-            const pctPos = aulasOrdenadas.length > 0 ? Math.round(((indiceAtual + 1) / aulasOrdenadas.length) * 100) : 0;
-            const progressoFill = document.getElementById('progresso-fill');
-            const progressoBarra = document.getElementById('progresso-aula');
-            if (progressoFill) progressoFill.style.width = pctPos + '%';
-            if (progressoBarra) progressoBarra.style.display = 'block';
-
-            // Navegação
-            document.getElementById('btn-anterior').disabled = indiceAtual === 0;
-            document.getElementById('btn-proxima').disabled = indiceAtual >= aulasOrdenadas.length - 1;
-
-            // Botão concluir
-            const btnConcluir = document.getElementById('btn-concluir');
-            const jaConcluida = aulasConcluidas.has(aula.aula_id);
-            if (jaConcluida) {
-                btnConcluir.textContent = 'Concluída ✓';
-                btnConcluir.disabled = true;
-                btnConcluir.style.background = '#16a34a';
-            } else {
-                btnConcluir.textContent = 'Marcar como Concluída';
-                btnConcluir.disabled = false;
-                btnConcluir.style.background = '#2563eb';
-            }
-
-            // Scroll topo
-            window.scrollTo(0, 0);
-        }
-
-        function irParaAula(idx) {
-            if (idx < 0 || idx >= aulasOrdenadas.length) return;
-            indiceAtual = idx;
-            aulaId = aulasOrdenadas[idx].aula_id;
-            window.history.replaceState({}, '', `?curso=${cursoId}&aula=${aulaId}`);
-            renderizarListaAulas();
-            carregarAulaAtual();
-        }
-
-        function navegarAula(dir) {
-            const novoIdx = indiceAtual + dir;
-            if (novoIdx >= 0 && novoIdx < aulasOrdenadas.length) {
-                irParaAula(novoIdx);
-            }
-        }
-
-        async function marcarConcluida() {
-            const aula = aulasOrdenadas[indiceAtual];
-            if (!aula) return;
-
-            const pct = aulasOrdenadas.length > 0 ? Math.min(Math.round(((indiceAtual + 1) / aulasOrdenadas.length) * 100), 100) : 0;
-
-            try {
-                const data = await chamarAPI('api.php', 'atualizar_progresso', {
-                    curso_id: cursoId,
-                    percentual: pct,
-                    aulas_concluidas: aulasConcluidas.size + 1,
-                    aula_id: aula.aula_id
-                });
-                if (data.sucesso) {
-                    aulasConcluidas.add(aula.aula_id);
-                    mostrarToast('Aula concluída com sucesso!', 'sucesso');
-                    renderizarListaAulas();
-                    carregarAulaAtual();
-                } else {
-                    mostrarToast(data.mensagem || 'Erro ao salvar progresso.', 'erro');
-                }
-            } catch (e) {
-                mostrarToast('Erro de conexão.', 'erro');
-            }
-        }
-
-        function toggleLateral() {
-            document.getElementById('sala-lateral').classList.toggle('aberta');
-        }
-    </script>
-</body>
-</html>
+  <script src="../js/app.js?v=20261121b"></script>
+  <script src="../js/componentes.js?v=20261121b"></script>
+  <script>if (typeof injetarNavbar === 'function') injetarNavbar(); if (typeof injetarModais === 'function') injetarModais(); if (typeof verificarSessao === 'function') { verificarSessao().then(() => { if (typeof atualizarNavbar === 'function') atualizarNavbar(); }); }</script>
