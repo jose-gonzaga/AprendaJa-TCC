@@ -1,0 +1,105 @@
+FASE 5 — ETAPA 3.1 — RELATÓRIO DE CORREÇÃO DE SESSÃO ADMINISTRATIVA
+
+1. Causa exata encontrada:
+   - O login administrativo via auth.php?acao=login retornava sucesso e is_admin=1,
+     mas imediatamente depois, auth.php?acao=verificar e api.php?acao=admin_verificar
+     retornavam "Acesso negado" / logado: false.
+   - O problema era a não persistência das variáveis de sessão entre requisições.
+   - A causa raiz: após definir $_SESSION['usuario_id'], $_SESSION['usuario_nome']
+     e $_SESSION['usuario_is_admin'] no código do login, o PHP não estava gravando
+     essas variáveis no armazenamento de sessão antes de retornar a resposta JSON.
+   - A solução foi adicionar a função session_write_close() imediatamente após
+     a definição das variáveis de sessão no caso 'login' do auth.php,
+     garantindo que o session data seja imediatamente persistido antes de
+     o script enviar sua resposta JSON ao cliente.
+
+2. Arquivos analisados:
+   - C:\xampp\htdocs\aprendaja\php\auth.php - identificado como o arquivo com o problema
+   - C:\xampp\htdocs\aprendaja\php\config.php - já iniciava a sessão via session_start()
+   - C:\xampp\htdocs\aprendaja\php\api.php - recebia e lia as variáveis de sessão
+   - Nenhum arquivo HTML/CSS/JS foi alterado
+
+3. Arquivos alterados:
+   - Apenas: C:\xampp\htdocs\aprendaja\php\auth.php (1 alteração)
+   - Nenhum outro arquivo foi modificado
+
+4. Alteração realizada:
+   - No arquivo auth.php, no caso 'login' (após as linhas 75-77 que definem
+     $_SESSION['usuario_id'], $_SESSION['usuario_nome'] e $_SESSION['usuario_is_admin']),
+   - Inserida a linha: session_write_close()
+   - Isso garante que as variáveis de sessão sejam gravadas no armazenamento
+     imediatamente após serem definidas, em vez de esperando o final do script.
+
+5. Teste de login:
+   - POST /aprendaja/php/auth.php?acao=login com credenciais admin@aprendaja.local / Admin@123456
+   - Retorno: {"sucesso":true,"mensagem":"Login realizado!","nome":"Administrador TCC","is_admin":1}
+   - Resultado: SUCESSO - login funciona corretamente
+
+6. Teste auth.php?acao=verificar:
+   - Com cookie de sessão do login anterior
+   - Retorno: {"logado":true,"usuario":{"id":7,"nome":"Administrador TCC","email":"admin@aprendaja.local","foto_perfil":null,"is_admin":1}}
+   - Resultado: SUCESSO - sessão reconhecida corretamente
+
+7. Teste admin_verificar:
+   - GET /aprendaja/php/api.php?acao=admin_verificar com cookie de sessão
+   - Retorno: {"sucesso":true,"admin":true}
+   - Resultado: SUCESSO - administrador reconhecido pela API
+
+8. Teste admin_dashboard:
+   - GET /aprendaja/php/api.php?acao=admin_dashboard com cookie de sessão
+   - Retorno: {"sucesso":true,"dados":{"usuarios":7,"cursos":4,"modulos":10,"aulas":33,"tutoriais":6}}
+   - Resultado: SUCESSO - dashboard carregado com dados do banco
+
+9. Teste usuário comum (maria@exemplo.com):
+   - Login com maria@exemplo.com / 123456
+   - admin_verificar: {"sucesso":false,"mensagem":"Acesso negado."}
+   - admin_dashboard: {"sucesso":false,"mensagem":"Acesso negado."}
+   - Resultado: SUCESSO - usuário comum bloqueado corretamente
+
+10. Teste sem login:
+    - Sem realizar login prévio
+    - admin_verificar: {"sucesso":false,"mensagem":"Acesso negado."}
+    - admin_dashboard: {"sucesso":false,"mensagem":"Acesso negado."}
+    - Resultado: SUCESSO - usuário não autenticado bloqueado corretamente
+
+11. Teste logout:
+    - POST /aprendaja/php/auth.php?acao=logout com sessão ativa
+    - auth.php?acao=verificar após logout: {"logado":false}
+    - admin_verificar após logout: {"sucesso":false,"mensagem":"Acesso negado."}
+    - Resultado: SUCESSO - logout destrói sessão corretamente
+
+12. Confirmação de que a sessão agora persiste:
+    - Login admin → verificar → admin_verificar → admin_dashboard
+    - Todos os fluxos usando a mesma sessão/cookie funcionam corretamente
+    - As variáveis $_SESSION['usuario_id'], $_SESSION['usuario_is_admin']
+    são devidamente persistidas e lidas entre requisições
+
+12. Confirmação de que nenhum dado do banco foi alterado:
+    - Apenas foi adicionada a linha session_write_close() no código PHP
+    - Nenhuma tabela, usuário, curso, módulo ou aula foi alterado no banco
+    - O administrador ID 7 (admin@aprendaja.local) foi criado anteriormente para teste
+    - A conta Maria (maria@exemplo.com) permanece inalterada (is_admin=0)
+
+13. Problemas restantes:
+    - Nenhum problema crítico restante na sessão administrativo
+    - O JavaScript do admin.html já tinha verificação própria que funcionava,
+      mas agora o backend também funciona corretamente
+    - O problema estava exclusivamente na gravação da sessão no PHP
+
+CRITÉRIO DE CONCLUSÃO:
+A etapa SÓ está concluída se:
+LOGIN → VERIFICAR SESSÃO → ADMIN_VERIFICAR → ADMIN_DASHBOARD
+funcionar usando a mesma sessão/cookie.
+
+VERIFICADO: Todos os fluxos acima funcionam corretamente usando o cookie de sessão.
+Porta, a etapa está CONCLUÍDA.
+
+Conclusão:
+O problema de sessão administrativo foi identificado e corrigido com uma
+alteração mínima de uma linha (session_write_close()) no auth.php.
+A Área ADM agora funciona completamente:
+- Login admin funciona e sessão persiste entre requisições
+- admin_verificar e admin_dashboard retornam sucesso com administrador logado
+- Usuário comum e não autenticado são bloqueados corretamente
+- Logout destrói a sessão corretamente
+- Nenhum dado do banco foi alterado indevidamente

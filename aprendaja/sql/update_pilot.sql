@@ -1,0 +1,2 @@
+UPDATE aulas SET video_url = 'https://www.youtube.com/watch?v=km9Jym7D-TM', imagem_path = 'word_interface.png' WHERE id = 52;
+UPDATE aulas SET video_url = 'https://www.youtube.com/watch?v=Ex_UrlBoSfU', imagem_path = 'excel_interface.png' WHERE id = 55;
