@@ -1,0 +1,47 @@
+AprendaJa - instalacao XAMPP
+============================
+
+1. Extraia a pasta "aprendaja" em C:\xampp\htdocs\
+
+2. Abra o phpMyAdmin (http://localhost/phpmyadmin)
+
+3. Importe UM unico arquivo (banco completo):
+   aprendaja/sql/AprendaJaDB.sql
+
+   Esse arquivo:
+   - apaga e recria o banco AprendaJaDB
+   - cria todas as tabelas
+   - insere categorias, cursos, modulos, aulas, tutoriais
+   - cria as 3 contas de teste (admin, professor, aluno)
+
+   NAO precisa de outros arquivos SQL.
+   NAO precisa criar o banco antes.
+
+4. Site:
+   http://localhost/aprendaja/
+
+
+CONTAS (todas no mesmo banco AprendaJaDB)
+-----------------------------------------
+Admin
+  e-mail: admin@aprendaja.com
+  senha:  Admin@123456
+
+Professor (universitario)
+  e-mail: professor@aprendaja.com
+  senha:  Professor@123
+
+Aluno
+  e-mail: aluno@aprendaja.com
+  senha:  Aluno@123456
+
+
+Estrutura
+---------
+  html/   paginas
+  css/    estilos
+  js/     scripts
+  php/    backend
+  img/    imagens
+  sql/    AprendaJaDB.sql  (unico arquivo do banco)
+  uploads/

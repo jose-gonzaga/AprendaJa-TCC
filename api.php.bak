@@ -1,0 +1,455 @@
+<?php
+/**
+ * API principal do AprendaJá
+ */
+
+require_once __DIR__ . '/config.php';
+sendNoCacheHeaders();
+
+header('Content-Type: application/json; charset=utf-8');
+
+$acao = $_POST['acao'] ?? $_GET['acao'] ?? '';
+$db = getDB();
+
+switch ($acao) {
+
+    /* ========== SEGURANÇA ========== */
+    case 'csrf_token':
+        $token = getCsrfTokenValue();
+        setcookie('csrf_token', $token, [
+            'expires' => time() + 3600,
+            'path' => '/',
+            'httponly' => false,
+            'samesite' => 'Lax'
+        ]);
+        jsonOk(['token' => $token]);
+        break;
+
+    /* ========== CATÁLOGO PÚBLICO ========== */
+    case 'categorias':
+        $stmt = $db->query('SELECT id, nome, descricao, icone, cor FROM categorias ORDER BY nome');
+        jsonOk(['dados' => $stmt->fetchAll()]);
+        break;
+
+    case 'cursos':
+        $stmt = $db->query("
+            SELECT c.id, c.titulo, c.descricao, c.categoria_id, c.nivel, c.total_aulas,
+                   c.tempo_estimado, c.publico_alvo, c.imagem, c.ativo,
+                   cat.nome AS categoria_nome
+            FROM cursos c
+            LEFT JOIN categorias cat ON cat.id = c.categoria_id
+            WHERE c.ativo = 1
+            ORDER BY c.id
+        ");
+        jsonOk(['dados' => $stmt->fetchAll()]);
+        break;
+
+    case 'curso_detalhe':
+        $id = (int)($_GET['id'] ?? $_POST['id'] ?? 0);
+        if ($id <= 0) jsonErro('Curso inválido.');
+        $stmt = $db->prepare("
+            SELECT c.*, cat.nome AS categoria_nome
+            FROM cursos c
+            LEFT JOIN categorias cat ON cat.id = c.categoria_id
+            WHERE c.id = ?
+        ");
+        $stmt->execute([$id]);
+        $curso = $stmt->fetch();
+        if (!$curso) jsonErro('Curso não encontrado.');
+        // Resposta compatível com o front (sucesso + campos no root ou em dados)
+        echo json_encode(array_merge(['sucesso' => true, 'dados' => $curso], $curso));
+        exit;
+
+    case 'listar_aulas':
+        $cursoId = (int)($_GET['curso_id'] ?? $_POST['curso_id'] ?? 0);
+        if ($cursoId <= 0) jsonErro('Curso inválido.');
+
+        $stmt = $db->prepare('SELECT * FROM modulos WHERE curso_id = ? ORDER BY ordem, id');
+        $stmt->execute([$cursoId]);
+        $modulos = $stmt->fetchAll();
+
+        $stmtA = $db->prepare('SELECT * FROM aulas WHERE modulo_id = ? ORDER BY ordem, id');
+        foreach ($modulos as &$m) {
+            $stmtA->execute([$m['id']]);
+            $m['aulas'] = $stmtA->fetchAll();
+        }
+        unset($m);
+
+        jsonOk(['modulos' => $modulos, 'dados' => $modulos]);
+        break;
+
+    case 'tutoriais':
+        $stmt = $db->query("
+            SELECT t.*, cat.nome AS categoria_nome
+            FROM tutoriais t
+            LEFT JOIN categorias cat ON cat.id = t.categoria_id
+            ORDER BY t.id DESC
+        ");
+        jsonOk(['dados' => $stmt->fetchAll()]);
+        break;
+
+    /* ========== PROGRESSO / FAVORITOS (logado) ========== */
+    case 'meu_progresso':
+        if (!usuarioLogado()) {
+            jsonOk(['progressos' => []]);
+        }
+        $uid = usuarioId();
+        $stmt = $db->prepare('SELECT * FROM progresso WHERE usuario_id = ?');
+        $stmt->execute([$uid]);
+        jsonOk(['progressos' => $stmt->fetchAll()]);
+        break;
+
+    case 'atualizar_progresso':
+        exigirLogin();
+        validarCsrf();
+        $uid = usuarioId();
+        $cursoId = (int)($_POST['curso_id'] ?? 0);
+        $aulaId  = (int)($_POST['aula_id'] ?? 0);
+        $percentual = (int)($_POST['percentual'] ?? 0);
+        $aulasConcluidas = (int)($_POST['aulas_concluidas'] ?? 0);
+
+        if ($cursoId <= 0) jsonErro('Curso inválido.');
+
+        if ($aulaId > 0) {
+            $stmt = $db->prepare('INSERT IGNORE INTO progresso_aulas (usuario_id, curso_id, aula_id) VALUES (?, ?, ?)');
+            $stmt->execute([$uid, $cursoId, $aulaId]);
+        }
+
+        // recalcula percentual se não veio pronto
+        if ($percentual <= 0) {
+            $stmt = $db->prepare('SELECT COUNT(*) FROM aulas a JOIN modulos m ON m.id = a.modulo_id WHERE m.curso_id = ?');
+            $stmt->execute([$cursoId]);
+            $total = (int)$stmt->fetchColumn();
+            $stmt = $db->prepare('SELECT COUNT(*) FROM progresso_aulas WHERE usuario_id = ? AND curso_id = ?');
+            $stmt->execute([$uid, $cursoId]);
+            $feitos = (int)$stmt->fetchColumn();
+            $percentual = $total > 0 ? (int)round(($feitos / $total) * 100) : 0;
+            $aulasConcluidas = $feitos;
+        }
+
+        $stmt = $db->prepare("
+            INSERT INTO progresso (usuario_id, curso_id, percentual, aulas_concluidas, aula_id, ultima_aula)
+            VALUES (?, ?, ?, ?, ?, NOW())
+            ON DUPLICATE KEY UPDATE
+                percentual = VALUES(percentual),
+                aulas_concluidas = VALUES(aulas_concluidas),
+                aula_id = VALUES(aula_id),
+                ultima_aula = NOW()
+        ");
+        $stmt->execute([$uid, $cursoId, $percentual, $aulasConcluidas, $aulaId ?: null]);
+
+        // sequência de estudos
+        try {
+            $stmt = $db->prepare('INSERT IGNORE INTO sequencia_estudos (usuario_id, data_estudo) VALUES (?, CURDATE())');
+            $stmt->execute([$uid]);
+        } catch (Exception $e) { /* tabela opcional */ }
+
+        jsonOk(['mensagem' => 'Progresso atualizado.', 'percentual' => $percentual]);
+        break;
+
+    case 'favoritar':
+        exigirLogin();
+        validarCsrf();
+        $uid = usuarioId();
+        $cursoId = isset($_POST['curso_id']) && $_POST['curso_id'] !== '' ? (int)$_POST['curso_id'] : null;
+        $tutorialId = isset($_POST['tutorial_id']) && $_POST['tutorial_id'] !== '' ? (int)$_POST['tutorial_id'] : null;
+
+        if (!$cursoId && !$tutorialId) jsonErro('Informe o curso ou tutorial.');
+
+        if ($cursoId) {
+            $stmt = $db->prepare('SELECT id FROM favoritos WHERE usuario_id = ? AND curso_id = ?');
+            $stmt->execute([$uid, $cursoId]);
+            $existente = $stmt->fetch();
+            if ($existente) {
+                $db->prepare('DELETE FROM favoritos WHERE id = ?')->execute([$existente['id']]);
+                jsonOk(['mensagem' => 'Removido dos favoritos.', 'favoritado' => false]);
+            } else {
+                $db->prepare('INSERT INTO favoritos (usuario_id, curso_id) VALUES (?, ?)')->execute([$uid, $cursoId]);
+                jsonOk(['mensagem' => 'Salvo nos favoritos.', 'favoritado' => true]);
+            }
+        } else {
+            $stmt = $db->prepare('SELECT id FROM favoritos WHERE usuario_id = ? AND tutorial_id = ?');
+            $stmt->execute([$uid, $tutorialId]);
+            $existente = $stmt->fetch();
+            if ($existente) {
+                $db->prepare('DELETE FROM favoritos WHERE id = ?')->execute([$existente['id']]);
+                jsonOk(['mensagem' => 'Removido dos favoritos.', 'favoritado' => false]);
+            } else {
+                $db->prepare('INSERT INTO favoritos (usuario_id, tutorial_id) VALUES (?, ?)')->execute([$uid, $tutorialId]);
+                jsonOk(['mensagem' => 'Salvo nos favoritos.', 'favoritado' => true]);
+            }
+        }
+        break;
+
+    case 'meus_favoritos':
+        exigirLogin();
+        $uid = usuarioId();
+        $stmt = $db->prepare("
+            SELECT f.id, f.curso_id, f.tutorial_id, f.created_at,
+                   c.titulo AS curso_titulo, c.descricao AS curso_descricao, c.imagem AS curso_imagem,
+                   t.titulo AS tutorial_titulo, t.descricao AS tutorial_descricao, t.imagem AS tutorial_imagem
+            FROM favoritos f
+            LEFT JOIN cursos c ON c.id = f.curso_id
+            LEFT JOIN tutoriais t ON t.id = f.tutorial_id
+            WHERE f.usuario_id = ?
+            ORDER BY f.created_at DESC
+        ");
+        $stmt->execute([$uid]);
+        jsonOk(['dados' => $stmt->fetchAll()]);
+        break;
+
+    /* ========== ADMIN ========== */
+    case 'admin_dashboard':
+        exigirAdmin();
+        $dados = [
+            'usuarios'   => (int)$db->query('SELECT COUNT(*) FROM usuarios')->fetchColumn(),
+            'cursos'     => (int)$db->query('SELECT COUNT(*) FROM cursos')->fetchColumn(),
+            'modulos'    => (int)$db->query('SELECT COUNT(*) FROM modulos')->fetchColumn(),
+            'aulas'      => (int)$db->query('SELECT COUNT(*) FROM aulas')->fetchColumn(),
+            'tutoriais'  => (int)$db->query('SELECT COUNT(*) FROM tutoriais')->fetchColumn(),
+        ];
+        jsonOk(['dados' => $dados]);
+        break;
+
+    case 'admin_usuarios_listar':
+        exigirAdmin();
+        $stmt = $db->query('SELECT id, nome, email, is_admin, created_at FROM usuarios ORDER BY id');
+        jsonOk(['dados' => $stmt->fetchAll()]);
+        break;
+
+    case 'admin_usuarios_excluir':
+        exigirAdmin();
+        validarCsrf();
+        $id = (int)($_POST['id'] ?? 0);
+        if ($id <= 1) jsonErro('Não é possível excluir este usuário.');
+        $db->prepare('DELETE FROM usuarios WHERE id = ?')->execute([$id]);
+        jsonOk(['mensagem' => 'Usuário excluído.']);
+        break;
+
+    case 'admin_cursos_listar':
+        exigirAdmin();
+        $stmt = $db->query("
+            SELECT c.*, cat.nome AS categoria_nome
+            FROM cursos c
+            LEFT JOIN categorias cat ON cat.id = c.categoria_id
+            ORDER BY c.id
+        ");
+        jsonOk(['dados' => $stmt->fetchAll()]);
+        break;
+
+    case 'admin_cursos_criar':
+    case 'admin_cursos_editar':
+        exigirAdmin();
+        validarCsrf();
+        $id = (int)($_POST['id'] ?? 0);
+        $titulo = trim($_POST['titulo'] ?? '');
+        $descricao = trim($_POST['descricao'] ?? '');
+        $categoria_id = (int)($_POST['categoria_id'] ?? 0) ?: null;
+        $nivel = trim($_POST['nivel'] ?? 'Iniciante');
+        $tempo = trim($_POST['tempo_estimado'] ?? '');
+        $publico = trim($_POST['publico_alvo'] ?? '');
+        $imagem = trim($_POST['imagem'] ?? '');
+        $ativo = isset($_POST['ativo']) ? 1 : 0;
+
+        if ($titulo === '') jsonErro('Título é obrigatório.');
+
+        if ($acao === 'admin_cursos_criar' || $id <= 0) {
+            $stmt = $db->prepare("
+                INSERT INTO cursos (titulo, descricao, categoria_id, nivel, tempo_estimado, publico_alvo, imagem, ativo)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            ");
+            $stmt->execute([$titulo, $descricao, $categoria_id, $nivel, $tempo, $publico, $imagem, $ativo]);
+            jsonOk(['mensagem' => 'Curso criado.', 'id' => (int)$db->lastInsertId()]);
+        } else {
+            $stmt = $db->prepare("
+                UPDATE cursos SET titulo=?, descricao=?, categoria_id=?, nivel=?, tempo_estimado=?,
+                    publico_alvo=?, imagem=?, ativo=? WHERE id=?
+            ");
+            $stmt->execute([$titulo, $descricao, $categoria_id, $nivel, $tempo, $publico, $imagem, $ativo, $id]);
+            jsonOk(['mensagem' => 'Curso atualizado.']);
+        }
+        break;
+
+    case 'admin_cursos_excluir':
+        exigirAdmin();
+        validarCsrf();
+        $id = (int)($_POST['id'] ?? 0);
+        if ($id <= 0) jsonErro('ID inválido.');
+        $db->prepare('DELETE FROM cursos WHERE id = ?')->execute([$id]);
+        jsonOk(['mensagem' => 'Curso excluído.']);
+        break;
+
+    case 'admin_modulos_listar':
+        exigirAdmin();
+        $cursoId = (int)($_GET['curso_id'] ?? $_POST['curso_id'] ?? 0);
+        if ($cursoId > 0) {
+            $stmt = $db->prepare('SELECT * FROM modulos WHERE curso_id = ? ORDER BY ordem, id');
+            $stmt->execute([$cursoId]);
+        } else {
+            $stmt = $db->query('SELECT * FROM modulos ORDER BY curso_id, ordem, id');
+        }
+        jsonOk(['dados' => $stmt->fetchAll()]);
+        break;
+
+    case 'admin_modulos_criar':
+    case 'admin_modulos_editar':
+        exigirAdmin();
+        validarCsrf();
+        // aceita FormData ou JSON
+        $input = $_POST;
+        $raw = file_get_contents('php://input');
+        if ($raw) {
+            $json = json_decode($raw, true);
+            if (is_array($json)) $input = array_merge($input, $json);
+        }
+        $id = (int)($input['id'] ?? 0);
+        $curso_id = (int)($input['curso_id'] ?? 0);
+        $titulo = trim($input['titulo'] ?? '');
+        $descricao = trim($input['descricao'] ?? '');
+        $ordem = (int)($input['ordem'] ?? 1);
+
+        if ($titulo === '' || $curso_id <= 0) jsonErro('Título e curso são obrigatórios.');
+
+        if ($id > 0 || $acao === 'admin_modulos_editar') {
+            if ($id <= 0) jsonErro('ID do módulo inválido.');
+            $stmt = $db->prepare('UPDATE modulos SET curso_id=?, titulo=?, descricao=?, ordem=? WHERE id=?');
+            $stmt->execute([$curso_id, $titulo, $descricao, $ordem, $id]);
+            jsonOk(['mensagem' => 'Módulo atualizado.']);
+        } else {
+            $stmt = $db->prepare('INSERT INTO modulos (curso_id, titulo, descricao, ordem) VALUES (?, ?, ?, ?)');
+            $stmt->execute([$curso_id, $titulo, $descricao, $ordem]);
+            jsonOk(['mensagem' => 'Módulo criado.', 'id' => (int)$db->lastInsertId()]);
+        }
+        break;
+
+    case 'admin_modulos_excluir':
+        exigirAdmin();
+        validarCsrf();
+        $id = (int)($_POST['id'] ?? 0);
+        if ($id <= 0) jsonErro('ID inválido.');
+        $db->prepare('DELETE FROM modulos WHERE id = ?')->execute([$id]);
+        jsonOk(['mensagem' => 'Módulo excluído.']);
+        break;
+
+    case 'admin_aulas_listar':
+        exigirAdmin();
+        $moduloId = (int)($_GET['modulo_id'] ?? $_POST['modulo_id'] ?? 0);
+        if ($moduloId > 0) {
+            $stmt = $db->prepare('SELECT * FROM aulas WHERE modulo_id = ? ORDER BY ordem, id');
+            $stmt->execute([$moduloId]);
+        } else {
+            $stmt = $db->query('SELECT * FROM aulas ORDER BY modulo_id, ordem, id');
+        }
+        jsonOk(['dados' => $stmt->fetchAll()]);
+        break;
+
+    case 'admin_aula_obter':
+        exigirAdmin();
+        $id = (int)($_GET['id'] ?? 0);
+        $stmt = $db->prepare('SELECT * FROM aulas WHERE id = ?');
+        $stmt->execute([$id]);
+        $aula = $stmt->fetch();
+        if (!$aula) jsonErro('Aula não encontrada.');
+        jsonOk(['dados' => $aula]);
+        break;
+
+    case 'admin_aulas_criar':
+    case 'admin_aulas_editar':
+        exigirAdmin();
+        validarCsrf();
+        $id = (int)($_POST['id'] ?? 0);
+        $modulo_id = (int)($_POST['modulo_id'] ?? 0);
+        $titulo = trim($_POST['titulo'] ?? '');
+        $descricao = trim($_POST['descricao'] ?? '');
+        $conteudo = $_POST['conteudo'] ?? '';
+        $arquivo_path = trim($_POST['arquivo_path'] ?? '');
+        $video_url = trim($_POST['video_url'] ?? '');
+        $imagem_path = trim($_POST['imagem_path'] ?? '');
+        $duracao = (int)($_POST['duracao_minutos'] ?? 0);
+        $ordem = (int)($_POST['ordem'] ?? 1);
+        $tipo = trim($_POST['tipo'] ?? 'texto');
+
+        if ($titulo === '' || $modulo_id <= 0) jsonErro('Título e módulo são obrigatórios.');
+
+        if ($id > 0 || $acao === 'admin_aulas_editar') {
+            if ($id <= 0) jsonErro('ID da aula inválido.');
+            $stmt = $db->prepare("
+                UPDATE aulas SET modulo_id=?, titulo=?, descricao=?, conteudo=?, arquivo_path=?,
+                    video_url=?, imagem_path=?, duracao_minutos=?, ordem=?, tipo=? WHERE id=?
+            ");
+            $stmt->execute([$modulo_id, $titulo, $descricao, $conteudo, $arquivo_path, $video_url, $imagem_path, $duracao, $ordem, $tipo, $id]);
+            jsonOk(['mensagem' => 'Aula atualizada.']);
+        } else {
+            $stmt = $db->prepare("
+                INSERT INTO aulas (modulo_id, titulo, descricao, conteudo, arquivo_path, video_url, imagem_path, duracao_minutos, ordem, tipo)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ");
+            $stmt->execute([$modulo_id, $titulo, $descricao, $conteudo, $arquivo_path, $video_url, $imagem_path, $duracao, $ordem, $tipo]);
+            jsonOk(['mensagem' => 'Aula criada.', 'id' => (int)$db->lastInsertId()]);
+        }
+        break;
+
+    case 'admin_aulas_excluir':
+        exigirAdmin();
+        validarCsrf();
+        $id = (int)($_POST['id'] ?? 0);
+        if ($id <= 0) jsonErro('ID inválido.');
+        $db->prepare('DELETE FROM aulas WHERE id = ?')->execute([$id]);
+        jsonOk(['mensagem' => 'Aula excluída.']);
+        break;
+
+    case 'admin_tutoriais_listar':
+        exigirAdmin();
+        $stmt = $db->query("
+            SELECT t.*, cat.nome AS categoria_nome
+            FROM tutoriais t
+            LEFT JOIN categorias cat ON cat.id = t.categoria_id
+            ORDER BY t.id DESC
+        ");
+        jsonOk(['dados' => $stmt->fetchAll()]);
+        break;
+
+    case 'admin_tutoriais_criar':
+    case 'admin_tutoriais_editar':
+        exigirAdmin();
+        validarCsrf();
+        $id = (int)($_POST['id'] ?? 0);
+        $titulo = trim($_POST['titulo'] ?? '');
+        $descricao = trim($_POST['descricao'] ?? '');
+        $categoria_id = (int)($_POST['categoria_id'] ?? 0) ?: null;
+        $duracao = (int)($_POST['duracao_minutos'] ?? 5);
+        $conteudo = $_POST['conteudo'] ?? '';
+        $imagem = trim($_POST['imagem'] ?? '');
+
+        if ($titulo === '') jsonErro('Título é obrigatório.');
+
+        if ($id > 0 || $acao === 'admin_tutoriais_editar') {
+            if ($id <= 0) jsonErro('ID inválido.');
+            $stmt = $db->prepare("
+                UPDATE tutoriais SET titulo=?, descricao=?, categoria_id=?, duracao_minutos=?, conteudo=?, imagem=?
+                WHERE id=?
+            ");
+            $stmt->execute([$titulo, $descricao, $categoria_id, $duracao, $conteudo, $imagem, $id]);
+            jsonOk(['mensagem' => 'Tutorial atualizado.']);
+        } else {
+            $stmt = $db->prepare("
+                INSERT INTO tutoriais (titulo, descricao, categoria_id, duracao_minutos, conteudo, imagem)
+                VALUES (?, ?, ?, ?, ?, ?)
+            ");
+            $stmt->execute([$titulo, $descricao, $categoria_id, $duracao, $conteudo, $imagem]);
+            jsonOk(['mensagem' => 'Tutorial criado.', 'id' => (int)$db->lastInsertId()]);
+        }
+        break;
+
+    case 'admin_tutoriais_excluir':
+        exigirAdmin();
+        validarCsrf();
+        $id = (int)($_POST['id'] ?? 0);
+        if ($id <= 0) jsonErro('ID inválido.');
+        $db->prepare('DELETE FROM tutoriais WHERE id = ?')->execute([$id]);
+        jsonOk(['mensagem' => 'Tutorial excluído.']);
+        break;
+
+    default:
+        jsonErro('Ação inválida: ' . $acao);
+}

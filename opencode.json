@@ -1,0 +1,10 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": [
+    "docs/orquestrador/ORQUESTRADOR.md",
+    "docs/orquestrador/ESTADO_ATUAL.md",
+    "docs/orquestrador/LISTA_DE_TAREFAS.md",
+    "docs/orquestrador/HISTORICO_DE_ALTERACOES.md",
+    "docs/orquestrador/CONTINUIDADE.md"
+  ]
+}
