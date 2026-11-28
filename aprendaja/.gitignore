@@ -4,8 +4,10 @@
 # Logs
 *.log
 
-# Temporary files
+# Temporary files (override for specific needed files later)
 *.tmp
+
+# Backup files (will be overridden for specific needed files)
 *.bak
 
 # Cookies
@@ -21,8 +23,123 @@ vendor/
 *.swp
 .DS_Store
 
-# Temporary test scripts
+# Temporary test scripts and debug files
 *_test.php
 *_fix.php
 check_*.php
 set_*.php
+
+# Report/relatorio files from stages
+FASE_*.txt
+REVISÃO_STATUS.txt
+
+# Project backups and dumps (kept locally, not in repo)
+backup_*
+learnaja_backup_
+*.backup_*
+
+# Temp files
+temp*
+tmp*
+
+# Test outputs and markers
+test_*.txt
+test_out.txt
+test_markers.txt
+vid55.txt
+vid*.txt
+query_*.txt
+
+# Miscellaneous analysis and debug (keep essential files)
+analyze_output.txt
+check_charset.txt
+check_engine.txt
+class.txt
+classroom_test1.txt
+
+# Specific known temp/archive files (keep essentials)
+add_module.bat
+admin_cookies.txt
+complete_fix.php
+cookies_new.txt
+cookies_new2.txt
+cookies3.txt
+create_reset_table.php
+final_complete.php
+final_fix.php
+final_populate.php
+final_restore.php
+find_duplicates.php
+find_lines.php
+html/apply_corrections.php
+
+# Images - only backup whatsapp images excluded, course images kept
+img/backup_*
+img/whatsapp_*
+
+# PHP test/debug/final files (keep essential PHP files)
+create_pilot_images.php
+create_png_images.php
+create_tables.sql
+create_whatsapp_images.php
+insert_tutoriais.sql
+test_apache_session.php
+test_config_sync.php
+test_config_sync2.php
+test_debug_pma.php
+test_final.php
+test_full_no_output.php
+test_full_no_session.php
+test_full_run.php
+test_full_step.php
+test_no_output.php
+test_pma_no_session.php
+test_pma_session.php
+test_pma_session2.php
+test_pma_session3.php
+test_pma_session4.php
+test_pma_session5.php
+test_pma_session6.php
+test_pma_session7.php
+test_pma_session8.php
+test_reflection.php
+test_reflection2.php
+test_reflection3.php
+test_session_concurrent1.php
+test_session_concurrent2.php
+test_session_config.php
+test_session_direct.php
+test_session_double_start.php
+test_session_double_start2.php
+test_session_double_start3.php
+test_session_double_start4.php
+test_session_info.php
+test_session_lock.php
+test_session_manual.php
+test_session_read.php
+test_session_verify.php
+test_specific_session.php
+test_step_by_step.php
+test_step_by_step2.php
+test_step_debug.php
+update_aula28.php
+update_course2_media.php
+update_image_path.php
+update_video_55.php
+upload.php
+verify_pilot_whatsApp.php
+verify_update_55.sql
+
+# SQL files - only exclude specific debug/rebuild files
+sql/analyze_qmarks.php
+sql/check_charset.py
+sql/count_qmarks.php
+sql/fix_course1.sql
+sql/fix_encoding.php
+sql/rebuild_all_lessons.php
+sql/simple_debug.php
+sql/update_pilot.sql
+sql/verify_rebuild.php
+
+# PHP uploads and specific files
+uploads/
